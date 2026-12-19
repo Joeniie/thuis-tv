@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="Thuis TV"></p>
+
 # Thuis TV
 
 Een ambient TV-dashboard voor Home Assistant: een Hollandse polder die meekleurt met de zon, tien scènes die in elkaar overvloeien, een grote klok en een lichtkrant met wat er thuis speelt. Gemaakt om op een Nest Hub, Chromecast of Google TV te casten.
