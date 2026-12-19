@@ -50,7 +50,7 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("beveiliging", "doors_open", "entity", "sensor.deuren_open"),
     ("beveiliging", "lights_on", "entity", "sensor.verlichting_status"),
     ("beveiliging", "vacation", "entity", "input_boolean.vakantie_modus"),
-    ("beveiliging", "persons", "entities", ["person.jeroen", "person.natalia"]),
+    ("beveiliging", "persons", "entities", []),
     # Klimaat
     ("klimaat", "temp_in", "entity", "sensor.pelletkachel_air_temperature"),
     ("klimaat", "temp_out", "entity", "sensor.knmi_temperatuur"),
