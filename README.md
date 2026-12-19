@@ -4,7 +4,7 @@
 
 Een ambient TV-dashboard voor Home Assistant: een Hollandse polder die meekleurt met de zon, tien scènes die in elkaar overvloeien, een grote klok en een lichtkrant met wat er thuis speelt. Gemaakt om op een Nest Hub, Chromecast of Google TV te casten.
 
-**Scènes:** overzicht & beveiliging · comfort (pelletkachel/airco, warmteprijs) · weer (KNMI, 7 dagen) · buienradar · thuisbatterij · stroom & kosten · prijzen vandaag & morgen (Nord Pool) · zon & verbruik per uur · zon · huishouden (afval, robotstofzuiger, gas, water).
+**Scènes:** overzicht met NOS-koppen, weer, afval & beveiliging · comfort (pelletkachel/airco, warmteprijs) · weer (KNMI, 7 dagen) · buienradar · thuisbatterij · stroom & kosten · prijzen vandaag & morgen (Nord Pool) · zon & verbruik per uur · zon · huishouden (afval, robotstofzuiger, gas, water).
 
 ## Installatie (HACS)
 
@@ -31,6 +31,10 @@ data:
 - `thuis_tv.stop` zet de speler uit en pauzeert het opnieuw casten tot de volgende `thuis_tv.cast`.
 
 Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudflare-tunnel of eigen domein).
+
+## Nieuws
+
+Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Algemeen. Alleen de koppen en de tijd worden getoond, met bronvermelding. Dat is volgens de NOS-voorwaarden toegestaan voor particulier, niet-commercieel gebruik. Een andere feed of geen nieuws stel je in onder **Nieuws**.
 
 ## Bediening
 

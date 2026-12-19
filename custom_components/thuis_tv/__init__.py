@@ -32,6 +32,7 @@ from .const import (
     VIEW_PATH,
     flatten,
 )
+from .news import NewsFeed
 from .dashboard import async_register_dashboard, async_remove_dashboard, async_ensure_resource
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,6 +52,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), False)]
     )
     websocket_api.async_register_command(hass, ws_get_config)
+    websocket_api.async_register_command(hass, ws_get_news)
 
     async def _cast(call: ServiceCall) -> None:
         keeper = _keeper(hass)
@@ -86,6 +88,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     house = flatten(dict(entry.options)).get("house_name") or "Thuis"
     async_register_dashboard(hass, title=f"{str(house).title()} TV")
 
+    opts = flatten(dict(entry.options))
+    feed = NewsFeed(hass, str(opts.get("news_feed") or "") if opts.get("news_count") else "")
+    hass.data.setdefault(DOMAIN, {})["news"] = feed
+    hass.async_create_task(feed.async_start())
+    entry.async_on_unload(feed.async_stop)
+
     keeper = CastKeeper(hass, entry)
     entry.runtime_data = keeper
     keeper.async_start()
@@ -115,6 +123,14 @@ def ws_get_config(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     connection.send_result(msg["id"], {"version": VERSION, "options": opts})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "thuis_tv/news"})
+@callback
+def ws_get_news(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Laatste nieuwskoppen voor de kaart."""
+    feed = hass.data.get(DOMAIN, {}).get("news")
+    connection.send_result(msg["id"], {"items": feed.items if feed else []})
+
+
 class CastKeeper:
     """Houdt het dashboard op de cast-speler zichtbaar.
 
@@ -128,7 +144,7 @@ class CastKeeper:
         self.hass = hass
         self.entry = entry
         self._unsubs: list = []
-        self._last_cast = 0.0
+        self._last_cast = -1e9
         self._suspended = False
         self._active_target: str | None = None
 

@@ -32,6 +32,13 @@
               "fallback_surcharge": "Fallback surcharge on spot price (€/kWh)"
             }
           },
+          "nieuws": {
+            "name": "News",
+            "data": {
+              "news_feed": "RSS feed (empty = no news)",
+              "news_count": "Headlines on the overview"
+            }
+          },
           "casten": {
             "name": "Casting",
             "data": {

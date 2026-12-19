@@ -42,7 +42,7 @@ def _selector(kind: str) -> Any:
                 min=float(lo), max=float(hi), step=float(step), mode=selector.NumberSelectorMode.BOX
             )
         )
-    return selector.TextSelector()
+    return selector.TextSelector()  # text en text_opt
 
 
 def _required(kind: str) -> bool:

@@ -32,6 +32,13 @@
               "fallback_surcharge": "Opslag op beursprijs als terugval (€/kWh)"
             }
           },
+          "nieuws": {
+            "name": "Nieuws",
+            "data": {
+              "news_feed": "RSS-feed (leeg = geen nieuws)",
+              "news_count": "Aantal koppen op het overzicht"
+            }
+          },
           "casten": {
             "name": "Casten",
             "data": {

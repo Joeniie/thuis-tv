@@ -79,7 +79,7 @@ async def test_cast_and_keepalive(hass: HomeAssistant):
     # speelt muziek -> niet overnemen
     n = len(calls)
     hass.states.async_set("media_player.hub", "playing", {"app_id": "CC32E753"})
-    keeper._last_cast = 0
+    keeper._last_cast = -1e9
     await keeper._async_check(); await hass.async_block_till_done()
     assert len(calls) == n
     # terug naar fotolijst -> opnieuw casten
@@ -89,7 +89,7 @@ async def test_cast_and_keepalive(hass: HomeAssistant):
     # stop -> uit en geen keep-alive meer
     await hass.services.async_call(DOMAIN, "stop", {}, blocking=True); await hass.async_block_till_done()
     assert off
-    keeper._last_cast = 0
+    keeper._last_cast = -1e9
     await keeper._async_check(); await hass.async_block_till_done()
     assert len(calls) == n + 1
 
@@ -100,4 +100,25 @@ async def test_options_schema_serializes(hass: HomeAssistant):
     from custom_components.thuis_tv.config_flow import _build_schema
     out = voluptuous_serialize.convert(_build_schema(flatten(default_options())), custom_serializer=cv.custom_serializer)
     names = [f["name"] for f in out]
-    assert names[0] == "algemeen" and len(names) == 8
+    assert names[0] == "algemeen" and len(names) == 9
+
+
+def test_parse_rss():
+    from custom_components.thuis_tv.news import parse_feed
+    xml = """<?xml version="1.0"?><rss version="2.0"><channel><title>NOS</title>
+    <item><title>Kop een</title><link>https://nos.nl/a</link><pubDate>Sat, 19 Dec 2026 20:00:00 +0100</pubDate></item>
+    <item><title>Kop twee</title><link>https://nos.nl/b</link><pubDate>Sat, 19 Dec 2026 19:30:00 +0100</pubDate></item>
+    </channel></rss>"""
+    items = parse_feed(xml)
+    assert [i["title"] for i in items] == ["Kop een", "Kop twee"]
+    assert items[0]["t"] > items[1]["t"]
+
+
+async def test_news_ws(hass: HomeAssistant, hass_ws_client, aioclient_mock):
+    aioclient_mock.get("https://feeds.nos.nl/nosnieuwsalgemeen", text="""<rss version="2.0"><channel><item><title>Testkop</title><pubDate>Sat, 19 Dec 2026 20:00:00 +0100</pubDate></item></channel></rss>""")
+    await _setup(hass)
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "thuis_tv/news"})
+    msg = await client.receive_json()
+    assert msg["success"] and msg["result"]["items"][0]["title"] == "Testkop"
