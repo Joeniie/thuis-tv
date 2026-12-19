@@ -1,0 +1,195 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thuis TV",
+        "description": "Creates a TV dashboard in the sidebar. Configure all entities afterwards via Configure.",
+        "data": {
+          "house_name": "Name shown top left",
+          "cast_target": "Cast to (Nest Hub / Chromecast)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Thuis TV is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Thuis TV",
+        "description": "Open a section to pick entities. Leave a field empty to hide it.",
+        "sections": {
+          "algemeen": {
+            "name": "General",
+            "data": {
+              "house_name": "Name shown top left",
+              "scene_seconds": "Seconds per scene",
+              "scenes": "Scenes to show",
+              "battery_kwh": "Home battery capacity (kWh)",
+              "nordpool_entry": "Nord Pool config entry ID",
+              "nordpool_area": "Nord Pool area",
+              "fallback_surcharge": "Fallback surcharge on spot price (€/kWh)"
+            }
+          },
+          "casten": {
+            "name": "Casting",
+            "data": {
+              "cast_target": "Cast to (Nest Hub / Chromecast)",
+              "keep_alive": "Re-cast when the view drops",
+              "active_entity": "Only active while this entity is on (e.g. schedule)"
+            }
+          },
+          "beveiliging": {
+            "name": "Security & presence",
+            "data": {
+              "lock": "Front door lock",
+              "lock_batt": "Lock battery",
+              "alarm": "Alarm panel",
+              "doors_open": "Open doors count",
+              "lights_on": "Lights on count",
+              "vacation": "Vacation mode",
+              "persons": "People for the greeting"
+            }
+          },
+          "klimaat": {
+            "name": "Climate",
+            "data": {
+              "temp_in": "Indoor temperature",
+              "temp_out": "Outdoor temperature",
+              "target": "Target temperature",
+              "pellet": "Pellet stove (climate)",
+              "pellet_status": "Pellet stove status",
+              "pellet_power": "Pellet stove power level",
+              "airco": "Air conditioner (climate)",
+              "radiators": "Radiators",
+              "heat_advice": "Recommended heat source",
+              "heat_pellet": "Pellet heat price",
+              "heat_airco": "Air conditioner heat price",
+              "cop": "Air conditioner COP"
+            }
+          },
+          "weer": {
+            "name": "Weather",
+            "data": {
+              "weather": "Weather (primary)",
+              "weather_alt": "Weather (fallback)",
+              "knmi_text": "KNMI forecast text",
+              "knmi_code": "KNMI warning code",
+              "knmi_warn": "KNMI warning",
+              "humidity": "Humidity",
+              "wind": "Wind speed (m/s)",
+              "wind_dir": "Wind bearing (degrees)",
+              "feels": "Feels-like temperature",
+              "pressure": "Pressure",
+              "cloud_cover": "Cloud cover % (background)",
+              "rain_chance": "Rain chance",
+              "rain_today": "Precipitation today",
+              "rain_2h": "Rain next 2 hours",
+              "radar": "Radar camera",
+              "stook": "Stookwijzer"
+            }
+          },
+          "batterij": {
+            "name": "Home battery",
+            "data": {
+              "soc": "State of charge (%)",
+              "batt_in": "Charge power",
+              "batt_out": "Discharge power",
+              "batt_mode": "Operating mode",
+              "batt_status": "Device status",
+              "batt_full": "Time to full",
+              "batt_empty": "Time to empty",
+              "batt_val_day": "Battery value today (€)",
+              "batt_val_month": "Battery value month (€)",
+              "batt_val_total": "Battery value total (€)"
+            }
+          },
+          "energie": {
+            "name": "Energy",
+            "data": {
+              "load": "House load now",
+              "grid_import": "Grid import now",
+              "grid_export": "Grid export now",
+              "solar_now": "Solar power now",
+              "price_now": "All-in electricity price now",
+              "price_base": "Spot price now (Nord Pool)",
+              "price_feed": "Feed-in price",
+              "gas_price": "Gas price",
+              "co2": "Grid CO₂ intensity",
+              "fossil": "Grid fossil share",
+              "power_today": "Electricity today",
+              "gas_today": "Gas today",
+              "water_today": "Water today",
+              "feed_today": "Feed-in today",
+              "self_use": "Self-consumption %",
+              "fc_today": "Solar forecast today",
+              "fc_tomorrow": "Solar forecast tomorrow",
+              "stats_import": "Statistics: grid import (kWh meters)",
+              "stats_export": "Statistics: grid export",
+              "stats_solar": "Statistics: solar production",
+              "stats_batt_in": "Statistics: battery charged",
+              "stats_batt_out": "Statistics: battery discharged"
+            }
+          },
+          "zon_huis": {
+            "name": "Sun & household",
+            "data": {
+              "sun": "Sun",
+              "sun_rise": "Next sunrise",
+              "sun_set": "Next sunset",
+              "sun_elev": "Solar elevation",
+              "sun_azimuth": "Solar azimuth",
+              "waste_next": "Waste next pickup",
+              "waste_tomorrow": "Waste tomorrow",
+              "waste_gft": "Waste GFT",
+              "waste_pmd": "Waste PMD",
+              "waste_papier": "Waste paper",
+              "vacuum": "Robot vacuum",
+              "vacuum_last": "Last clean",
+              "vacuum_batt": "Vacuum battery"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "scenes": {
+      "options": {
+        "welkom": "Overview",
+        "comfort": "Comfort",
+        "weer": "Weather",
+        "radar": "Rain radar",
+        "batterij": "Home battery",
+        "stroom": "Power & cost",
+        "prijzen": "Prices",
+        "zonverbruik": "Sun & load",
+        "zon": "Sun",
+        "huis": "Household"
+      }
+    }
+  },
+  "services": {
+    "cast": {
+      "name": "Cast dashboard",
+      "description": "Shows the Thuis TV dashboard on a Nest Hub or Chromecast and keeps it there.",
+      "fields": {
+        "entity_id": {
+          "name": "Cast device",
+          "description": "Empty = device from options"
+        }
+      }
+    },
+    "stop": {
+      "name": "Stop casting",
+      "description": "Turns the player off and pauses re-casting until the next cast action.",
+      "fields": {
+        "entity_id": {
+          "name": "Cast device",
+          "description": "Empty = device from options"
+        }
+      }
+    }
+  }
+}

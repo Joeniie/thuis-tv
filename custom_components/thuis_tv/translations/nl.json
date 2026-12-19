@@ -1,0 +1,195 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thuis TV",
+        "description": "Maakt een TV-dashboard in de zijbalk. Alle entities stel je daarna in via Configureren.",
+        "data": {
+          "house_name": "Naam linksboven",
+          "cast_target": "Cast naar (Nest Hub / Chromecast)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Thuis TV is al ingesteld"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Thuis TV",
+        "description": "Open een sectie om entities te kiezen. Laat een veld leeg om het te verbergen.",
+        "sections": {
+          "algemeen": {
+            "name": "Algemeen",
+            "data": {
+              "house_name": "Naam linksboven",
+              "scene_seconds": "Seconden per scène",
+              "scenes": "Scènes tonen",
+              "battery_kwh": "Capaciteit thuisbatterij (kWh)",
+              "nordpool_entry": "Nord Pool config entry ID",
+              "nordpool_area": "Nord Pool-gebied",
+              "fallback_surcharge": "Opslag op beursprijs als terugval (€/kWh)"
+            }
+          },
+          "casten": {
+            "name": "Casten",
+            "data": {
+              "cast_target": "Cast naar (Nest Hub / Chromecast)",
+              "keep_alive": "Opnieuw casten als het beeld wegvalt",
+              "active_entity": "Alleen actief als deze entity aan is (bv. schema)"
+            }
+          },
+          "beveiliging": {
+            "name": "Beveiliging & aanwezigheid",
+            "data": {
+              "lock": "Slot voordeur",
+              "lock_batt": "Batterij slot",
+              "alarm": "Alarmpaneel",
+              "doors_open": "Aantal open deuren",
+              "lights_on": "Aantal lampen aan",
+              "vacation": "Vakantiemodus",
+              "persons": "Personen voor begroeting"
+            }
+          },
+          "klimaat": {
+            "name": "Klimaat",
+            "data": {
+              "temp_in": "Binnentemperatuur",
+              "temp_out": "Buitentemperatuur",
+              "target": "Gewenste temperatuur",
+              "pellet": "Pelletkachel (climate)",
+              "pellet_status": "Status pelletkachel",
+              "pellet_power": "Stand pelletkachel",
+              "airco": "Airco (climate)",
+              "radiators": "Radiatoren",
+              "heat_advice": "Advies warmtebron",
+              "heat_pellet": "Warmteprijs pellet",
+              "heat_airco": "Warmteprijs airco",
+              "cop": "COP airco"
+            }
+          },
+          "weer": {
+            "name": "Weer",
+            "data": {
+              "weather": "Weer (hoofd)",
+              "weather_alt": "Weer (reserve)",
+              "knmi_text": "KNMI-verwachting tekst",
+              "knmi_code": "KNMI-weercode",
+              "knmi_warn": "KNMI-waarschuwing",
+              "humidity": "Luchtvochtigheid",
+              "wind": "Windsnelheid (m/s)",
+              "wind_dir": "Windrichting (graden)",
+              "feels": "Gevoelstemperatuur",
+              "pressure": "Luchtdruk",
+              "cloud_cover": "Bewolking % (achtergrond)",
+              "rain_chance": "Regenkans",
+              "rain_today": "Neerslag vandaag",
+              "rain_2h": "Neerslag komende 2 uur",
+              "radar": "Radarcamera",
+              "stook": "Stookwijzer"
+            }
+          },
+          "batterij": {
+            "name": "Thuisbatterij",
+            "data": {
+              "soc": "Laadniveau (%)",
+              "batt_in": "Laadvermogen",
+              "batt_out": "Ontlaadvermogen",
+              "batt_mode": "Bedrijfsmodus",
+              "batt_status": "Apparaatstatus",
+              "batt_full": "Tijd tot vol",
+              "batt_empty": "Tijd tot leeg",
+              "batt_val_day": "Batterijwaarde vandaag (€)",
+              "batt_val_month": "Batterijwaarde maand (€)",
+              "batt_val_total": "Batterijwaarde totaal (€)"
+            }
+          },
+          "energie": {
+            "name": "Energie",
+            "data": {
+              "load": "Huisverbruik nu",
+              "grid_import": "Net afname nu",
+              "grid_export": "Net teruglevering nu",
+              "solar_now": "Zonnevermogen nu",
+              "price_now": "Stroomprijs all-in nu",
+              "price_base": "Beursprijs nu (Nord Pool)",
+              "price_feed": "Terugleverprijs",
+              "gas_price": "Gasprijs",
+              "co2": "CO₂-intensiteit net",
+              "fossil": "Fossiel aandeel net",
+              "power_today": "Stroom vandaag",
+              "gas_today": "Gas vandaag",
+              "water_today": "Water vandaag",
+              "feed_today": "Teruglevering vandaag",
+              "self_use": "Zelfconsumptie %",
+              "fc_today": "Zonneverwachting vandaag",
+              "fc_tomorrow": "Zonneverwachting morgen",
+              "stats_import": "Statistiek: afname (kWh-tellers)",
+              "stats_export": "Statistiek: teruglevering",
+              "stats_solar": "Statistiek: zonne-opwek",
+              "stats_batt_in": "Statistiek: batterij geladen",
+              "stats_batt_out": "Statistiek: batterij ontladen"
+            }
+          },
+          "zon_huis": {
+            "name": "Zon & huishouden",
+            "data": {
+              "sun": "Zon",
+              "sun_rise": "Volgende zonsopkomst",
+              "sun_set": "Volgende zonsondergang",
+              "sun_elev": "Zonnehoogte",
+              "sun_azimuth": "Zonne-azimut",
+              "waste_next": "Afval eerstvolgende",
+              "waste_tomorrow": "Afval morgen",
+              "waste_gft": "Afval GFT",
+              "waste_pmd": "Afval PMD",
+              "waste_papier": "Afval papier",
+              "vacuum": "Robotstofzuiger",
+              "vacuum_last": "Laatste schoonmaak",
+              "vacuum_batt": "Batterij stofzuiger"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "scenes": {
+      "options": {
+        "welkom": "Overzicht",
+        "comfort": "Comfort",
+        "weer": "Weer",
+        "radar": "Buienradar",
+        "batterij": "Thuisbatterij",
+        "stroom": "Stroom & kosten",
+        "prijzen": "Prijzen",
+        "zonverbruik": "Zon & verbruik",
+        "zon": "Zon",
+        "huis": "Huishouden"
+      }
+    }
+  },
+  "services": {
+    "cast": {
+      "name": "Dashboard casten",
+      "description": "Toont het Thuis TV-dashboard op een Nest Hub of Chromecast en houdt het daar.",
+      "fields": {
+        "entity_id": {
+          "name": "Cast-apparaat",
+          "description": "Leeg = apparaat uit de opties"
+        }
+      }
+    },
+    "stop": {
+      "name": "Casten stoppen",
+      "description": "Zet de speler uit en stopt opnieuw casten tot de volgende cast-actie.",
+      "fields": {
+        "entity_id": {
+          "name": "Cast-apparaat",
+          "description": "Leeg = apparaat uit de opties"
+        }
+      }
+    }
+  }
+}

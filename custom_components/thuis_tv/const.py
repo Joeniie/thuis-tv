@@ -1,0 +1,180 @@
+"""Constanten en standaardinstellingen voor Thuis TV."""
+
+from __future__ import annotations
+
+DOMAIN = "thuis_tv"
+VERSION = "0.1.0"
+
+URL_BASE = "/thuis_tv"
+CARD_FILE = "thuis-tv.js"
+CARD_URL = f"{URL_BASE}/{CARD_FILE}"
+DASHBOARD_URL_PATH = "thuis-tv"
+VIEW_PATH = "tv"
+
+# Chromecast app-ID's
+CAST_APP_HA = "A078F6B0"  # Home Assistant Lovelace
+CAST_APP_BACKDROP = "E8C28D3C"  # Ambient/fotolijst-modus
+
+SCENES = [
+    "welkom",
+    "comfort",
+    "weer",
+    "radar",
+    "batterij",
+    "stroom",
+    "prijzen",
+    "zonverbruik",
+    "zon",
+    "huis",
+]
+
+# (sectie, sleutel, soort, standaardwaarde)
+# soorten: entity, entities, text, number:min:max:step, bool, scenes, media_player
+OPTIONS: list[tuple[str, str, str, object]] = [
+    # Algemeen
+    ("algemeen", "house_name", "text", "THUIS"),
+    ("algemeen", "scene_seconds", "number:5:120:1", 16),
+    ("algemeen", "scenes", "scenes", list(SCENES)),
+    ("algemeen", "battery_kwh", "number:0.5:100:0.1", 7.0),
+    ("algemeen", "nordpool_entry", "text", "01KVB0E8BTRC2WXTD23Y4DX27B"),
+    ("algemeen", "nordpool_area", "text", "NL"),
+    ("algemeen", "fallback_surcharge", "number:0:1:0.001", 0.164),
+    # Casten
+    ("casten", "cast_target", "media_player", ""),
+    ("casten", "keep_alive", "bool", True),
+    ("casten", "active_entity", "entity", ""),
+    # Beveiliging
+    ("beveiliging", "lock", "entity", "lock.voordeur"),
+    ("beveiliging", "lock_batt", "entity", "sensor.voordeur_batterij"),
+    ("beveiliging", "alarm", "entity", "alarm_control_panel.thuis_security_mode"),
+    ("beveiliging", "doors_open", "entity", "sensor.deuren_open"),
+    ("beveiliging", "lights_on", "entity", "sensor.verlichting_status"),
+    ("beveiliging", "vacation", "entity", "input_boolean.vakantie_modus"),
+    ("beveiliging", "persons", "entities", ["person.jeroen", "person.natalia"]),
+    # Klimaat
+    ("klimaat", "temp_in", "entity", "sensor.pelletkachel_air_temperature"),
+    ("klimaat", "temp_out", "entity", "sensor.knmi_temperatuur"),
+    ("klimaat", "target", "entity", "input_number.gewenste_kamertemperatuur"),
+    ("klimaat", "pellet", "entity", "climate.pelletkachel"),
+    ("klimaat", "pellet_status", "entity", "sensor.pelletkachel_status"),
+    ("klimaat", "pellet_power", "entity", "number.pelletkachel_power"),
+    ("klimaat", "airco", "entity", "climate.air_conditioning_huiskamer"),
+    (
+        "klimaat",
+        "radiators",
+        "entities",
+        [
+            "climate.radiator_huiskamer",
+            "climate.radiator_gang",
+            "climate.radiator_badkamer",
+            "climate.radiator_slaapkamer",
+            "climate.radiator_slaapkamer_gasten",
+            "climate.radiator_zolder",
+        ],
+    ),
+    ("klimaat", "heat_advice", "entity", "sensor.meterkast_smart_house_heating_pellet_recommended_source"),
+    ("klimaat", "heat_pellet", "entity", "sensor.meterkast_smart_house_heating_pellet_boiler_heat_price"),
+    ("klimaat", "heat_airco", "entity", "sensor.meterkast_smart_house_heating_pellet_heat_pump_airco_heat_price"),
+    ("klimaat", "cop", "entity", "sensor.meterkast_smart_house_heating_pellet_estimated_cop"),
+    # Weer
+    ("weer", "weather", "entity", "weather.knmi_thuis"),
+    ("weer", "weather_alt", "entity", "weather.openweathermap"),
+    ("weer", "knmi_text", "entity", "sensor.knmi_weersverwachting"),
+    ("weer", "knmi_code", "entity", "sensor.knmi_weercode"),
+    ("weer", "knmi_warn", "entity", "binary_sensor.knmi_waarschuwing"),
+    ("weer", "humidity", "entity", "sensor.knmi_luchtvochtigheid"),
+    ("weer", "wind", "entity", "sensor.openweathermap_wind_speed"),
+    ("weer", "wind_dir", "entity", "sensor.openweathermap_wind_bearing"),
+    ("weer", "feels", "entity", "sensor.openweathermap_feels_like_temperature"),
+    ("weer", "pressure", "entity", "sensor.openweathermap_pressure"),
+    ("weer", "cloud_cover", "entity", "sensor.openweathermap_cloud_coverage"),
+    ("weer", "rain_chance", "entity", "sensor.regenkans_1d"),
+    ("weer", "rain_today", "entity", "sensor.knmi_neerslag_vandaag"),
+    ("weer", "rain_2h", "entity", "sensor.neerslagverwachting_totaal"),
+    ("weer", "radar", "entity", "camera.buienradar"),
+    ("weer", "stook", "entity", "sensor.stookwijzer_advies_code"),
+    # Batterij
+    ("batterij", "soc", "entity", "sensor.anker_solix_solarbank_max_ac_526_soc"),
+    ("batterij", "batt_in", "entity", "sensor.anker_solix_solarbank_max_ac_526_laadvermogen_van_de_batterij"),
+    ("batterij", "batt_out", "entity", "sensor.anker_solix_solarbank_max_ac_526_ontlaadvermogen_van_de_batterij"),
+    ("batterij", "batt_mode", "entity", "select.anker_solix_solarbank_max_ac_526_bedrijfsmodus_apparaat_werkt_in_externe_modus"),
+    ("batterij", "batt_status", "entity", "sensor.anker_solix_solarbank_max_ac_526_apparaatstatus"),
+    ("batterij", "batt_full", "entity", "sensor.batterij_batterij_vol_over"),
+    ("batterij", "batt_empty", "entity", "sensor.batterij_batterij_leeg_over"),
+    ("batterij", "batt_val_day", "entity", "sensor.batterij_waarde_vandaag"),
+    ("batterij", "batt_val_month", "entity", "sensor.batterij_waarde_deze_maand"),
+    ("batterij", "batt_val_total", "entity", "sensor.batterij_waarde_totaal"),
+    # Energie
+    ("energie", "load", "entity", "sensor.werkelijk_huisverbruik"),
+    ("energie", "grid_import", "entity", "sensor.power_consumed"),
+    ("energie", "grid_export", "entity", "sensor.power_produced"),
+    ("energie", "solar_now", "entity", "sensor.solaredge_zolder_ac_power"),
+    ("energie", "price_now", "entity", "sensor.nextenergy_huidige_prijs"),
+    ("energie", "price_base", "entity", "sensor.nord_pool_nl_huidige_prijs"),
+    ("energie", "price_feed", "entity", "sensor.nextenergy_terugleverprijs"),
+    ("energie", "gas_price", "entity", "sensor.nextenergy_gasprijs"),
+    ("energie", "co2", "entity", "sensor.electricity_maps_co2_intensiteit"),
+    ("energie", "fossil", "entity", "sensor.electricity_maps_elektriciteitsnet_percentage_fossiele_brandstoffen"),
+    ("energie", "power_today", "entity", "sensor.stroom_vandaag"),
+    ("energie", "gas_today", "entity", "sensor.gas_vandaag"),
+    ("energie", "water_today", "entity", "sensor.water_vandaag"),
+    ("energie", "feed_today", "entity", "sensor.teruglevering_vandaag_tot"),
+    ("energie", "self_use", "entity", "sensor.zelfconsumptie_percentage"),
+    ("energie", "fc_today", "entities", ["sensor.energy_production_today_2", "sensor.energy_production_today_3"]),
+    ("energie", "fc_tomorrow", "entities", ["sensor.energy_production_tomorrow_2", "sensor.energy_production_tomorrow_3"]),
+    ("energie", "stats_import", "entities", ["sensor.energy_consumed_tariff_1", "sensor.energy_consumed_tariff_2"]),
+    ("energie", "stats_export", "entities", ["sensor.energy_produced_tariff_1", "sensor.energy_produced_tariff_2"]),
+    ("energie", "stats_solar", "entities", ["sensor.solaredge_zolder_ac_energy_kwh"]),
+    ("energie", "stats_batt_in", "entities", ["sensor.anker_solix_solarbank_max_ac_526_laadenergie_van_de_batterij"]),
+    ("energie", "stats_batt_out", "entities", ["sensor.anker_solix_solarbank_max_ac_526_ontlaadenergie_van_de_batterij"]),
+    # Zon & huis
+    ("zon_huis", "sun", "entity", "sun.sun"),
+    ("zon_huis", "sun_rise", "entity", "sensor.sun_next_rising"),
+    ("zon_huis", "sun_set", "entity", "sensor.sun_next_setting"),
+    ("zon_huis", "sun_elev", "entity", "sensor.sun_solar_elevation"),
+    ("zon_huis", "sun_azimuth", "entity", "sensor.sun_solar_azimuth"),
+    ("zon_huis", "waste_next", "entity", "sensor.hvc_eerstvolgende"),
+    ("zon_huis", "waste_tomorrow", "entity", "sensor.hvc_morgen"),
+    ("zon_huis", "waste_gft", "entity", "sensor.hvc_gft"),
+    ("zon_huis", "waste_pmd", "entity", "sensor.hvc_pmd"),
+    ("zon_huis", "waste_papier", "entity", "sensor.hvc_papier"),
+    ("zon_huis", "vacuum", "entity", "vacuum.roborock_s6_maxv"),
+    ("zon_huis", "vacuum_last", "entity", "sensor.roborock_s6_maxv_einde_laatste_schoonmaak"),
+    ("zon_huis", "vacuum_batt", "entity", "sensor.roborock_s6_maxv_batterij"),
+]
+
+SECTIONS: list[str] = list(dict.fromkeys(s for s, *_ in OPTIONS))
+
+
+def empty_value(kind: str) -> object:
+    """Waarde voor een leeggemaakt veld."""
+    if kind in ("entities", "scenes"):
+        return []
+    if kind == "bool":
+        return False
+    return ""
+
+
+def default_options() -> dict[str, dict[str, object]]:
+    """Standaardopties, gegroepeerd per sectie."""
+    out: dict[str, dict[str, object]] = {s: {} for s in SECTIONS}
+    for section, key, _kind, default in OPTIONS:
+        out[section][key] = list(default) if isinstance(default, list) else default
+    return out
+
+
+def flatten(options: dict) -> dict[str, object]:
+    """Zet opgeslagen (geneste) opties om naar één platte dict.
+
+    Een sectie die ooit is opgeslagen telt als volledig: ontbrekende velden
+    zijn bewust leeggemaakt. Een sectie die nog nooit is opgeslagen krijgt
+    de standaardwaarden.
+    """
+    flat: dict[str, object] = {}
+    for section, key, kind, default in OPTIONS:
+        saved = options.get(section)
+        if isinstance(saved, dict):
+            flat[key] = saved.get(key, empty_value(kind))
+        else:
+            flat[key] = default
+    return flat

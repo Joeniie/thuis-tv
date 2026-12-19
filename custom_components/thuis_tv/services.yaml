@@ -1,0 +1,14 @@
+cast:
+  fields:
+    entity_id:
+      required: false
+      selector:
+        entity:
+          domain: media_player
+stop:
+  fields:
+    entity_id:
+      required: false
+      selector:
+        entity:
+          domain: media_player

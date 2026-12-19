@@ -1,0 +1,39 @@
+# Thuis TV
+
+Een ambient TV-dashboard voor Home Assistant: een Hollandse polder die meekleurt met de zon, tien scènes die in elkaar overvloeien, een grote klok en een lichtkrant met wat er thuis speelt. Gemaakt om op een Nest Hub, Chromecast of Google TV te casten.
+
+**Scènes:** overzicht & beveiliging · comfort (pelletkachel/airco, warmteprijs) · weer (KNMI, 7 dagen) · buienradar · thuisbatterij · stroom & kosten · prijzen vandaag & morgen (Nord Pool) · zon & verbruik per uur · zon · huishouden (afval, robotstofzuiger, gas, water).
+
+## Installatie (HACS)
+
+1. HACS → ⋮ → **Aangepaste repositories** → `https://github.com/Joeniie/thuis-tv`, type **Integratie**.
+2. Installeer **Thuis TV** en herstart Home Assistant.
+3. Instellingen → Apparaten & diensten → **Integratie toevoegen** → *Thuis TV*.
+
+Daarna staat **Thuis TV** in de zijbalk. Dat dashboard wordt door de integratie zelf aangemaakt, en de kaart wordt automatisch als resource toegevoegd. Je hebt geen token nodig.
+
+## Instellen
+
+Via **Configureren** op de integratie kies je per sectie de entities: algemeen, casten, beveiliging, klimaat, weer, thuisbatterij, energie en zon & huishouden. Laat je een veld leeg, dan verdwijnt dat onderdeel. Scènes zet je aan of uit onder *Algemeen*.
+
+## Casten
+
+```yaml
+action: thuis_tv.cast
+data:
+  entity_id: media_player.hub_huiskamer   # optioneel als je een apparaat in de opties kiest
+```
+
+- Met **Opnieuw casten** aan, cast de integratie het dashboard opnieuw als de speler terugvalt naar uit, stand-by of fotolijst. Speelt er iets anders (muziek, YouTube), dan blijft hij eraf.
+- Met **Alleen actief als deze entity aan is** (bijvoorbeeld `schedule.schema_woonkamer`) houdt hij het beeld alleen vast binnen dat schema. Gaat het schema uit, dan zet hij de speler uit.
+- `thuis_tv.stop` zet de speler uit en pauzeert het opnieuw casten tot de volgende `thuis_tv.cast`.
+
+Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudflare-tunnel of eigen domein).
+
+## Bediening
+
+←/→ (afstandsbediening of toetsenbord) wisselt van scène, OK/spatie pauzeert. Klik links of rechts op het beeld voor de vorige of volgende scène.
+
+## Kaart los gebruiken
+
+De kaart werkt ook in je eigen dashboards: `type: custom:thuis-tv-card`. Met `demo: true` toont hij voorbeelddata. Met `options:` kun je per kaart instellingen overschrijven, bijvoorbeeld `options: {scene_seconds: 30}`.

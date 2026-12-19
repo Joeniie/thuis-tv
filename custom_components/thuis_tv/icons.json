@@ -1,0 +1,6 @@
+{
+  "services": {
+    "cast": { "service": "mdi:cast" },
+    "stop": { "service": "mdi:cast-off" }
+  }
+}

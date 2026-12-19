@@ -1,0 +1,217 @@
+"""Thuis TV — een ambient TV-dashboard voor Home Assistant."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+import logging
+from pathlib import Path
+import time
+from typing import Any
+
+try:
+    import probatio as vol  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover
+    import voluptuous as vol  # type: ignore[no-redef]
+
+from homeassistant.components import websocket_api
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.typing import ConfigType
+
+from .const import (
+    CARD_URL,
+    CAST_APP_BACKDROP,
+    CAST_APP_HA,
+    DASHBOARD_URL_PATH,
+    DOMAIN,
+    URL_BASE,
+    VERSION,
+    VIEW_PATH,
+    flatten,
+)
+from .dashboard import async_register_dashboard, async_remove_dashboard, async_ensure_resource
+
+_LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+SERVICE_CAST = "cast"
+SERVICE_STOP = "stop"
+SERVICE_SCHEMA = vol.Schema({vol.Optional(ATTR_ENTITY_ID): cv.entity_id})
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Statische bestanden, websocket-API en acties registreren."""
+    from homeassistant.components.http import StaticPathConfig
+
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), False)]
+    )
+    websocket_api.async_register_command(hass, ws_get_config)
+
+    async def _cast(call: ServiceCall) -> None:
+        keeper = _keeper(hass)
+        if keeper is None:
+            _LOGGER.warning("Thuis TV is nog niet ingesteld")
+            return
+        await keeper.async_cast(call.data.get(ATTR_ENTITY_ID), manual=True)
+
+    async def _stop(call: ServiceCall) -> None:
+        keeper = _keeper(hass)
+        if keeper is not None:
+            await keeper.async_stop(call.data.get(ATTR_ENTITY_ID))
+
+    hass.services.async_register(DOMAIN, SERVICE_CAST, _cast, schema=SERVICE_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_STOP, _stop, schema=SERVICE_SCHEMA)
+    return True
+
+
+def _keeper(hass: HomeAssistant) -> CastKeeper | None:
+    entries = hass.config_entries.async_loaded_entries(DOMAIN) if hasattr(
+        hass.config_entries, "async_loaded_entries"
+    ) else hass.config_entries.async_entries(DOMAIN)
+    for entry in entries:
+        keeper = getattr(entry, "runtime_data", None)
+        if isinstance(keeper, CastKeeper):
+            return keeper
+    return None
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Dashboard, kaart-resource en cast-bewaking starten."""
+    await async_ensure_resource(hass, f"{CARD_URL}?v={VERSION}")
+    house = flatten(dict(entry.options)).get("house_name") or "Thuis"
+    async_register_dashboard(hass, title=f"{str(house).title()} TV")
+
+    keeper = CastKeeper(hass, entry)
+    entry.runtime_data = keeper
+    keeper.async_start()
+    entry.async_on_unload(keeper.async_shutdown)
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    return True
+
+
+async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    async_remove_dashboard(hass)
+    return True
+
+
+@websocket_api.websocket_command({vol.Required("type"): "thuis_tv/config"})
+@callback
+def ws_get_config(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Geef de huidige instellingen aan de kaart."""
+    entries = hass.config_entries.async_entries(DOMAIN)
+    if not entries:
+        connection.send_error(msg["id"], "not_configured", "Thuis TV is niet ingesteld")
+        return
+    opts = flatten(dict(entries[0].options))
+    connection.send_result(msg["id"], {"version": VERSION, "options": opts})
+
+
+class CastKeeper:
+    """Houdt het dashboard op de cast-speler zichtbaar.
+
+    Cast opnieuw als de speler terugvalt naar uit/stand-by/fotolijst, maar
+    laat hem met rust als er iets anders speelt (muziek, YouTube).
+    """
+
+    COOLDOWN = 90  # seconden tussen twee cast-pogingen
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self._unsubs: list = []
+        self._last_cast = 0.0
+        self._suspended = False
+        self._active_target: str | None = None
+
+    @property
+    def opts(self) -> dict[str, Any]:
+        return flatten(dict(self.entry.options))
+
+    @property
+    def target(self) -> str | None:
+        return self._active_target or self.opts.get("cast_target") or None
+
+    @callback
+    def async_start(self) -> None:
+        self._unsubs.append(async_track_time_interval(self.hass, self._async_check, timedelta(seconds=60)))
+        active = self.opts.get("active_entity")
+        if active:
+            self._unsubs.append(async_track_state_change_event(self.hass, [active], self._async_active_changed))
+
+    @callback
+    def async_shutdown(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+
+    def _active(self) -> bool:
+        active = self.opts.get("active_entity")
+        if not active:
+            return True
+        state = self.hass.states.get(active)
+        return state is not None and state.state in ("on", "home", "open", "true")
+
+    async def _async_active_changed(self, event: Event) -> None:
+        new = event.data.get("new_state")
+        if new is None:
+            return
+        if new.state in ("on", "home", "open", "true"):
+            self._suspended = False
+            await self._async_check()
+        elif self.opts.get("keep_alive") and self.target and self._is_showing(self.target):
+            await self.hass.services.async_call(
+                "media_player", "turn_off", {ATTR_ENTITY_ID: self.target}, blocking=False
+            )
+
+    def _is_showing(self, target: str) -> bool:
+        state = self.hass.states.get(target)
+        return state is not None and state.attributes.get("app_id") == CAST_APP_HA
+
+    async def _async_check(self, _now: Any = None) -> None:
+        target = self.target
+        if not target or self._suspended or not self.opts.get("keep_alive") or not self._active():
+            return
+        state = self.hass.states.get(target)
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return
+        app_id = state.attributes.get("app_id")
+        if app_id == CAST_APP_HA:
+            return
+        if state.state in ("off", "idle", "standby") or app_id in (None, CAST_APP_BACKDROP):
+            await self.async_cast(target)
+
+    async def async_cast(self, target: str | None = None, manual: bool = False) -> None:
+        target = target or self.target
+        if not target:
+            _LOGGER.warning("Geen cast-apparaat: kies er een in de opties of geef entity_id mee")
+            return
+        if manual:
+            self._suspended = False
+            self._active_target = target
+        elif time.monotonic() - self._last_cast < self.COOLDOWN:
+            return
+        self._last_cast = time.monotonic()
+        _LOGGER.debug("Dashboard casten naar %s", target)
+        await self.hass.services.async_call(
+            "cast",
+            "show_lovelace_view",
+            {ATTR_ENTITY_ID: target, "dashboard_path": DASHBOARD_URL_PATH, "view_path": VIEW_PATH},
+            blocking=False,
+        )
+
+    async def async_stop(self, target: str | None = None) -> None:
+        target = target or self.target
+        self._suspended = True
+        if target:
+            await self.hass.services.async_call(
+                "media_player", "turn_off", {ATTR_ENTITY_ID: target}, blocking=False
+            )
