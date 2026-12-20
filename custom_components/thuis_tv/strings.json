@@ -50,7 +50,8 @@
               "cameras": "Cameras (empty = all)",
               "covers": "Covers (empty = all)",
               "light_exclude": "Hide lights",
-              "light_layout": "Rooms on Light (one per line: Name: light.a, light.b — empty = automatic by HA area)"
+              "light_layout": "Rooms on Light (one per line: Name: light.a, input_boolean.b — empty = automatic by HA area)",
+              "light_scenes": "Scenes on Light (one per line: scene.x: Own name — empty = scenes per room)"
             }
           },
           "casten": {

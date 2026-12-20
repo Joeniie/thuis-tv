@@ -31,9 +31,11 @@ const G = (desk, mob) => mobile ? mob : desk;
 try { tab = localStorage.getItem("thuisBedieningTab") || "overzicht"; } catch(e) {}
 if (!TABS.some(t=>t.id===tab)) tab = "overzicht";
 
-const fname = id => { const f=at(id,"friendly_name"); return f ? String(f) : (id||"").split(".")[1].replace(/_/g," "); };
+const SCENE_LIST = String(O.lightScenes||"").split(/\n/).map(l=>/^\s*((?:scene|script)\.\w+)\s*(?::\s*(.+))?$/.exec(l)).filter(Boolean).map(m=>({id:m[1], name:(m[2]||"").trim()}));
+const ALIAS = Object.fromEntries(SCENE_LIST.filter(s=>s.name).map(s=>[s.id,s.name]));
+const fname = id => { if(ALIAS[id]) return ALIAS[id]; const f=at(id,"friendly_name"); return f ? String(f) : (id||"").split(".")[1].replace(/_/g," "); };
 const short = (name, area) => { if(!area) return name; const r=new RegExp("^"+area.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*","i"); const s=name.replace(r,""); return s.length>1?s.charAt(0).toUpperCase()+s.slice(1):name; };
-const lightName = (id, area) => { const n=fname(id).trim(); if(/lightener/i.test(n)) return "Algemeen"; if(/(^|\s)(all|alles)$/i.test(n)) return "Alle lampen"; return short(n.replace(/\s+licht$/i,""), area); };
+const lightName = (id, area) => { let n=fname(id).trim(); if(!id.startsWith("light.")&&area){ const words=area.toLowerCase().split(/\s+/); let parts=n.split(/\s+/); while(parts.length>1&&words.includes(parts[0].toLowerCase())) parts.shift(); while(parts.length>1&&words.includes(parts[parts.length-1].toLowerCase())) parts.pop(); n=parts.join(" ").replace(/^./,c=>c.toUpperCase()); } if(/lightener/i.test(n)) return "Algemeen"; if(/(^|\s)(all|alles)$/i.test(n)) return "Alle lampen"; return short(n.replace(/\s+licht$/i,""), area); };
 const isOn = id => ["on","open","heat","cool","heat_cool","auto","dry","fan_only","playing","unlocked","cleaning"].includes(st(id));
 const allStates = () => demo ? Object.keys(S) : Object.keys((hass&&hass.states)||{});
 
@@ -64,7 +66,7 @@ function lightsByArea(){
   const curated=[], used=new Set(), claimed=new Set();
   String(O.lightLayout||"").split(/\n/).forEach(line=>{
     const m=/^\s*([^:]+?)\s*:\s*(.+)$/.exec(line); if(!m) return;
-    const ids=m[2].split(/[\s,]+/).filter(x=>/^light\.\w+$/.test(x));
+    const ids=m[2].split(/[\s,]+/).filter(x=>/^(light|switch|input_boolean|fan)\.\w+$/.test(x));
     if(!ids.length) return;
     const name=m[1], areas=new Set();
     ids.forEach(id=>{ used.add(id); const a=areaOf(id); if(a) areas.add(a); });
@@ -209,19 +211,22 @@ function pageLicht(){
   const totalOn=rooms.reduce((a,r)=>a+r.lights.filter(isOn).length,0);
   const head=`<div class="row" style="margin-bottom:18px"><div class="h" style="font-size:${G("44px","34px")}">Licht <em>${totalOn} aan</em></div><span style="flex:1"></span>
     <button class="btn ${confirmState.alloff?"bad":""}" data-act="alloff">${ICONS.power}${confirmState.alloff?"Nogmaals: alles uit":"Alles uit"}</button></div>`;
-  if(!rooms.length) return head+`<div class="card"><div class="empty">Geen lampen gevonden</div></div>`;
-  return head+`<div class="cols" style="grid-template-columns:repeat(auto-fill,minmax(min(470px,100%),1fr));align-items:start">`+rooms.map(r=>{
+  const sceneBar = SCENE_LIST.filter(s=>st(s.id)!==undefined).length ? `<div class="card" style="margin-bottom:18px"><h3>Scènes</h3><div class="chips" style="flex-wrap:wrap">${SCENE_LIST.filter(s=>st(s.id)!==undefined).map(s=>`<button class="chip" style="font-size:18px;padding:14px 24px" data-act="toggle" data-id="${esc(s.id)}">${esc(fname(s.id))}</button>`).join("")}</div></div>` : "";
+  if(!rooms.length) return head+sceneBar+`<div class="card"><div class="empty">Geen lampen gevonden</div></div>`;
+  return head+sceneBar+`<div class="cols" style="grid-template-columns:repeat(auto-fill,minmax(min(470px,100%),1fr));align-items:start">`+rooms.map(r=>{
     const on=r.lights.filter(isOn).length;
     const master=r.groups[0];
     const masterOn = master ? isOn(master) : on>0;
-    const masterBtn = master ? sw(master, masterOn) : `<button class="switch ${masterOn?"on":""}" data-act="call" data-svc="light.${masterOn?"turn_off":"turn_on"}" data-data='${esc(JSON.stringify({entity_id:r.lights}))}'></button>`;
+    const masterBtn = master ? sw(master, masterOn) : `<button class="switch ${masterOn?"on":""}" data-act="call" data-svc="homeassistant.${masterOn?"turn_off":"turn_on"}" data-data='${esc(JSON.stringify({entity_id:r.lights}))}'></button>`;
     const na=r.lights.filter(id=>!ok(st(id)));
     const lights=r.lights.filter(id=>ok(st(id))).map(id=>{
+      if(!id.startsWith("light.")){ const s=st(id); return `<div class="light ${s==="on"?"on":"off"}" data-act="toggle" data-id="${esc(id)}"><div class="fill" style="width:${s==="on"?100:0}%"></div><div class="ic"></div>
+        <div class="nm">${esc(lightName(id,r.area))}</div><div class="pc">${s==="on"?"Aan":"Uit"}</div></div>`; }
       const s=st(id), b=at(id,"brightness"), pct=s==="on"?(b!=null?Math.max(1,Math.round(b/2.55)):100):0;
       return `<div class="light ${s==="on"?"on":s==="off"?"off":"na"}" data-dim="${esc(id)}"><div class="fill" style="width:${pct}%"></div><div class="ic"></div>
         <div class="nm">${esc(lightName(id,r.area))}</div><div class="pc">${s==="on"?pct+"%":s==="off"?"Uit":"Niet bereikbaar"}</div></div>`;
     }).join("");
-    const scenes=r.scenes.slice(0,12).map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}">${esc(short(fname(id),r.area))}</button>`).join("");
+    const scenes=(SCENE_LIST.length?[]:r.scenes).slice(0,12).map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}">${esc(short(fname(id),r.area))}</button>`).join("");
     return `<div class="card"><h3>${esc(r.area)} <span style="color:${on?"var(--sun)":"var(--faint)"};letter-spacing:.06em">${on?on+" aan":"uit"}</span><span class="spacer"></span>${masterBtn}</h3>
       ${lights?`<div class="grid" style="grid-template-columns:repeat(2,1fr);gap:10px">${lights}</div>`:""}
       ${scenes?`<div class="chips" style="margin-top:14px">${scenes}</div>`:""}

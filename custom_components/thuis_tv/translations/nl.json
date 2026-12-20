@@ -50,7 +50,8 @@
               "cameras": "Camera's (leeg = alle)",
               "covers": "Screens/rolluiken (leeg = alle)",
               "light_exclude": "Lampen verbergen",
-              "light_layout": "Ruimtes op Licht (per regel: Naam: light.a, light.b — leeg = automatisch per HA-ruimte)"
+              "light_layout": "Ruimtes op Licht (per regel: Naam: light.a, input_boolean.b — leeg = automatisch per HA-ruimte)",
+              "light_scenes": "Scènes op Licht (per regel: scene.x: Eigen naam — leeg = scènes per ruimte)"
             }
           },
           "casten": {

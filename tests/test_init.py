@@ -151,3 +151,13 @@ def test_flatten_new_option_after_save():
     flat = flatten(opts)
     assert flat["hide_header"] is True
     assert flat["lock"] == ""
+
+
+def test_flatten_with_keys():
+    opts = default_options()
+    del opts["bediening"]["light_scenes"]        # nieuw na opslaan
+    del opts["bediening"]["cameras"]             # bewust leeggemaakt
+    opts["_keys"] = [k for k in [o[1] for o in __import__("custom_components.thuis_tv.const", fromlist=["OPTIONS"]).OPTIONS] if k != "light_scenes"]
+    flat = flatten(opts)
+    assert flat["light_scenes"].startswith("scene.verlichting_normaal")
+    assert flat["cameras"] == []

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.4.6"
+VERSION = "0.4.7"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -52,7 +52,8 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("bediening", "energy_toggles", "entities", []),
     ("bediening", "cameras", "entities", []),
     ("bediening", "covers", "entities", []),
-    ("bediening", "light_layout", "textarea", "Woonkamer: light.woonkamer_lightener, light.plafond_lamp_licht\nEethoek: light.eethoek_eethoek\nKeuken: light.keuken\nGang beneden: light.gang_all"),
+    ("bediening", "light_layout", "textarea", "Woonkamer: light.woonkamer_lightener, light.plafond_lamp_licht\nEethoek: light.eethoek_eethoek\nKeuken: light.keuken\nGang beneden: light.gang_all, input_boolean.gang_kerstsfeer_gang"),
+    ("bediening", "light_scenes", "textarea", "scene.verlichting_normaal: Relax\nscene.verlichting_helder: Normaal\nscene.duidelijk: Duidelijk"),
     ("bediening", "light_exclude", "entities", []),
     # Casten
     ("casten", "cast_target", "media_player", ""),
@@ -192,9 +193,13 @@ def flatten(options: dict) -> dict[str, object]:
     flat: dict[str, object] = {}
     for section, key, kind, default in OPTIONS:
         saved = options.get(section)
+        known = options.get("_keys")
         if isinstance(saved, dict) and key in saved:
             flat[key] = saved[key]
-        elif isinstance(saved, dict) and kind in CLEARABLE:
+        elif isinstance(saved, dict) and isinstance(known, list):
+            # opgeslagen met sleutellijst: bekend veld ontbreekt = leeggemaakt, onbekend = nieuwe optie
+            flat[key] = empty_value(kind) if key in known else (list(default) if isinstance(default, list) else default)
+        elif isinstance(saved, dict) and kind in CLEARABLE and kind != "textarea":
             # leegmaakbaar veld ontbreekt in een opgeslagen sectie: bewust leeggemaakt
             flat[key] = empty_value(kind)
         else:
