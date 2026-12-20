@@ -54,6 +54,8 @@ Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Alg
 
 Beide dashboards verbergen zelf de kopregel van HA. Je hebt daar geen plugin voor nodig, en als je Kiosk Mode hebt, werkt dat ook. Het dashboard ligt dan als volledig scherm over HA heen. Tik op het huisje linksboven voor een menu met je dashboards en Instellingen. Wil je de kopregel even terug, zet dan `?disable_km` achter de URL. Je kunt dit uitzetten onder *Algemeen*.
 
+**iPhone/iPad:** in de HA-app is de titelbalk bovenin onderdeel van de app zelf. Die kan een dashboard niet verbergen. Wil je echt volledig scherm, open het dashboard dan in Safari en kies Delen → *Zet op beginscherm*.
+
 ## Bediening
 
 ←/→ (afstandsbediening of toetsenbord) wisselt van scène, OK/spatie pauzeert. Klik links of rechts op het beeld voor de vorige of volgende scène.

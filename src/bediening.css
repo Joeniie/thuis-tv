@@ -110,3 +110,8 @@
 .m .kicker{font-size:12px}
 .m .sub{font-size:19px !important}
 
+
+/* in de HA-app: geen ruimte voor de home-indicator onder de tabbalk nodig */
+.m.inapp #tabs{padding-bottom:8px}
+.m.inapp #ticker{bottom:70px}
+.m.inapp #content{bottom:112px}
