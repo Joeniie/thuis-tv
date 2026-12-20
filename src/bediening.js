@@ -26,6 +26,8 @@ const TABS = [
   {id:"beveiliging", name:"Beveiliging", icon:"shield"},
 ];
 let tab = "overzicht";
+let mobile = false;               // telefoon staand: één kolom, tabs onderin
+const G = (desk, mob) => mobile ? mob : desk;
 try { tab = localStorage.getItem("thuisBedieningTab") || "overzicht"; } catch(e) {}
 if (!TABS.some(t=>t.id===tab)) tab = "overzicht";
 
@@ -167,20 +169,20 @@ function pageOverzicht(){
   const quick=(O.quickActions||[]).filter(id=>st(id)!==undefined);
   const items=(news||[]).slice(0,5);
   const soc=num(E.soc), tin=num(E.tempIn), price=num(E.priceNow);
-  return `<div class="cols" style="grid-template-columns:1.15fr 1fr">
+  return `<div class="cols" style="grid-template-columns:${G("1.15fr 1fr","1fr")}">
     <div>
       <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
-      <div class="h" style="font-size:58px">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
+      <div class="h" style="font-size:${G("58px","38px")}">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
       <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues.join(", "))+".":"Alles veilig en rustig."}</div>
       <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:22px">
         ${wIcon(wc,74)}<div style="font-size:52px;font-weight:300">${nl(wt,0)}°</div>
-        <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
+        <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
       </div>
       ${quick.length?`<div class="card" style="margin-top:18px"><h3>Snelle acties</h3><div class="chips" style="flex-wrap:wrap">${quick.map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}" style="${isOn(id)?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(id))}</button>`).join("")}</div></div>`:""}
     </div>
     ${items.length?card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<div class="news-item"><div class="ago">${ago(n.t)}</div><div class="tt">${esc(n.title)}</div></div>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`):"<div></div>"}
   </div>
-  <div class="grid" style="grid-template-columns:repeat(6,1fr);margin-top:18px">
+  <div class="grid" style="grid-template-columns:${G("repeat(6,1fr)","repeat(2,1fr)")};margin-top:18px">
     <div class="tile tap" data-act="lock" data-id="${esc(E.lock)}"><div class="l">Voordeur</div><div class="v ${lock==="locked"?"ok":"warn"}">${lock==="locked"?"Op slot":lock==="unlocked"?"Open":"–"}</div><div class="n">${confirmState["lock:"+E.lock]?"Tik nogmaals":"Tik om te wisselen"}</div></div>
     <div class="tile tap" data-act="tab" data-tab="beveiliging"><div class="l">Beveiliging</div><div class="v ok">${({armed_home:"Thuis",armed_away:"Afwezig",armed_night:"Nacht",disarmed:"Uit",triggered:"ALARM"})[alarm]||"–"}</div><div class="n">${doors?doors+" deur(en) open":"Deuren dicht"}</div></div>
     <div class="tile tap" data-act="tab" data-tab="licht"><div class="l">Licht</div><div class="v">${lightsOn}<small>aan</small></div><div class="n">Naar verlichting</div></div>
@@ -193,10 +195,10 @@ function pageOverzicht(){
 function pageLicht(){
   const rooms=lightsByArea();
   const totalOn=rooms.reduce((a,r)=>a+r.lights.filter(isOn).length,0);
-  const head=`<div class="row" style="margin-bottom:18px"><div class="h" style="font-size:44px">Licht <em>${totalOn} aan</em></div><span style="flex:1"></span>
+  const head=`<div class="row" style="margin-bottom:18px"><div class="h" style="font-size:${G("44px","34px")}">Licht <em>${totalOn} aan</em></div><span style="flex:1"></span>
     <button class="btn ${confirmState.alloff?"bad":""}" data-act="alloff">${ICONS.power}${confirmState.alloff?"Nogmaals: alles uit":"Alles uit"}</button></div>`;
   if(!rooms.length) return head+`<div class="card"><div class="empty">Geen lampen gevonden</div></div>`;
-  return head+`<div class="cols" style="grid-template-columns:repeat(auto-fill,minmax(470px,1fr));align-items:start">`+rooms.map(r=>{
+  return head+`<div class="cols" style="grid-template-columns:repeat(auto-fill,minmax(min(470px,100%),1fr));align-items:start">`+rooms.map(r=>{
     const on=r.lights.filter(isOn).length;
     const master=r.groups[0];
     const masterOn = master ? isOn(master) : on>0;
@@ -232,9 +234,9 @@ function pageKlimaat(){
   const pStat=st(E.pelletStatus), pw=E.pelletPower, pwv=shown(pw, num(pw));
   const rads=E.radiators.filter(r=>st(r)!==undefined);
   const scripts=(O.climateScripts||[]).filter(id=>st(id)!==undefined);
-  return `<div class="cols" style="grid-template-columns:1fr 1fr 1fr;align-items:start">
+  return `<div class="cols" style="grid-template-columns:${G("1fr 1fr 1fr","1fr")};align-items:start">
     ${card("Woonkamer", `
-      <div class="row" style="align-items:flex-end;gap:30px"><div><div style="font-size:96px;font-weight:300;line-height:1">${nl(tin,1)}°</div><div style="color:var(--dim);font-size:17px;margin-top:6px">buiten ${nl(tout,1)}°</div></div></div>
+      <div class="row" style="align-items:flex-end;gap:30px"><div><div style="font-size:${G("96px","80px")};font-weight:300;line-height:1">${nl(tin,1)}°</div><div style="color:var(--dim);font-size:17px;margin-top:6px">buiten ${nl(tout,1)}°</div></div></div>
       ${st(target)!==undefined?`<div style="margin-top:22px"><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700;margin-bottom:8px">GEWENST</div>
       <div class="stepper"><button class="btn round" data-act="step" data-id="${esc(target)}" data-delta="-1">−</button><div class="val">${nl(tv,1)}<small>°</small></div><button class="btn round" data-act="step" data-id="${esc(target)}" data-delta="1">+</button></div></div>`:""}
       <div style="margin-top:22px;display:grid;gap:10px">${[["Airco",pa,"var(--blue)"],["Pellet",pp,"var(--amber)"]].map(([n,v,c])=>`<div class="row" style="gap:12px"><div style="width:70px;font-size:15px;font-weight:600">${n}</div><div style="flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.08)"><div style="height:100%;border-radius:5px;width:${v?Math.max(4,v/max*100):0}%;background:${c}"></div></div><div style="width:76px;text-align:right;font-weight:700">${v!=null?eur(v,3):"–"}</div></div>`).join("")}
@@ -250,7 +252,7 @@ function pageKlimaat(){
       ${card("Automatisering", toggleRows(O.climateToggles||[]) + (scripts.length?`<div class="row" style="margin-top:14px;flex-wrap:wrap">${scripts.map(id=>`<button class="btn" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id))}</button>`).join("")}</div>`:""))}
     </div>
   </div>
-  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px">${rads.map(id=>{const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
+  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(id=>{const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
     return `<div style="background:rgba(255,255,255,.06);border-radius:16px;padding:14px 16px">
       <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^radiator\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${sw(id,on)}</div>
       <div class="row" style="gap:14px;margin-top:10px;justify-content:center">
@@ -259,14 +261,14 @@ function pageKlimaat(){
       <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div></div>`;}).join("")}</div></div>`:""}`;
 }
 
-function priceChart(h){
+function priceChart(h, W=1000){
   if(!prices||!prices.length) return `<div class="empty">Prijzen worden geladen…</div>`;
-  const W=1000,H=h,pl=44,pb=28,pt=10, n=prices.length, maxP=Math.max(...prices.map(d=>d.p))*1.08, minP=Math.min(0,...prices.map(d=>d.p));
+  const fs=W<600?11:13, H=h,pl=W<600?30:44,pb=28,pt=10, n=prices.length, maxP=Math.max(...prices.map(d=>d.p))*1.08, minP=Math.min(0,...prices.map(d=>d.p));
   const bw=(W-pl)/n, now=Date.now(), y=v=>pt+(H-pt-pb)*(1-(v-minP)/(maxP-minP));
   const sorted=prices.map(d=>d.p).sort((a,b)=>a-b), q25=sorted[Math.floor(n*.25)], q75=sorted[Math.floor(n*.75)];
-  return `<svg width="100%" viewBox="0 0 ${W} ${H}">${[0.1,0.2,0.3,0.4].filter(v=>v<maxP).map(v=>`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${pl-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="rgba(255,255,255,.45)">${nl(v,1)}</text>`).join("")}
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}">${[0.1,0.2,0.3,0.4].filter(v=>v<maxP).map(v=>`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="${fs}" fill="rgba(255,255,255,.45)">${nl(v,1)}</text>`).join("")}
     ${prices.map((d,i)=>{const x=pl+i*bw+1.5,c=d.p<=q25?"#7fe0a8":d.p>=q75?"#ff8a6b":"#ffc65c",cur=now>=d.t&&now<d.t+36e5,hr=new Date(d.t).getHours();
-      return `<rect x="${x}" y="${y(d.p)}" width="${bw-3}" height="${Math.max(2,y(minP)-y(d.p))}" rx="2.5" fill="${c}" opacity="${d.t+36e5<now?.3:cur?1:.85}" ${cur?'stroke="#fff" stroke-width="2"':""}/>`+(hr%6===0?`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="rgba(255,255,255,.5)">${hr===0&&i?"morgen":pad(hr)+"u"}</text>`:"");}).join("")}</svg>`;
+      return `<rect x="${x}" y="${y(d.p)}" width="${bw-3}" height="${Math.max(2,y(minP)-y(d.p))}" rx="2.5" fill="${c}" opacity="${d.t+36e5<now?.3:cur?1:.85}" ${cur?'stroke="#fff" stroke-width="2"':""}/>`+(hr%6===0?`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="${fs}" fill="rgba(255,255,255,.5)">${hr===0&&i?"morgen":pad(hr)+"u"}</text>`:"");}).join("")}</svg>`;
 }
 
 function pageEnergie(){
@@ -278,21 +280,21 @@ function pageEnergie(){
   const MODE={smart_mode:"Slim",third_party_control:"Extern",self_consumption:"Zelfverbruik",tou_mode:"Tijdtarief",custom_mode:"Aangepast",dynamic_pricing:"Dyn. prijs"};
   const r=70, C=2*Math.PI*r, col=soc==null?"#888":soc<15?"var(--red)":soc<35?"var(--amber)":"var(--green)";
   const fut=(prices||[]).filter(d=>d.t+36e5>Date.now()), lo=fut.length?fut.reduce((a,b)=>b.p<a.p?b:a):null;
-  return `<div class="flow">
+  return `<div class="flow" style="grid-template-columns:${G("repeat(4,1fr)","repeat(2,1fr)")}">
     ${tile("Zon", watt(sol), "opwek nu", "warn")}
     ${tile("Huis", watt(load), "verbruik nu")}
     ${tile(net!=null&&net<0?"Teruglevering":"Van het net", net!=null?watt(Math.abs(net)):"–", eur(num(E.priceNow),3)+"/kWh", net!=null&&net<0?"ok":"cool")}
     ${tile("Batterij", bout>5?watt(bout):bin>5?watt(bin):"0<small>W</small>", bout>5?"ontladen":bin>5?"laden":"stand-by", bout>5?"warn":bin>5?"ok":"")}
   </div>
-  <div class="cols" style="grid-template-columns:1fr 1.6fr;margin-top:18px;align-items:start">
+  <div class="cols" style="grid-template-columns:${G("1fr 1.6fr","1fr")};margin-top:18px;align-items:start">
     ${card("Thuisbatterij", `<div class="row" style="gap:26px">
       <svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="16"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*Math.max(0,Math.min(1,(soc||0)/100))} ${C}" transform="rotate(-90 85 85)"/><text x="85" y="96" text-anchor="middle" font-size="40" font-weight="700" fill="#fff">${soc??"–"}%</text></svg>
       <div style="display:grid;gap:6px"><div style="font-size:15px;color:var(--dim)">${soc!=null?nl(soc/100*CONFIG.batteryKwh,1)+" kWh opgeslagen":""}</div><div style="font-size:15px;color:var(--green)">${eur(num(E.battValDay))} vandaag · ${eur(num(E.battValMonth),0)} deze maand</div></div></div>
       ${opts.length?`<div style="font-size:13px;color:var(--faint);letter-spacing:.16em;font-weight:700;margin:18px 0 8px">MODUS</div><div class="seg">${opts.map(o=>`<button class="btn ${o===curMode?"on":""}" data-act="select" data-id="${esc(mode)}" data-opt="${esc(o)}">${esc(MODE[o]||o)}</button>`).join("")}</div>`:""}
       <div style="margin-top:14px">${toggleRows(O.energyToggles||[])}</div>`)}
-    ${card(`Stroomprijs vandaag${prices&&prices.length>26?" &amp; morgen":""}`, priceChart(300)+`<div class="row" style="margin-top:12px;gap:22px;font-size:16px;color:var(--dim)"><span>Nu <b style="color:#fff">${eur(num(E.priceNow),3)}</b></span>${lo?`<span>Goedkoopst <b style="color:var(--green)">${pad(new Date(lo.t).getHours())}:00 · ${eur(lo.p,3)}</b></span>`:""}<span>Terug <b style="color:#fff">${eur(num(E.priceFeed),3)}</b></span><span>Gas <b style="color:#fff">${eur(num(E.gasPrice),3)}</b></span></div>`)}
+    ${card(`Stroomprijs vandaag${prices&&prices.length>26?" &amp; morgen":""}`, priceChart(mobile?230:300, mobile?400:1000)+`<div class="row" style="margin-top:12px;gap:22px;font-size:16px;color:var(--dim)"><span>Nu <b style="color:#fff">${eur(num(E.priceNow),3)}</b></span>${lo?`<span>Goedkoopst <b style="color:var(--green)">${pad(new Date(lo.t).getHours())}:00 · ${eur(lo.p,3)}</b></span>`:""}<span>Terug <b style="color:#fff">${eur(num(E.priceFeed),3)}</b></span><span>Gas <b style="color:#fff">${eur(num(E.gasPrice),3)}</b></span></div>`)}
   </div>
-  <div class="grid" style="grid-template-columns:repeat(5,1fr);margin-top:18px">
+  <div class="grid" style="grid-template-columns:${G("repeat(5,1fr)","repeat(2,1fr)")};margin-top:18px">
     ${tile("Stroom vandaag", ok(st(E.powerToday))?nl(num(E.powerToday),1)+"<small>kWh</small>":"–")}
     ${tile("Teruggeleverd", ok(st(E.feedToday))?nl(num(E.feedToday),1)+"<small>kWh</small>":"–","","ok")}
     ${tile("Gas vandaag", ok(st(E.gasToday))?nl(num(E.gasToday),2)+"<small>m³</small>":"–")}
@@ -309,7 +311,7 @@ function pageBeveiliging(){
   const vac=E.vacuum, vs=st(vac);
   const VAC={docked:"In het dock",cleaning:"Bezig",returning:"Terug naar dock",idle:"Wacht",paused:"Gepauzeerd",error:"Fout"};
   const confirmLock=confirmState["lock:"+lock];
-  return `<div class="cols" style="grid-template-columns:1fr 1fr 1.25fr;align-items:start">
+  return `<div class="cols" style="grid-template-columns:${G("1fr 1fr 1.25fr","1fr")};align-items:start">
     <div style="display:grid;gap:18px">
       ${ls!==undefined?card("Voordeur", `<div class="row" style="gap:20px"><div style="width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:${ls==="locked"?"rgba(127,224,168,.18)":"rgba(255,198,92,.18)"};color:${ls==="locked"?"var(--green)":"var(--amber)"}"><div style="width:44px;height:44px">${ls==="locked"?ICONS.lock:ICONS.unlock}</div></div>
         <div><div style="font-size:34px;font-weight:650">${ls==="locked"?"Op slot":ls==="unlocked"?"Niet op slot":esc(ls)}</div><div style="color:var(--dim);font-size:15px">${ok(st(E.lockBatt))?"batterij "+num(E.lockBatt)+"%":""}</div></div></div>
@@ -329,7 +331,7 @@ function pageBeveiliging(){
 }
 
 const PAGES = {overzicht:pageOverzicht, licht:pageLicht, klimaat:pageKlimaat, energie:pageEnergie, beveiliging:pageBeveiliging};
-function renderTabs(){ $("#tabs").innerHTML = TABS.map(t=>`<button class="${t.id===tab?"on":""}" data-act="tab" data-tab="${t.id}">${ICONS[t.icon]}${t.name}</button>`).join(""); }
+function renderTabs(){ const tb=$("#tabs"); if(!tb) return; tb.innerHTML = TABS.map(t=>`<button class="${t.id===tab?"on":""}" data-act="tab" data-tab="${t.id}">${ICONS[t.icon]}<span>${mobile&&t.id==="beveiliging"?"Veilig":t.name}</span></button>`).join(""); }
 let lastPage = "";
 function render(force){
   if(drag && drag.moved) return;               // niet herbouwen tijdens dimmen
@@ -345,9 +347,16 @@ function fitB(){
   const host=root.host; const w=host.clientWidth||1600; const top=host.getBoundingClientRect().top;
   const avail=Math.max(320, innerHeight-Math.max(0,top));
   host.style.height=avail+"px";
-  const s=w/1600, H=Math.max(700, avail/s);
-  const stg=$("#stage"); stg.style.width="1600px"; stg.style.height=H+"px"; stg.style.transform=`translate(-50%,-50%) scale(${s})`;
-  const mill=$("#mill"); if(mill){ mill.setAttribute("preserveAspectRatio","xMidYMid slice"); mill.setAttribute("width","1600"); mill.setAttribute("height",String(Math.round(H))); }
+  const wasMobile=mobile; mobile = w < 760 && avail > w*1.15;   // smal en staand
+  const VW = mobile ? 440 : 1600;
+  const s=w/VW, H=Math.max(mobile?640:700, avail/s);
+  const stg=$("#stage"); stg.classList.toggle("m",mobile);
+  stg.style.width=VW+"px"; stg.style.height=H+"px"; stg.style.transform=`translate(-50%,-50%) scale(${s})`;
+  const mill=$("#mill"); if(mill){ mill.setAttribute("preserveAspectRatio","xMidYMid slice"); mill.setAttribute("width",String(VW)); mill.setAttribute("height",String(Math.round(H))); }
+  // tabs: in de topbalk (tablet) of als balk onderin (telefoon)
+  const tabs=$("#tabs"), bar=$("#topbar"), clock=$("#clock"), ui=$("#ui");
+  if(tabs&&bar&&ui){ if(mobile&&tabs.parentNode!==ui) ui.appendChild(tabs); else if(!mobile&&tabs.parentNode!==bar) bar.insertBefore(tabs, clock); }
+  if(wasMobile!==mobile){ lastPage=""; renderTabs(); render(true); }
 }
 let renderQueuedB=false;
 function onHassB(h){

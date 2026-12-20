@@ -73,3 +73,37 @@
 .tile.tap{cursor:pointer}
 .tile.tap:active{transform:scale(.98)}
 .empty{color:var(--faint);font-size:16px;padding:8px 0}
+
+/* ---------- Telefoon (staand): virtuele breedte 440 ---------- */
+.m #topbar{left:16px;right:16px;top:14px;height:52px;gap:10px}
+.m #brand .logo{width:38px;height:38px;border-radius:10px}
+.m #brand .t1{font-size:14px}
+.m #brand .t2{display:none}
+.m #live{font-size:10px;padding:3px 7px;margin-left:4px}
+.m #topbar #clock .time{font-size:32px}
+.m #topbar #clock .date{font-size:10px;letter-spacing:.14em}
+.m #tabs{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);padding:8px 6px 22px;justify-content:space-around;background:rgba(8,16,26,.88);z-index:5}
+.m #tabs button{flex-direction:column;gap:4px;padding:8px 4px;font-size:11px;border-radius:14px;flex:1;justify-content:center;text-align:center}
+.m #tabs button svg{width:24px;height:24px}
+.m #tabs button.on{background:rgba(255,255,255,.12)}
+.m #content{left:14px;right:14px;top:78px;bottom:126px}
+.m #ticker{bottom:84px;height:40px}
+.m #ticker .tag{padding:0 12px;font-size:12px}
+.m #tick{font-size:15px}
+.m #tick span{padding:0 14px}
+.m .card{padding:18px 18px;border-radius:20px}
+.m .cols,.m .grid{gap:12px}
+.m .cols{margin-bottom:12px}
+.m .tile{padding:15px 16px}
+.m .tile .v{font-size:30px}
+.m .flow .tile .v{font-size:28px}
+.m .stepper{gap:12px}
+.m .stepper .val{font-size:46px;min-width:110px}
+.m .btn.round{width:60px;min-height:60px}
+.m .seg .btn{padding:0 12px;font-size:15px}
+.m .news-item .tt{font-size:17px}
+.m .light{min-height:80px;padding:14px 14px}
+.m #toast{bottom:150px;font-size:16px;max-width:90%;text-align:center}
+.m #overlay{padding:20px}
+.m .kicker{font-size:12px}
+.m .sub{font-size:19px !important}

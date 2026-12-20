@@ -16,6 +16,8 @@ Een tweede dashboard in dezelfde stijl om je huis te bedienen, gemaakt voor iPad
 - **Energie:** live stromen, de modus van de thuisbatterij, de stroomprijs van vandaag en morgen, en de dagtotalen.
 - **Beveiliging:** voordeur (ontgrendelen vraagt een tweede tik), alarm, camera's, screens, robotstofzuiger, deuren en ramen.
 
+Op een telefoon (staand) past het dashboard zich vanzelf aan: alles in één kolom, met de tabbladen als balk onderin. Je gebruikt dus overal dezelfde link.
+
 Welke snelle acties, schakelaars, camera's en screens erop staan, kies je onder **Configureren → Bedieningsdashboard**.
 
 ## Installatie (HACS)
