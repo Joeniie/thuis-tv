@@ -275,8 +275,8 @@ function pageKlimaat(){
     </div>
     ${(O.climateToggles||[]).filter(id=>st(id)!==undefined).length?`<div style="display:grid;gap:18px">${card("Schakelaars", toggleRows(O.climateToggles||[]))}</div>`:""}
   </div>
-  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren<span class="spacer"></span>${scripts.map(id=>`<button class="btn small" style="text-transform:none;letter-spacing:0;font-size:15px" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id).replace(/^(cv\s*)?(radiatoren\s*)?/i,"").replace(/^./,c=>c.toUpperCase())||fname(id))}</button>`).join("")}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(heatTile).join("")}</div></div>`:""}
-  ${heaters.length?`<div class="card" style="margin-top:18px"><h3>Elektrische kachels</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${heaters.map(heatTile).join("")}</div></div>`:""}`;
+  ${heaters.length?`<div class="card" style="margin-top:18px"><h3>Elektrische kachels</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${heaters.map(heatTile).join("")}</div></div>`:""}
+  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren<span class="spacer"></span>${scripts.map(id=>`<button class="btn small" style="text-transform:none;letter-spacing:0;font-size:15px" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id).replace(/^(cv\s*)?(radiatoren\s*)?/i,"").replace(/^./,c=>c.toUpperCase())||fname(id))}</button>`).join("")}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(heatTile).join("")}</div></div>`:""}`;
 }
 
 function priceChart(h, W=1000){
