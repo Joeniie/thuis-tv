@@ -11,7 +11,7 @@ Een ambient TV-dashboard voor Home Assistant: een Hollandse polder die meekleurt
 Een tweede dashboard in dezelfde stijl om je huis te bedienen, gemaakt voor iPad en Nest Hub. Bovenaan staan vijf tabbladen:
 
 - **Overzicht:** begroeting, weer, snelle acties, NOS-koppen en statustegels. Tik op een tegel om naar het bijbehorende tabblad te gaan.
-- **Licht:** alle lampen, automatisch gegroepeerd per ruimte, met de scènes van die ruimte. Tik om aan of uit te zetten, veeg over een lamp om te dimmen.
+- **Licht:** je lampen per ruimte, met de scènes van die ruimte. Tik om aan of uit te zetten, veeg over een lamp om te dimmen. Onder *Ruimtes op Licht* bepaal je zelf welke ruimtes en lampen erop staan, met één regel per ruimte, bijvoorbeeld `Keuken: light.keuken`. Ruimtes die je niet noemt worden automatisch toegevoegd vanuit je HA-ruimtes.
 - **Klimaat:** gewenste temperatuur, pelletkachel, airco, radiatoren en je schakelaars voor de verwarming.
 - **Energie:** live stromen, de modus van de thuisbatterij, de stroomprijs van vandaag en morgen, en de dagtotalen.
 - **Beveiliging:** voordeur (ontgrendelen vraagt een tweede tik), alarm, camera's, screens, robotstofzuiger, deuren en ramen.

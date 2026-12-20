@@ -33,6 +33,7 @@ if (!TABS.some(t=>t.id===tab)) tab = "overzicht";
 
 const fname = id => { const f=at(id,"friendly_name"); return f ? String(f) : (id||"").split(".")[1].replace(/_/g," "); };
 const short = (name, area) => { if(!area) return name; const r=new RegExp("^"+area.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*","i"); const s=name.replace(r,""); return s.length>1?s.charAt(0).toUpperCase()+s.slice(1):name; };
+const lightName = (id, area) => { const n=fname(id).trim(); if(/lightener/i.test(n)) return "Algemeen"; if(/(^|\s)(all|alles)$/i.test(n)) return "Alle lampen"; return short(n.replace(/\s+licht$/i,""), area); };
 const isOn = id => ["on","open","heat","cool","heat_cool","auto","dry","fan_only","playing","unlocked","cleaning"].includes(st(id));
 const allStates = () => demo ? Object.keys(S) : Object.keys((hass&&hass.states)||{});
 
@@ -50,20 +51,31 @@ function hidden(id){
 }
 function lightsByArea(){
   const excl=new Set(O.lightExclude||[]);
-  const rooms={};
+  const auto={};
   for(const id of allStates()){
     if(!id.startsWith("light.")||hidden(id)||excl.has(id)) continue;
     const group = at(id,"is_hue_group") || Array.isArray(at(id,"entity_id"));
     const area = areaOf(id) || "Overig";
-    const r = rooms[area] = rooms[area] || {area, lights:[], groups:[], scenes:[]};
+    const r = auto[area] = auto[area] || {area, lights:[], groups:[], scenes:[]};
     (group ? r.groups : r.lights).push(id);
   }
-  for(const id of allStates()){
-    if(!id.startsWith("scene.")||hidden(id)) continue;
-    const area=areaOf(id); if(area&&rooms[area]) rooms[area].scenes.push(id);
-  }
-  return Object.values(rooms).filter(r=>r.lights.some(id=>ok(st(id)))||r.groups.some(id=>ok(st(id))))
-    .sort((a,b)=>(b.lights.filter(isOn).length-a.lights.filter(isOn).length)||(a.area==="Overig")-(b.area==="Overig")||a.area.localeCompare(b.area));
+  const scenesOf = areas => allStates().filter(id=>id.startsWith("scene.")&&!hidden(id)&&areas.includes(areaOf(id)));
+  // Eigen indeling (optie light_layout): "Naam: light.a, light.b" per regel
+  const curated=[], used=new Set(), claimed=new Set();
+  String(O.lightLayout||"").split(/\n/).forEach(line=>{
+    const m=/^\s*([^:]+?)\s*:\s*(.+)$/.exec(line); if(!m) return;
+    const ids=m[2].split(/[\s,]+/).filter(x=>/^light\.\w+$/.test(x));
+    if(!ids.length) return;
+    const name=m[1], areas=new Set();
+    ids.forEach(id=>{ used.add(id); const a=areaOf(id); if(a) areas.add(a); });
+    Object.keys(auto).forEach(a=>{ const al=a.toLowerCase(), nl_=name.toLowerCase(); if(al===nl_||nl_.startsWith(al+" ")) areas.add(a); });
+    areas.forEach(a=>claimed.add(a));
+    curated.push({area:name, lights:ids, groups:[], scenes:scenesOf([...areas]), curated:true});
+  });
+  const rest=Object.values(auto).filter(r=>!claimed.has(r.area)).map(r=>({...r, lights:r.lights.filter(id=>!used.has(id)), groups:r.groups.filter(id=>!used.has(id)), scenes:scenesOf([r.area])}));
+  const visible=r=>r.lights.some(id=>ok(st(id)));   // alleen ruimtes met minstens één bereikbare lamp
+  const autoRooms=rest.filter(visible).sort((a,b)=>(b.lights.filter(isOn).length-a.lights.filter(isOn).length)||(a.area==="Overig")-(b.area==="Overig")||a.area.localeCompare(b.area));
+  return [...curated.filter(r=>r.lights.some(id=>st(id)!==undefined)), ...autoRooms];
 }
 
 /* ---------- acties ---------- */
@@ -207,7 +219,7 @@ function pageLicht(){
     const lights=r.lights.filter(id=>ok(st(id))).map(id=>{
       const s=st(id), b=at(id,"brightness"), pct=s==="on"?(b!=null?Math.max(1,Math.round(b/2.55)):100):0;
       return `<div class="light ${s==="on"?"on":s==="off"?"off":"na"}" data-dim="${esc(id)}"><div class="fill" style="width:${pct}%"></div><div class="ic"></div>
-        <div class="nm">${esc(short(fname(id),r.area))}</div><div class="pc">${s==="on"?pct+"%":s==="off"?"Uit":"Niet bereikbaar"}</div></div>`;
+        <div class="nm">${esc(lightName(id,r.area))}</div><div class="pc">${s==="on"?pct+"%":s==="off"?"Uit":"Niet bereikbaar"}</div></div>`;
     }).join("");
     const scenes=r.scenes.slice(0,12).map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}">${esc(short(fname(id),r.area))}</button>`).join("");
     return `<div class="card"><h3>${esc(r.area)} <span style="color:${on?"var(--sun)":"var(--faint)"};letter-spacing:.06em">${on?on+" aan":"uit"}</span><span class="spacer"></span>${masterBtn}</h3>

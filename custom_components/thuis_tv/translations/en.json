@@ -49,7 +49,8 @@
               "energy_toggles": "Toggles on Energy",
               "cameras": "Cameras (empty = all)",
               "covers": "Covers (empty = all)",
-              "light_exclude": "Hide lights"
+              "light_exclude": "Hide lights",
+              "light_layout": "Rooms on Light (one per line: Name: light.a, light.b — empty = automatic by HA area)"
             }
           },
           "casten": {

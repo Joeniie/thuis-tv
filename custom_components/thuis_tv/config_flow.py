@@ -42,6 +42,8 @@ def _selector(kind: str) -> Any:
                 min=float(lo), max=float(hi), step=float(step), mode=selector.NumberSelectorMode.BOX
             )
         )
+    if kind == "textarea":
+        return selector.TextSelector(selector.TextSelectorConfig(multiline=True))
     return selector.TextSelector()  # text en text_opt
 
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.4.3"
+VERSION = "0.4.4"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -49,9 +49,10 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("bediening", "quick_actions", "entities", ["scene.verlichting_normaal", "scene.verlichting_helder", "scene.duidelijk", "script.verlichting_veranda_aan", "input_boolean.slaap_mode", "script.skyradio"]),
     ("bediening", "climate_toggles", "entities", []),
     ("bediening", "climate_scripts", "entities", ["script.cv_radiatoren_maximaal_1_uur"]),
-    ("bediening", "energy_toggles", "entities", ["input_boolean.batterij_nachtontlading", "input_boolean.emhass_batterijbesturing"]),
+    ("bediening", "energy_toggles", "entities", []),
     ("bediening", "cameras", "entities", []),
     ("bediening", "covers", "entities", []),
+    ("bediening", "light_layout", "textarea", "Woonkamer: light.woonkamer_lightener, light.plafond_lamp_licht\nEethoek: light.eethoek_eethoek\nKeuken: light.keuken\nGang beneden: light.gang_all"),
     ("bediening", "light_exclude", "entities", []),
     # Casten
     ("casten", "cast_target", "media_player", ""),
@@ -177,7 +178,7 @@ def default_options() -> dict[str, dict[str, object]]:
     return out
 
 
-CLEARABLE = {"entity", "entities", "media_player", "text_opt"}
+CLEARABLE = {"entity", "entities", "media_player", "text_opt", "textarea"}
 
 
 def flatten(options: dict) -> dict[str, object]:
