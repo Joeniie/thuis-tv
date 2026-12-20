@@ -161,3 +161,36 @@ def test_flatten_with_keys():
     flat = flatten(opts)
     assert flat["light_scenes"].startswith("scene.verlichting_normaal")
     assert flat["cameras"] == []
+
+
+def test_parse_rtsp():
+    from custom_components.thuis_tv.camera import parse_rtsp
+
+    got = parse_rtsp("Ivy: rtsp://u:p@192.168.1.20:554/stream1\n\n# test\nrtsp://10.0.0.5/live\nLiam kamer: rtsps://cam.local/x\nonzin")
+    assert got == [
+        ("Ivy", "rtsp://u:p@192.168.1.20:554/stream1"),
+        ("Camera 2", "rtsp://10.0.0.5/live"),
+        ("Liam kamer", "rtsps://cam.local/x"),
+    ]
+
+
+async def test_rtsp_cameras(hass: HomeAssistant, hass_ws_client):
+    opts = default_options()
+    opts["bediening"]["rtsp_cameras"] = "Ivy: rtsp://u:geheim@192.168.1.20:554/stream1\nLiam: rtsp://192.168.1.21/live"
+    await _setup(hass, opts)
+    assert hass.states.get("camera.ivy") is not None
+    assert hass.states.get("camera.liam") is not None
+    from homeassistant.components.camera import async_get_image
+
+    with patch("homeassistant.components.ffmpeg.async_get_image", return_value=b"jpg") as g:
+        img = await async_get_image(hass, "camera.ivy")
+        assert img.content == b"jpg"
+        assert "-rtsp_transport tcp -i rtsp://u:geheim@" in g.call_args.args[1]
+        img = await async_get_image(hass, "camera.ivy")   # uit de cache
+        assert g.call_count == 1
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "thuis_tv/config"})
+    msg = await client.receive_json()
+    assert "rtsp_cameras" not in msg["result"]["options"]
+    assert "geheim" not in str(msg["result"])
+    assert sorted(msg["result"]["options"]["rtsp_camera_ids"]) == ["camera.ivy", "camera.liam"]

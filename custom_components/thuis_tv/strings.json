@@ -48,6 +48,7 @@
               "climate_scripts": "Buttons on Climate (scripts)",
               "energy_toggles": "Toggles on Energy",
               "cameras": "Cameras (empty = all)",
+              "rtsp_cameras": "RTSP cameras (one per line: Name: rtsp://user:password@ip:554/stream)",
               "covers": "Covers (empty = all)",
               "light_exclude": "Hide lights",
               "light_layout": "Rooms on Light (one per line: Name: light.a, input_boolean.b — empty = automatic by HA area)",

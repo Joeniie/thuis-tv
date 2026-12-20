@@ -48,6 +48,7 @@
               "climate_scripts": "Knoppen op Klimaat (scripts)",
               "energy_toggles": "Schakelaars op Energie",
               "cameras": "Camera's (leeg = alle)",
+              "rtsp_cameras": "RTSP-camera's (één per regel: Naam: rtsp://gebruiker:wachtwoord@ip:554/stream)",
               "covers": "Screens/rolluiken (leeg = alle)",
               "light_exclude": "Lampen verbergen",
               "light_layout": "Ruimtes op Licht (per regel: Naam: light.a, input_boolean.b — leeg = automatisch per HA-ruimte)",

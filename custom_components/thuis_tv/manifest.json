@@ -1,15 +1,27 @@
 {
   "domain": "thuis_tv",
   "name": "Thuis TV",
-  "after_dependencies": ["cast", "recorder"],
-  "codeowners": ["@Joeniie"],
+  "after_dependencies": [
+    "cast",
+    "recorder",
+    "stream"
+  ],
+  "codeowners": [
+    "@Joeniie"
+  ],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "lovelace", "websocket_api"],
+  "dependencies": [
+    "ffmpeg",
+    "frontend",
+    "http",
+    "lovelace",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/Joeniie/thuis-tv",
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Joeniie/thuis-tv/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.6.0"
+  "version": "0.6.1"
 }

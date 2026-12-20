@@ -39,6 +39,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+PLATFORMS = ["camera"]
 SERVICE_CAST = "cast"
 SERVICE_STOP = "stop"
 SERVICE_SCHEMA = vol.Schema({vol.Optional(ATTR_ENTITY_ID): cv.entity_id})
@@ -100,6 +101,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     keeper.async_start()
     entry.async_on_unload(keeper.async_shutdown)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
@@ -108,8 +110,9 @@ async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     async_remove_dashboards(hass)
-    return True
+    return ok
 
 
 @websocket_api.websocket_command({vol.Required("type"): "thuis_tv/config"})
@@ -121,6 +124,13 @@ def ws_get_config(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         connection.send_error(msg["id"], "not_configured", "Thuis TV is niet ingesteld")
         return
     opts = flatten(dict(entries[0].options))
+    opts.pop("rtsp_cameras", None)  # bevat wachtwoorden: niet naar de browser
+    from homeassistant.helpers import entity_registry as er
+
+    reg = er.async_get(hass)
+    opts["rtsp_camera_ids"] = [
+        e.entity_id for e in er.async_entries_for_config_entry(reg, entries[0].entry_id) if e.domain == "camera"
+    ]
     connection.send_result(msg["id"], {"version": VERSION, "options": opts})
 
 

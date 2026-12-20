@@ -329,7 +329,7 @@ function pageEnergie(){
 
 function pageBeveiliging(){
   const lock=E.lock, ls=st(lock), alarm=E.alarm, as=st(alarm);
-  const cams=(O.cameras&&O.cameras.length?O.cameras:allStates().filter(id=>id.startsWith("camera.")&&id!==E.radar&&!hidden(id)&&ok(st(id)))).filter(id=>st(id)!==undefined);
+  const cams=[...new Set([...(O.cameras&&O.cameras.length?O.cameras:allStates().filter(id=>id.startsWith("camera.")&&id!==E.radar&&!hidden(id)&&ok(st(id)))),...(O.rtspCameraIds||[])])].filter(id=>st(id)!==undefined);
   const covers=(O.covers&&O.covers.length?O.covers:allStates().filter(id=>id.startsWith("cover.")&&!hidden(id))).filter(id=>st(id)!==undefined);
   const doors=(O.doors&&O.doors.length?O.doors.filter(id=>st(id)!==undefined):allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id)));
   const vac=E.vacuum, vs=st(vac);

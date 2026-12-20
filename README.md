@@ -61,6 +61,17 @@ De polder volgt de zon (dag, schemering, nacht met sterren) en de bewolking. Daa
 
 Vooraf bekijken kan door `?fx=` achter de URL te zetten, bijvoorbeeld `?fx=oudnieuw`. Mogelijke waarden: `rain`, `pouring`, `snow`, `fog`, `storm`, `kerst`, `oudnieuw` en `koningsdag`, ook gecombineerd met komma's.
 
+## RTSP-camera's
+
+Camera's die alleen een RTSP-link hebben, voeg je toe onder **Instellingen → Bediening → RTSP-camera's**, één per regel:
+
+```
+Ivy: rtsp://gebruiker:wachtwoord@192.168.1.20:554/stream1
+Liam: rtsp://gebruiker:wachtwoord@192.168.1.21:554/stream1
+```
+
+Thuis TV maakt daar gewone camera-entiteiten van (`camera.ivy`, `camera.liam`), met stilstaande beelden via ffmpeg en live beeld via de stream-integratie. Ze verschijnen vanzelf op het tabblad Beveiliging en zijn ook elders in Home Assistant te gebruiken. De links (met wachtwoord) blijven in Home Assistant en gaan niet naar de browser.
+
 ## Kopregel verbergen
 
 Beide dashboards verbergen zelf de kopregel van HA. Je hebt daar geen plugin voor nodig, en als je Kiosk Mode hebt, werkt dat ook. Het dashboard ligt dan als volledig scherm over HA heen. Tik op het huisje linksboven voor een menu met je dashboards en Instellingen. Wil je de kopregel even terug, zet dan `?disable_km` achter de URL. Je kunt dit uitzetten onder *Algemeen*.
