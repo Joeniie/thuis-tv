@@ -62,7 +62,7 @@ function lightsByArea(){
     if(!id.startsWith("scene.")||hidden(id)) continue;
     const area=areaOf(id); if(area&&rooms[area]) rooms[area].scenes.push(id);
   }
-  return Object.values(rooms).filter(r=>r.lights.length||r.groups.length)
+  return Object.values(rooms).filter(r=>r.lights.some(id=>ok(st(id)))||r.groups.some(id=>ok(st(id))))
     .sort((a,b)=>(b.lights.filter(isOn).length-a.lights.filter(isOn).length)||(a.area==="Overig")-(b.area==="Overig")||a.area.localeCompare(b.area));
 }
 
@@ -203,7 +203,8 @@ function pageLicht(){
     const master=r.groups[0];
     const masterOn = master ? isOn(master) : on>0;
     const masterBtn = master ? sw(master, masterOn) : `<button class="switch ${masterOn?"on":""}" data-act="call" data-svc="light.${masterOn?"turn_off":"turn_on"}" data-data='${esc(JSON.stringify({entity_id:r.lights}))}'></button>`;
-    const lights=r.lights.map(id=>{
+    const na=r.lights.filter(id=>!ok(st(id)));
+    const lights=r.lights.filter(id=>ok(st(id))).map(id=>{
       const s=st(id), b=at(id,"brightness"), pct=s==="on"?(b!=null?Math.max(1,Math.round(b/2.55)):100):0;
       return `<div class="light ${s==="on"?"on":s==="off"?"off":"na"}" data-dim="${esc(id)}"><div class="fill" style="width:${pct}%"></div><div class="ic"></div>
         <div class="nm">${esc(short(fname(id),r.area))}</div><div class="pc">${s==="on"?pct+"%":s==="off"?"Uit":"Niet bereikbaar"}</div></div>`;
@@ -211,7 +212,8 @@ function pageLicht(){
     const scenes=r.scenes.slice(0,12).map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}">${esc(short(fname(id),r.area))}</button>`).join("");
     return `<div class="card"><h3>${esc(r.area)} <span style="color:${on?"var(--sun)":"var(--faint)"};letter-spacing:.06em">${on?on+" aan":"uit"}</span><span class="spacer"></span>${masterBtn}</h3>
       ${lights?`<div class="grid" style="grid-template-columns:repeat(2,1fr);gap:10px">${lights}</div>`:""}
-      ${scenes?`<div class="chips" style="margin-top:14px">${scenes}</div>`:""}</div>`;
+      ${scenes?`<div class="chips" style="margin-top:14px">${scenes}</div>`:""}
+      ${na.length?`<div style="font-size:13px;color:var(--faint);margin-top:10px">${na.length} ${na.length===1?"lamp":"lampen"} niet bereikbaar</div>`:""}</div>`;
   }).join("")+`</div><div style="text-align:center;color:var(--faint);font-size:14px;margin-top:14px">Tik = aan/uit · veeg links/rechts over een lamp = dimmen</div>`;
 }
 
@@ -253,10 +255,11 @@ function pageKlimaat(){
   ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren<span class="spacer"></span>${scripts.map(id=>`<button class="btn small" style="text-transform:none;letter-spacing:0;font-size:15px" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id).replace(/^(cv\s*)?(radiatoren\s*)?/i,"").replace(/^./,c=>c.toUpperCase())||fname(id))}</button>`).join("")}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(id=>{const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
     return `<div style="background:rgba(255,255,255,.06);border-radius:16px;padding:14px 16px">
       <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^radiator\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${sw(id,on)}</div>
-      <div class="row" style="gap:14px;margin-top:10px;justify-content:center">
+      ${t!=null?`<div class="row" style="gap:14px;margin-top:10px;justify-content:center">
       <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="-1">−</button>
-      <div style="font-size:32px;font-weight:500;width:92px;text-align:center;color:${on?"#fff":"var(--faint)"}">${t!=null?nl(t,1)+"°":"–"}</div>
-      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div></div>`;}).join("")}</div></div>`:""}`;
+      <div style="font-size:32px;font-weight:500;width:92px;text-align:center;color:${on?"#fff":"var(--faint)"}">${nl(t,1)}°</div>
+      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div>`
+      :`<div style="font-size:15px;color:var(--faint);margin-top:8px">${on?"Geen doeltemperatuur":"Uit"}</div>`}</div>`;}).join("")}</div></div>`:""}`;
 }
 
 function priceChart(h, W=1000){
@@ -323,7 +326,7 @@ function pageBeveiliging(){
         <div class="row" style="gap:10px"><button class="btn" style="flex:1" data-act="call" data-svc="vacuum.start" data-id="${esc(vac)}">${ICONS.play}Start</button><button class="btn" style="flex:1" data-act="call" data-svc="vacuum.pause" data-id="${esc(vac)}">${ICONS.pause}Pauze</button><button class="btn" style="flex:1" data-act="call" data-svc="vacuum.return_to_base" data-id="${esc(vac)}">${ICONS.dock}Dock</button></div>`):""}
       ${st(E.vacation)!==undefined?card("Afwezig", toggleRows([E.vacation])):""}
     </div>
-    ${card("Camera's", cams.length?`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">${cams.map(id=>{const u=camUrl(id); return `<div class="cam" data-act="cam" data-id="${esc(id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<div class="na">geen beeld</div>`}<div class="lbl">${esc(fname(id))}</div></div>`;}).join("")}</div><div style="font-size:13px;color:var(--faint);margin-top:10px">Tik voor groot beeld</div>`:`<div class="empty">Geen camera's</div>`)}
+    ${card("Camera's", cams.length?`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">${cams.slice().sort((a,c)=>(camUrl(c)?1:0)-(camUrl(a)?1:0)).map(id=>{const u=camUrl(id); return `<div class="cam" data-act="cam" data-id="${esc(id)}"><div class="na">${ok(st(id))&&st(id)!=="idle"?"geen beeld":st(id)==="idle"?"geen recent beeld":"niet bereikbaar"}</div>${u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" style="position:relative">`:""}<div class="lbl">${esc(fname(id))}</div></div>`;}).join("")}</div><div style="font-size:13px;color:var(--faint);margin-top:10px">Tik voor groot beeld</div>`:`<div class="empty">Geen camera's</div>`)}
   </div>`;
 }
 
