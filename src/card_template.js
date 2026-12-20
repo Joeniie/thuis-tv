@@ -45,7 +45,7 @@ class ThuisBaseCard extends HTMLElement {
   set hass(h){ this._hass=h; if(this._engine) this._engine.onHass(h); else if(this.isConnected) this._boot(); }
   get hass(){ return this._hass; }
   connectedCallback(){ if(!this._engine && (this._hass||this._config.demo)) this._boot(); }
-  disconnectedCallback(){ this._teardown(); this._hideHeader(false); document.documentElement.style.removeProperty("--header-height"); }
+  disconnectedCallback(){ this._teardown(); this._hideHeader(false); this._fullscreen(false); document.documentElement.style.removeProperty("--header-height"); }
   // Verbergt de kopregel van HA op dit dashboard (los van Kiosk Mode). ?disable_km toont hem weer.
   // Werkt door langs alle schaduw-DOM-lagen omhoog te lopen en de balk met de menuknop te verbergen.
   _hideHeader(on){
@@ -76,6 +76,22 @@ class ThuisBaseCard extends HTMLElement {
       return found;
     }catch(e){ console.warn("thuis-tv: kopregel verbergen mislukt",e); }
   }
+  // Volledig scherm: de kaart ligt vast over de pagina (en dus over de kopregel van HA).
+  // Een vast-gedockte zijbalk (iPad/computer) blijft zichtbaar.
+  _fullscreen(on){
+    this._fs=on;
+    if(!on){ ["position","top","left","right","bottom","z-index","width","height"].forEach(p=>this.style.removeProperty(p)); if(this._fsResize){ removeEventListener("resize",this._fsResize); this._fsResize=null; } return; }
+    this._fsResize=this._fsResize||(()=>{ this._placeFixed(); this._engine&&this._engine.fit(); });
+    addEventListener("resize",this._fsResize);
+    this._placeFixed();
+  }
+  _placeFixed(){
+    if(!this._fs) return;
+    // linkerrand = breedte van een gedockte zijbalk; die meten we aan de ouder (die blijft in de flow)
+    let left=0; const par=this.parentElement||(this.getRootNode()&&this.getRootNode().host);
+    if(par&&innerWidth>=870){ left=Math.max(0,Math.round(par.getBoundingClientRect().left)); }
+    Object.assign(this.style,{position:"fixed",top:"0px",left:left+"px",right:"0px",bottom:"0px",width:"auto",height:"auto",zIndex:"5"});
+  }
   _teardown(){ if(this._engine) this._engine.stop(); this._engine=null; if(this._ro) this._ro.disconnect(); this._ro=null; }
   _restart(){ this._teardown(); this._boot(); }
   async _boot(){
@@ -92,7 +108,8 @@ class ThuisBaseCard extends HTMLElement {
     this._engine.start();
     const hide = this._config.hide_header!=null ? this._config.hide_header : (opts.hide_header!=null ? opts.hide_header : true);
     // HA tekent de kopregel soms later: een paar keer opnieuw proberen
-    [0,300,1000,2500,5000].forEach(t=>setTimeout(()=>{ if(this.isConnected){ this._hideHeader(!!hide); this._engine&&this._engine.fit(); } },t));
+    this._fullscreen(!!hide && !new URLSearchParams(location.search).has("disable_km"));
+    [0,300,1000,2500,5000].forEach(t=>setTimeout(()=>{ if(this.isConnected){ this._hideHeader(!!hide); this._placeFixed(); this._engine&&this._engine.fit(); } },t));
     this._ro=new ResizeObserver(()=>this._engine&&this._engine.fit()); this._ro.observe(this);
     this._booting=false;
   }

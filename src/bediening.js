@@ -344,11 +344,13 @@ function setTab(t){ tab=t; try{ localStorage.setItem("thuisBedieningTab",t); }ca
 
 function fitB(){
   const host=root.host; const w=host.clientWidth||1600; const top=host.getBoundingClientRect().top;
-  const avail=Math.max(320, innerHeight-Math.max(0,top));
-  host.style.height=avail+"px";
+  const fixed=getComputedStyle(host).position==="fixed";
+  const avail=Math.max(320, (fixed?host.clientHeight||innerHeight:innerHeight-Math.max(0,top)));
+  if(!fixed) host.style.height=avail+"px"; else host.style.removeProperty("height");
+  const wrapTop=parseFloat(getComputedStyle($("#wrap")).top)||0; 
   const wasMobile=mobile; mobile = w < 760 && avail > w*1.15;   // smal en staand
   const VW = mobile ? 440 : 1600;
-  const s=w/VW, H=Math.max(mobile?640:700, avail/s);
+  const s=w/VW, H=Math.max(mobile?640:700, (avail-wrapTop)/s);
   const stg=$("#stage"); stg.classList.toggle("m",mobile);
   stg.style.width=VW+"px"; stg.style.height=H+"px"; stg.style.transform=`translate(-50%,-50%) scale(${s})`;
   const mill=$("#mill"); if(mill){ mill.setAttribute("preserveAspectRatio","xMidYMid slice"); mill.setAttribute("width",String(VW)); mill.setAttribute("height",String(Math.round(H))); }

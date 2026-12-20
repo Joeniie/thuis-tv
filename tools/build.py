@@ -38,7 +38,7 @@ reps = [
     ('document.addEventListener("keydown",e=>{', 'const onKey = (e=>{'),
     ('document.addEventListener("click",e=>{ step(e.clientX>innerWidth/2?1:-1); });', 'const onClick = (e=>{ const r=root.host.getBoundingClientRect(); step(e.clientX>r.left+r.width/2?1:-1); });'),
     ('function fit(){ const s=Math.min(innerWidth/1920,innerHeight/1080); $("#stage").style.transform=`translate(-50%,-50%) scale(${s})`; }\naddEventListener("resize",fit);',
-     'function fit(){ const host=root.host; const w=host.clientWidth||1920; const top=host.getBoundingClientRect().top; const avail=Math.max(200,innerHeight-Math.max(0,top)); const h=Math.min(w*9/16,avail); host.style.height=h+"px"; const s=Math.min(w/1920,h/1080); $("#stage").style.transform=`translate(-50%,-50%) scale(${s})`; }'),
+     'function fit(){ const host=root.host; const w=host.clientWidth||1920; const fixed=getComputedStyle(host).position==="fixed"; let h; if(fixed){ host.style.removeProperty("height"); h=host.clientHeight||innerHeight; } else { const top=host.getBoundingClientRect().top; const avail=Math.max(200,innerHeight-Math.max(0,top)); h=Math.min(w*9/16,avail); host.style.height=h+"px"; } const s=Math.min(w/1920,h/1080); $("#stage").style.transform=`translate(-50%,-50%) scale(${s})`; }'),
     ('num("sensor.sun_solar_azimuth")', 'num(E.sunAzimuth)'),
     ('num("sensor.openweathermap_cloud_coverage")', 'num(E.cloudCover)'),
     ('set("sensor.sun_solar_azimuth",', 'set(E.sunAzimuth,'),

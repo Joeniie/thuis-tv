@@ -109,3 +109,6 @@
 .m #overlay{padding:20px}
 .m .kicker{font-size:12px}
 .m .sub{font-size:19px !important}
+
+/* veilige zone (iPhone-notch) bij volledig scherm */
+#wrap{top:env(safe-area-inset-top,0px)}
