@@ -177,6 +177,7 @@ const st = id => S[id] ? S[id].s : undefined;
 const at = (id,k) => S[id] && S[id].a ? S[id].a[k] : undefined;
 const ok = v => v !== undefined && v !== null && v !== "unavailable" && v !== "unknown" && v !== "" && v !== "None";
 const num = id => { const v = parseFloat(st(id)); return isFinite(v) ? v : null; };
+const pw = id => { const v=num(id); if(v===null) return null; const u=String(at(id,"unit_of_measurement")||"W").toLowerCase(); return u==="kw"?v*1000:u==="mw"?v*1e6:v; }; // vermogen altijd in W
 const sum = ids => { let t = 0, any = false; ids.forEach(i => { const v = num(i); if (v !== null) { t += v; any = true; } }); return any ? t : null; };
 const nl = (v,d=1) => v===null||v===undefined||!isFinite(v) ? "–" : v.toLocaleString("nl-NL",{minimumFractionDigits:d,maximumFractionDigits:d});
 const eur = (v,d=2) => v===null||!isFinite(v) ? "–" : "€" + nl(v,d);
@@ -349,7 +350,7 @@ const SCENES = [
       </div>`;
  }},
  { id:"batterij", accent:"var(--green)", render(){
-    const soc=num(E.soc), bin=num(E.battIn)||0, bout=num(E.battOut)||0;
+    const soc=num(E.soc), bin=pw(E.battIn)||0, bout=pw(E.battOut)||0;
     const mode=st(E.battMode), status=st(E.battStatus);
     const dir = bin>5?"Laden":bout>5?"Ontladen":"Stand-by";
     const r=150, C=2*Math.PI*r, frac=Math.max(0,Math.min(1,(soc||0)/100));
@@ -376,9 +377,9 @@ const SCENES = [
       </div>`;
  }},
  { id:"stroom", accent:"var(--amber)", render(){
-    const load=num(E.load), imp=num(E.gridImport), exp=num(E.gridExport), sol=num(E.solarNow);
-    const bin=num(E.battIn)||0, bout=num(E.battOut)||0;
-    const net = imp!==null&&exp!==null ? (imp>exp?imp:-exp) * (Math.max(imp,exp)<50?1000:1) : null; // kW→W indien nodig
+    const load=pw(E.load), imp=pw(E.gridImport), exp=pw(E.gridExport), sol=pw(E.solarNow);
+    const bin=pw(E.battIn)||0, bout=pw(E.battOut)||0;
+    const net = imp!==null&&exp!==null ? (imp>exp?imp:-exp) : null;
     const p=num(E.priceNow), f=num(E.priceFeed), g=num(E.gasPrice), co2=num(E.co2), fos=num(E.fossil);
     const cheap = prices ? prices.reduce((a,b)=>b.p<a.p&&b.t>=Date.now()-36e5?b:a,{p:1e9}) : null;
     const flow = [

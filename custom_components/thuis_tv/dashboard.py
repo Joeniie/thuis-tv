@@ -12,15 +12,24 @@ from .const import CARD_URL, CONTROL_URL_PATH, CONTROL_VIEW_PATH, DASHBOARD_URL_
 
 _LOGGER = logging.getLogger(__name__)
 
-def _panel_config(title: str, path: str, card: str) -> dict[str, Any]:
-    return {"title": title, "views": [{"title": title, "path": path, "type": "panel", "cards": [{"type": card}]}]}
+def _panel_config(title: str, path: str, card: str, hide_header: bool) -> dict[str, Any]:
+    config: dict[str, Any] = {"title": title, "views": [{"title": title, "path": path, "type": "panel", "cards": [{"type": card}]}]}
+    if hide_header:
+        # Gebruikt door de HACS-plugin Kiosk Mode; zonder die plugin heeft dit geen effect.
+        # Tijdelijk tonen: voeg ?disable_km toe aan de URL.
+        config["kiosk_mode"] = {"hide_header": True}
+    return config
 
 
-DASHBOARDS: dict[str, tuple[str, str, dict[str, Any]]] = {
+def _dashboards(hide_header: bool) -> dict[str, tuple[str, str, dict[str, Any]]]:
     # url_path: (titel-achtervoegsel, icoon, config)
-    DASHBOARD_URL_PATH: ("TV", "mdi:television-ambient-light", _panel_config("Thuis TV", VIEW_PATH, "custom:thuis-tv-card")),
-    CONTROL_URL_PATH: ("Bediening", "mdi:gesture-tap-button", _panel_config("Thuis Bediening", CONTROL_VIEW_PATH, "custom:thuis-bediening-card")),
-}
+    return {
+        DASHBOARD_URL_PATH: ("TV", "mdi:television-ambient-light", _panel_config("Thuis TV", VIEW_PATH, "custom:thuis-tv-card", hide_header)),
+        CONTROL_URL_PATH: ("Bediening", "mdi:gesture-tap-button", _panel_config("Thuis Bediening", CONTROL_VIEW_PATH, "custom:thuis-bediening-card", hide_header)),
+    }
+
+
+DASHBOARDS = _dashboards(False)
 
 
 def _lovelace_data(hass: HomeAssistant) -> Any:
@@ -66,14 +75,14 @@ def _make_dashboard_class() -> type | None:
 
 
 @callback
-def async_register_dashboards(hass: HomeAssistant, house: str) -> None:
+def async_register_dashboards(hass: HomeAssistant, house: str, hide_header: bool = True) -> None:
     """Zet 'thuis-tv' en 'thuis-bediening' in de zijbalk (castbaar met cast.show_lovelace_view)."""
     dashboards = _get(_lovelace_data(hass), "dashboards")
     cls = _make_dashboard_class()
     if dashboards is None or cls is None:
         _LOGGER.warning("Lovelace niet gevonden; dashboards niet aangemaakt")
         return
-    for url_path, (suffix, icon, config) in DASHBOARDS.items():
+    for url_path, (suffix, icon, config) in _dashboards(hide_header).items():
         title = f"{house} {suffix}"
         existing = dashboards.get(url_path)
         if existing is not None and existing.__class__.__name__ != "ThuisTvDashboard":

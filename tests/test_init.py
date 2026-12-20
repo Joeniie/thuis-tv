@@ -132,3 +132,12 @@ async def test_control_dashboard(hass: HomeAssistant, hass_ws_client):
     msg = await client.receive_json()
     assert msg["success"], msg
     assert msg["result"]["views"][0]["cards"][0]["type"] == "custom:thuis-bediening-card"
+
+
+async def test_kiosk_header(hass: HomeAssistant, hass_ws_client):
+    from custom_components.thuis_tv.const import CONTROL_URL_PATH
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "lovelace/config", "url_path": CONTROL_URL_PATH})
+    msg = await client.receive_json()
+    assert msg["result"]["kiosk_mode"] == {"hide_header": True}

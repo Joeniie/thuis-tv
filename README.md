@@ -50,6 +50,10 @@ Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudf
 
 Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Algemeen. Alleen de koppen en de tijd worden getoond, met bronvermelding. Dat is volgens de NOS-voorwaarden toegestaan voor particulier, niet-commercieel gebruik. Een andere feed of geen nieuws stel je in onder **Nieuws**.
 
+## Kopregel verbergen
+
+Heb je de HACS-plugin **Kiosk Mode**, dan verbergen beide dashboards de kopregel van HA. Tik op het huisje linksboven om het HA-menu te openen. Wil je de kopregel even terug, zet dan `?disable_km` achter de URL. Je kunt dit uitzetten onder *Algemeen*.
+
 ## Bediening
 
 ←/→ (afstandsbediening of toetsenbord) wisselt van scène, OK/spatie pauzeert. Klik links of rechts op het beeld voor de vorige of volgende scène.

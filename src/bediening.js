@@ -188,7 +188,7 @@ function pageOverzicht(){
     <div class="tile tap" data-act="tab" data-tab="licht"><div class="l">Licht</div><div class="v">${lightsOn}<small>aan</small></div><div class="n">Naar verlichting</div></div>
     <div class="tile tap" data-act="tab" data-tab="klimaat"><div class="l">Binnen</div><div class="v">${nl(tin,1)}°</div><div class="n">Buiten ${nl(num(E.tempOut),1)}°</div></div>
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Batterij</div><div class="v cool">${soc!==null?soc+"%":"–"}</div><div class="n">${eur(num(E.battValDay))} vandaag</div></div>
-    <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Stroom nu</div><div class="v">${eur(price,2)}</div><div class="n">${watt(num(E.load)).replace(/<small>(.*?)<\/small>/," $1")} verbruik</div></div>
+    <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Stroom nu</div><div class="v">${eur(price,2)}</div><div class="n">${watt(pw(E.load)).replace(/<small>(.*?)<\/small>/," $1")} verbruik</div></div>
   </div>`;
 }
 
@@ -272,10 +272,9 @@ function priceChart(h, W=1000){
 }
 
 function pageEnergie(){
-  const load=num(E.load), sol=num(E.solarNow)||0, imp=num(E.gridImport), exp=num(E.gridExport);
-  const k = Math.max(imp||0,exp||0)<50 ? 1000 : 1;
-  const net = imp!=null&&exp!=null ? ((imp||0)-(exp||0))*k : null;
-  const bin=num(E.battIn)||0, bout=num(E.battOut)||0, soc=num(E.soc);
+  const load=pw(E.load), sol=pw(E.solarNow)||0, imp=pw(E.gridImport), exp=pw(E.gridExport);
+  const net = imp!=null&&exp!=null ? (imp||0)-(exp||0) : null;
+  const bin=pw(E.battIn)||0, bout=pw(E.battOut)||0, soc=num(E.soc);
   const mode=E.battMode, opts=at(mode,"options")||[], curMode=st(mode);
   const MODE={smart_mode:"Slim",third_party_control:"Extern",self_consumption:"Zelfverbruik",tou_mode:"Tijdtarief",custom_mode:"Aangepast",dynamic_pricing:"Dyn. prijs"};
   const r=70, C=2*Math.PI*r, col=soc==null?"#888":soc<15?"var(--red)":soc<35?"var(--amber)":"var(--green)";
@@ -364,6 +363,7 @@ function onHassB(h){
   if(renderQueuedB) return; renderQueuedB=true; setTimeout(()=>{ renderQueuedB=false; if(alive) render(); },700);
 }
 function startB(){
+  const logo=root.querySelector("#brand .logo"); if(logo){ logo.style.cursor="pointer"; logo.title="Menu"; logo.addEventListener("click",ev=>{ ev.stopPropagation(); root.host.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true})); }); }
   $("#brandName").textContent=CONFIG.houseName;
   fitB(); tickClock(); renderTabs();
   if(demoMode){ loadDemo(); $("#live").classList.add("off"); }

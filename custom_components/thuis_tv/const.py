@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -41,6 +41,7 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("algemeen", "nordpool_entry", "text", "01KVB0E8BTRC2WXTD23Y4DX27B"),
     ("algemeen", "nordpool_area", "text", "NL"),
     ("algemeen", "fallback_surcharge", "number:0:1:0.001", 0.164),
+    ("algemeen", "hide_header", "bool", True),
     # Nieuws
     ("nieuws", "news_feed", "text_opt", "https://feeds.nos.nl/nosnieuwsalgemeen"),
     ("nieuws", "news_count", "number:0:8:1", 6),

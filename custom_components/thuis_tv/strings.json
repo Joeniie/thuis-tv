@@ -29,7 +29,8 @@
               "battery_kwh": "Home battery capacity (kWh)",
               "nordpool_entry": "Nord Pool config entry ID",
               "nordpool_area": "Nord Pool area",
-              "fallback_surcharge": "Fallback surcharge on spot price (€/kWh)"
+              "fallback_surcharge": "Fallback surcharge on spot price (€/kWh)",
+              "hide_header": "Hide the HA header (requires Kiosk Mode)"
             }
           },
           "nieuws": {

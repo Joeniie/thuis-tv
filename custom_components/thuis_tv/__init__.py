@@ -85,8 +85,9 @@ def _keeper(hass: HomeAssistant) -> CastKeeper | None:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Dashboard, kaart-resource en cast-bewaking starten."""
     await async_ensure_resource(hass, f"{CARD_URL}?v={VERSION}")
-    house = flatten(dict(entry.options)).get("house_name") or "Thuis"
-    async_register_dashboards(hass, str(house).title())
+    opts0 = flatten(dict(entry.options))
+    house = opts0.get("house_name") or "Thuis"
+    async_register_dashboards(hass, str(house).title(), bool(opts0.get("hide_header", True)))
 
     opts = flatten(dict(entry.options))
     feed = NewsFeed(hass, str(opts.get("news_feed") or "") if opts.get("news_count") else "")
