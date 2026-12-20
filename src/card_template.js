@@ -80,7 +80,7 @@ class ThuisBaseCard extends HTMLElement {
   // Een vast-gedockte zijbalk (iPad/computer) blijft zichtbaar.
   _fullscreen(on){
     this._fs=on;
-    if(!on){ ["position","top","left","right","bottom","z-index","width","height"].forEach(p=>this.style.removeProperty(p)); if(this._fsResize){ removeEventListener("resize",this._fsResize); this._fsResize=null; } return; }
+    if(!on){ if(this._portal){ this._portal.remove(); this._portal=null; } if(this._fsResize){ removeEventListener("resize",this._fsResize); this._fsResize=null; } return; }
     this._fsResize=this._fsResize||(()=>{ this._placeFixed(); this._engine&&this._engine.fit(); });
     addEventListener("resize",this._fsResize);
     this._placeFixed();
@@ -88,11 +88,12 @@ class ThuisBaseCard extends HTMLElement {
   _placeFixed(){
     if(!this._fs) return;
     // linkerrand = breedte van een gedockte zijbalk; die meten we aan de ouder (die blijft in de flow)
-    let left=0; const par=this.parentElement||(this.getRootNode()&&this.getRootNode().host);
-    if(par&&innerWidth>=870){ left=Math.max(0,Math.round(par.getBoundingClientRect().left)); }
-    Object.assign(this.style,{position:"fixed",top:"0px",left:left+"px",right:"0px",bottom:"0px",width:"auto",height:"auto",zIndex:"5"});
+    const el=this._portal; if(!el) return;
+    // linkerrand = breedte van een vast gedockte zijbalk (iPad/computer); gemeten aan de plaatshouder
+    let left=0; if(innerWidth>=870){ left=Math.max(0,Math.round(this.getBoundingClientRect().left)); }
+    Object.assign(el.style,{position:"fixed",top:"0px",left:left+"px",right:"0px",bottom:"0px",width:"auto",height:"auto",zIndex:"6",display:"block",background:"#0b1622"});
   }
-  _teardown(){ if(this._engine) this._engine.stop(); this._engine=null; if(this._ro) this._ro.disconnect(); this._ro=null; }
+  _teardown(){ if(this._engine) this._engine.stop(); this._engine=null; if(this._portal){ this._portal.remove(); this._portal=null; } if(this._ro) this._ro.disconnect(); this._ro=null; }
   _restart(){ this._teardown(); this._boot(); }
   async _boot(){
     if(this._booting) return; this._booting=true;
@@ -102,16 +103,52 @@ class ThuisBaseCard extends HTMLElement {
       catch(e){ console.warn("thuis-tv: integratie-instellingen niet gevonden, standaardwaarden gebruikt",e); }
     }
     opts={...opts, ...(this._config.options||{})};
-    if(!this.shadowRoot) this.attachShadow({mode:"open"});
-    this.shadowRoot.innerHTML=this._html();
-    this._engine=this._factory()(this.shadowRoot, opts, ()=>this._hass, !!this._config.demo);
-    this._engine.start();
     const hide = this._config.hide_header!=null ? this._config.hide_header : (opts.hide_header!=null ? opts.hide_header : true);
-    // HA tekent de kopregel soms later: een paar keer opnieuw proberen
-    this._fullscreen(!!hide && !new URLSearchParams(location.search).has("disable_km"));
-    [0,300,1000,2500,5000].forEach(t=>setTimeout(()=>{ if(this.isConnected){ this._hideHeader(!!hide); this._placeFixed(); this._engine&&this._engine.fit(); } },t));
-    this._ro=new ResizeObserver(()=>this._engine&&this._engine.fit()); this._ro.observe(this);
+    const full = !!hide && !new URLSearchParams(location.search).has("disable_km") && !this._config.demo;
+    if(!this.shadowRoot) this.attachShadow({mode:"open"});
+    let root;
+    if(full){
+      // Volledig scherm: het dashboard staat in een eigen laag direct in <body>, buiten de opmaak van HA,
+      // zodat de kopregel er nooit overheen kan. De kaart zelf blijft als (lege) plaatshouder staan.
+      this.shadowRoot.innerHTML="";
+      this.style.display="block"; this.style.height="1px";
+      this._portal=document.createElement("div"); this._portal.className="thuis-tv-portal";
+      document.body.appendChild(this._portal);
+      root=this._portal.attachShadow({mode:"open"});
+      this._portal.addEventListener("thuis-menu",()=>this._toggleMenu());
+    } else {
+      this.style.removeProperty("height");
+      root=this.shadowRoot;
+    }
+    root.innerHTML=this._html()+`<style>.thuis-menu{position:absolute;left:16px;top:16px;z-index:50;min-width:280px;max-height:80vh;overflow:auto;background:rgba(14,24,38,.97);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:Inter,Roboto,system-ui,sans-serif}
+      .thuis-menu a{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;color:#fff;text-decoration:none;font-size:17px;font-weight:600}
+      .thuis-menu a:active,.thuis-menu a:hover{background:rgba(255,255,255,.1)} .thuis-menu a.cur{color:#7fe0a8}
+      .thuis-menu .sep{height:1px;background:rgba(255,255,255,.1);margin:6px 8px}</style>`;
+    this._root=root;
+    this._engine=this._factory()(root, opts, ()=>this._hass, !!this._config.demo);
+    this._engine.start();
+    this._fullscreen(full);
+    if(!full) [0,300,1000,2500,5000].forEach(t=>setTimeout(()=>{ if(this.isConnected){ this._hideHeader(!!hide); this._engine&&this._engine.fit(); } },t));
+    [300,1200].forEach(t=>setTimeout(()=>{ if(this.isConnected){ this._placeFixed(); this._engine&&this._engine.fit(); } },t));
+    this._ro=new ResizeObserver(()=>{ this._placeFixed(); this._engine&&this._engine.fit(); }); this._ro.observe(this);
     this._booting=false;
+  }
+  // Eigen menu (de HA-zijbalk ligt onder het volledige scherm): dashboards en instellingen
+  _toggleMenu(){
+    const root=this._root; if(!root) return;
+    const old=root.querySelector(".thuis-menu"); if(old){ old.remove(); return; }
+    const h=this._hass||{}; const panels=Object.values(h.panels||{});
+    const cur=location.pathname.split("/")[1];
+    const dash=panels.filter(p=>p.component_name==="lovelace"&&p.url_path&&p.title!==null).sort((a,b)=>String(a.title||a.url_path).localeCompare(String(b.title||b.url_path)));
+    const extra=[["energy","Energie"],["map","Kaart"],["logbook","Logboek"],["history","Geschiedenis"],["config","Instellingen"]].filter(([u])=>h.panels?h.panels[u]:u==="config");
+    const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const link=(url,t)=>`<a href="/${esc(url)}" data-url="${esc(url)}" class="${url===cur?"cur":""}">${esc(t)}</a>`;
+    const m=document.createElement("div"); m.className="thuis-menu";
+    m.innerHTML=dash.map(p=>link(p.url_path, p.title||p.url_path)).join("")+`<div class="sep"></div>`+extra.map(([u,t])=>link(u,t)).join("");
+    m.addEventListener("click",ev=>{ const a=ev.target.closest("a"); if(!a) return; ev.preventDefault(); ev.stopPropagation(); m.remove();
+      history.pushState(null,"","/"+a.dataset.url); window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:false}})); });
+    root.querySelector("#wrap").appendChild(m);
+    setTimeout(()=>{ const close=ev=>{ if(!m.contains(ev.composedPath()[0])){ m.remove(); root.removeEventListener("click",close,true); } }; root.addEventListener("click",close,true); },0);
   }
 }
 class ThuisTvCard extends ThuisBaseCard {

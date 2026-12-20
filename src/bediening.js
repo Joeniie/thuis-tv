@@ -352,6 +352,10 @@ function fitB(){
   const VW = mobile ? 440 : 1600;
   const s=w/VW, H=Math.max(mobile?640:700, (avail-wrapTop)/s);
   const stg=$("#stage"); stg.classList.toggle("m",mobile);
+  // veilige zone bovenin (iPhone-notch/statusbalk) omgerekend naar virtuele pixels
+  let probe=$("#sat-probe"); if(!probe){ probe=document.createElement("div"); probe.id="sat-probe"; probe.style.cssText="position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px)"; root.appendChild(probe); }
+  const sat=parseFloat(getComputedStyle(probe).paddingTop)||0;
+  stg.style.setProperty("--sat", (sat/(w/VW))+"px");
   stg.style.width=VW+"px"; stg.style.height=H+"px"; stg.style.transform=`translate(-50%,-50%) scale(${s})`;
   const mill=$("#mill"); if(mill){ mill.setAttribute("preserveAspectRatio","xMidYMid slice"); mill.setAttribute("width",String(VW)); mill.setAttribute("height",String(Math.round(H))); }
   // tabs: in de topbalk (tablet) of als balk onderin (telefoon)
@@ -366,7 +370,7 @@ function onHassB(h){
 }
 function startB(){
   const t2=root.querySelector("#brand .t2"); if(t2) t2.innerHTML="<span class=hn>HOME ASSISTANT · </span>v"+THUIS_TV_VERSION;
-  const logo=root.querySelector("#brand .logo"); if(logo){ logo.style.cursor="pointer"; logo.title="Menu"; logo.addEventListener("click",ev=>{ ev.stopPropagation(); root.host.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true})); }); }
+  const logo=root.querySelector("#brand .logo"); if(logo){ logo.style.cursor="pointer"; logo.title="Menu"; logo.addEventListener("click",ev=>{ ev.stopPropagation(); root.host.dispatchEvent(new CustomEvent("thuis-menu")); root.host.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true})); }); }
   $("#brandName").textContent=CONFIG.houseName;
   fitB(); tickClock(); renderTabs();
   if(demoMode){ loadDemo(); $("#live").classList.add("off"); }
