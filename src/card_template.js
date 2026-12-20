@@ -45,20 +45,35 @@ class ThuisBaseCard extends HTMLElement {
   set hass(h){ this._hass=h; if(this._engine) this._engine.onHass(h); else if(this.isConnected) this._boot(); }
   get hass(){ return this._hass; }
   connectedCallback(){ if(!this._engine && (this._hass||this._config.demo)) this._boot(); }
-  disconnectedCallback(){ this._teardown(); this._hideHeader(false); }
+  disconnectedCallback(){ this._teardown(); this._hideHeader(false); document.documentElement.style.removeProperty("--header-height"); }
   // Verbergt de kopregel van HA op dit dashboard (los van Kiosk Mode). ?disable_km toont hem weer.
+  // Werkt door langs alle schaduw-DOM-lagen omhoog te lopen en de balk met de menuknop te verbergen.
   _hideHeader(on){
     try{
       if(on && new URLSearchParams(location.search).has("disable_km")) on=false;
-      let n=this, hr=null;
-      for(let i=0;i<25&&n;i++){ const r=n.getRootNode&&n.getRootNode(); if(!r||!r.host) break; n=r.host; if(n.localName==="hui-root"){ hr=n; break; } }
-      if(!hr) hr=this._huiRoot; if(!hr||!hr.shadowRoot) return; this._huiRoot=hr;
-      let st=hr.shadowRoot.getElementById("thuis-hide-header");
-      if(!on){ if(st) st.remove(); hr.style.removeProperty("--header-height"); return; }
-      if(!st){ st=document.createElement("style"); st.id="thuis-hide-header"; hr.shadowRoot.appendChild(st); }
-      st.textContent=".header,.toolbar,app-header,app-toolbar,ha-app-layout>[slot=header]{display:none!important}"+
-        "#view,hui-view-container,hui-view{padding-top:env(safe-area-inset-top,0px)!important;margin-top:0!important;min-height:100vh!important}";
-      hr.style.setProperty("--header-height","0px");
+      if(!on){ (this._hidden||[]).forEach(([el,prev])=>{ el.style.display=prev; }); this._hidden=[]; (this._hiddenStyles||[]).forEach(s=>s.remove()); this._hiddenStyles=[]; (this._hiddenHosts||[]).forEach(h=>h.style.removeProperty("--header-height")); this._hiddenHosts=[]; return; }
+      this._hidden=this._hidden||[]; this._hiddenStyles=this._hiddenStyles||[]; this._hiddenHosts=this._hiddenHosts||[];
+      let node=this, found=false;
+      for(let i=0;i<30&&node;i++){
+        const r=node.getRootNode&&node.getRootNode(); if(!r) break;
+        const scope = r;                                 // shadowRoot of document
+        const btn = scope.querySelector && scope.querySelector("ha-menu-button, ha-icon-button[slot=navigationIcon], .toolbar ha-menu-button");
+        if(btn){
+          const bar = [".header","header","ha-top-app-bar-fixed","ha-top-app-bar","mwc-top-app-bar-fixed","app-header",".toolbar"].map(q=>btn.closest(q)).find(Boolean) || btn.parentElement;
+          if(bar && !this._hidden.some(([e])=>e===bar)){ this._hidden.push([bar, bar.style.display]); bar.style.setProperty("display","none","important"); }
+          if(!scope.getElementById || !scope.getElementById("thuis-hide-header")){
+            const st=document.createElement("style"); st.id="thuis-hide-header";
+            st.textContent="#view,hui-view-container,hui-view,.content,[slot=appContent]{padding-top:env(safe-area-inset-top,0px)!important;margin-top:0!important}";
+            (scope.head||scope).appendChild(st); this._hiddenStyles.push(st);
+          }
+          if(scope.host){ scope.host.style.setProperty("--header-height","0px"); this._hiddenHosts.push(scope.host); }
+          found=true;
+        }
+        if(!r.host) break; node=r.host;
+      }
+      document.documentElement.style.setProperty("--header-height","0px");
+      if(!found && !this._hhLogged){ this._hhLogged=true; console.warn("thuis-tv: geen HA-kopregel gevonden om te verbergen"); }
+      return found;
     }catch(e){ console.warn("thuis-tv: kopregel verbergen mislukt",e); }
   }
   _teardown(){ if(this._engine) this._engine.stop(); this._engine=null; if(this._ro) this._ro.disconnect(); this._ro=null; }
@@ -76,7 +91,8 @@ class ThuisBaseCard extends HTMLElement {
     this._engine=this._factory()(this.shadowRoot, opts, ()=>this._hass, !!this._config.demo);
     this._engine.start();
     const hide = this._config.hide_header!=null ? this._config.hide_header : (opts.hide_header!=null ? opts.hide_header : true);
-    this._hideHeader(!!hide); setTimeout(()=>{ this._hideHeader(!!hide); this._engine&&this._engine.fit(); },400);
+    // HA tekent de kopregel soms later: een paar keer opnieuw proberen
+    [0,300,1000,2500,5000].forEach(t=>setTimeout(()=>{ if(this.isConnected){ this._hideHeader(!!hide); this._engine&&this._engine.fit(); } },t));
     this._ro=new ResizeObserver(()=>this._engine&&this._engine.fit()); this._ro.observe(this);
     this._booting=false;
   }

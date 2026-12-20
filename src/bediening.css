@@ -78,7 +78,9 @@
 .m #topbar{left:16px;right:16px;top:14px;height:52px;gap:10px}
 .m #brand .logo{width:38px;height:38px;border-radius:10px}
 .m #brand .t1{font-size:14px}
-.m #brand .t2{display:none}
+.m #brand .t2{font-size:9px;letter-spacing:.12em}
+.m #brand .hn{display:none}
+.m #topbar #clock .date{white-space:nowrap}
 .m #live{font-size:10px;padding:3px 7px;margin-left:4px}
 .m #topbar #clock .time{font-size:32px}
 .m #topbar #clock .date{font-size:10px;letter-spacing:.14em}

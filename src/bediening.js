@@ -363,6 +363,7 @@ function onHassB(h){
   if(renderQueuedB) return; renderQueuedB=true; setTimeout(()=>{ renderQueuedB=false; if(alive) render(); },700);
 }
 function startB(){
+  const t2=root.querySelector("#brand .t2"); if(t2) t2.innerHTML="<span class=hn>HOME ASSISTANT · </span>v"+THUIS_TV_VERSION;
   const logo=root.querySelector("#brand .logo"); if(logo){ logo.style.cursor="pointer"; logo.title="Menu"; logo.addEventListener("click",ev=>{ ev.stopPropagation(); root.host.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true})); }); }
   $("#brandName").textContent=CONFIG.houseName;
   fitB(); tickClock(); renderTabs();
