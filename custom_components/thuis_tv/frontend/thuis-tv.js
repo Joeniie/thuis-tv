@@ -1,6 +1,6 @@
-/*! Thuis TV kaarten v0.5.2 — https://github.com/Joeniie/thuis-tv
+/*! Thuis TV kaarten v0.6.0 — https://github.com/Joeniie/thuis-tv
  *  GEGENEREERD door tools/build.py uit src/ — niet met de hand bewerken. */
-const THUIS_TV_VERSION = "0.5.2";
+const THUIS_TV_VERSION = "0.6.0";
 const THUIS_TV_DEFAULTS = {"houseName": "THUIS", "sceneSeconds": 16, "scenes": ["welkom", "thuis", "comfort", "weer", "radar", "batterij", "stroom", "prijzen", "zonverbruik", "zon", "huis"], "batteryKwh": 7.0, "nordpoolEntry": "01KVB0E8BTRC2WXTD23Y4DX27B", "nordpoolArea": "NL", "fallbackSurcharge": 0.164, "hideHeader": true, "newsFeed": "https://feeds.nos.nl/nosnieuwsalgemeen", "newsCount": 6, "quickActions": ["scene.verlichting_normaal", "scene.verlichting_helder", "scene.duidelijk", "script.verlichting_veranda_aan", "input_boolean.slaap_mode", "script.skyradio"], "climateToggles": [], "climateScripts": ["script.cv_radiatoren_maximaal_1_uur"], "energyToggles": [], "cameras": [], "covers": [], "lightLayout": "Woonkamer: light.woonkamer_lightener, light.plafond_lamp_licht\nEethoek: light.eethoek_eethoek\nKeuken: light.keuken\nGang beneden: light.gang_all, input_boolean.gang_kerstsfeer_gang", "lightScenes": "scene.verlichting_normaal: Relax\nscene.verlichting_helder: Normaal\nscene.duidelijk: Duidelijk", "lightAutoRest": false, "showPresence": true, "lightExclude": [], "doors": [], "castTarget": "", "keepAlive": true, "activeEntity": "", "lock": "lock.voordeur", "lockBatt": "sensor.voordeur_batterij", "alarm": "alarm_control_panel.thuis_security_mode", "doorsOpen": "sensor.deuren_open", "lightsOn": "sensor.verlichting_status", "vacation": "input_boolean.vakantie_modus", "persons": [], "tempIn": "sensor.pelletkachel_air_temperature", "tempOut": "sensor.knmi_temperatuur", "target": "input_number.gewenste_kamertemperatuur", "pellet": "climate.pelletkachel", "pelletStatus": "sensor.pelletkachel_status", "pelletPower": "number.pelletkachel_power", "airco": "climate.air_conditioning_huiskamer", "radiators": ["climate.radiator_huiskamer", "climate.radiator_gang", "climate.radiator_badkamer", "climate.radiator_slaapkamer", "climate.radiator_slaapkamer_gasten", "climate.radiator_zolder"], "heaters": ["climate.readywarm_thermal_2", "climate.verwarming_liam"], "heatAdvice": "sensor.meterkast_smart_house_heating_pellet_recommended_source", "heatPellet": "sensor.meterkast_smart_house_heating_pellet_boiler_heat_price", "heatAirco": "sensor.meterkast_smart_house_heating_pellet_heat_pump_airco_heat_price", "cop": "sensor.meterkast_smart_house_heating_pellet_estimated_cop", "weather": "weather.knmi_thuis", "weatherAlt": "weather.openweathermap", "knmiText": "sensor.knmi_weersverwachting", "knmiCode": "sensor.knmi_weercode", "knmiWarn": "binary_sensor.knmi_waarschuwing", "humidity": "sensor.knmi_luchtvochtigheid", "wind": "sensor.openweathermap_wind_speed", "windDir": "sensor.openweathermap_wind_bearing", "feels": "sensor.openweathermap_feels_like_temperature", "pressure": "sensor.openweathermap_pressure", "cloudCover": "sensor.openweathermap_cloud_coverage", "rainChance": "sensor.regenkans_1d", "rainToday": "sensor.knmi_neerslag_vandaag", "rain2h": "sensor.neerslagverwachting_totaal", "radar": "camera.buienradar", "stook": "sensor.stookwijzer_advies_code", "soc": "sensor.anker_solix_solarbank_max_ac_526_soc", "battIn": "sensor.anker_solix_solarbank_max_ac_526_laadvermogen_van_de_batterij", "battOut": "sensor.anker_solix_solarbank_max_ac_526_ontlaadvermogen_van_de_batterij", "battMode": "select.anker_solix_solarbank_max_ac_526_bedrijfsmodus_apparaat_werkt_in_externe_modus", "battStatus": "sensor.anker_solix_solarbank_max_ac_526_apparaatstatus", "battFull": "sensor.batterij_batterij_vol_over", "battEmpty": "sensor.batterij_batterij_leeg_over", "battValDay": "sensor.batterij_waarde_vandaag", "battValMonth": "sensor.batterij_waarde_deze_maand", "battValTotal": "sensor.batterij_waarde_totaal", "load": "sensor.werkelijk_huisverbruik", "gridImport": "sensor.power_consumed", "gridExport": "sensor.power_produced", "solarNow": "sensor.solaredge_zolder_ac_power", "priceNow": "sensor.nextenergy_huidige_prijs", "priceBase": "sensor.nord_pool_nl_huidige_prijs", "priceFeed": "sensor.nextenergy_terugleverprijs", "gasPrice": "sensor.nextenergy_gasprijs", "co2": "sensor.electricity_maps_co2_intensiteit", "fossil": "sensor.electricity_maps_elektriciteitsnet_percentage_fossiele_brandstoffen", "powerToday": "sensor.stroom_vandaag", "gasToday": "sensor.gas_vandaag", "waterToday": "sensor.water_vandaag", "feedToday": "sensor.teruglevering_vandaag_tot", "selfUse": "sensor.zelfconsumptie_percentage", "fcToday": ["sensor.energy_production_today_2", "sensor.energy_production_today_3"], "fcTomorrow": ["sensor.energy_production_tomorrow_2", "sensor.energy_production_tomorrow_3"], "statsImport": ["sensor.energy_consumed_tariff_1", "sensor.energy_consumed_tariff_2"], "statsExport": ["sensor.energy_produced_tariff_1", "sensor.energy_produced_tariff_2"], "statsSolar": ["sensor.solaredge_zolder_ac_energy_kwh"], "statsBattIn": ["sensor.anker_solix_solarbank_max_ac_526_laadenergie_van_de_batterij"], "statsBattOut": ["sensor.anker_solix_solarbank_max_ac_526_ontlaadenergie_van_de_batterij"], "sun": "sun.sun", "sunRise": "sensor.sun_next_rising", "sunSet": "sensor.sun_next_setting", "sunElev": "sensor.sun_solar_elevation", "sunAzimuth": "sensor.sun_solar_azimuth", "wasteNext": "sensor.hvc_eerstvolgende", "wasteTomorrow": "sensor.hvc_morgen", "wasteGft": "sensor.hvc_gft", "wastePmd": "sensor.hvc_pmd", "wastePapier": "sensor.hvc_papier", "vacuum": "vacuum.roborock_s6_maxv", "vacuumLast": "sensor.roborock_s6_maxv_einde_laatste_schoonmaak", "vacuumBatt": "sensor.roborock_s6_maxv_batterij"};
 const THUIS_TV_CSS = "\n:host{\n  --ink:#f4f6f8; --dim:rgba(235,242,248,.62); --faint:rgba(235,242,248,.38);\n  --glass:rgba(10,20,32,.46); --glass2:rgba(14,28,44,.62); --line:rgba(255,255,255,.12);\n  --green:#7fe0a8; --amber:#ffc65c; --red:#ff7a6b; --blue:#7cc4ff; --violet:#b9a2ff; --sun:#ffd35c;\n}\n*{box-sizing:border-box;margin:0;padding:0}\n:host{display:block;position:relative;width:100%;overflow:hidden;background:#000;font-family:Inter,Roboto,\"Segoe UI\",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none}\n#wrap{position:absolute;inset:0;overflow:hidden}\n#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:#0b1622}\n#sky{position:absolute;inset:0;width:100%;height:100%}\n#mill{position:absolute;left:0;top:0;pointer-events:none}\n#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#rotor .xl{animation:twinkle 1.4s ease-in-out infinite alternate}\n@keyframes twinkle{from{opacity:.35}to{opacity:1}}\n#rotor{animation:spin 12s linear infinite;will-change:transform}\n@keyframes spin{to{transform:rotate(360deg)}}\n.clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n.cloud{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(28px);animation:drift linear infinite}\n@keyframes drift{from{transform:translateX(-600px)}to{transform:translateX(2600px)}}\n#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.25) 62%,rgba(0,0,0,.62) 100%),radial-gradient(120% 90% at 30% 60%,rgba(0,0,0,.25),transparent 70%)}\n#ui{position:absolute;inset:0;transition:transform 4s ease}\n\n/* top bar */\n#brand{position:absolute;left:64px;top:48px;display:flex;align-items:center;gap:16px}\n#brand .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#3b8ee8,#55d0c4);display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}\n#brand .t1{font-size:17px;letter-spacing:.22em;font-weight:700}\n#brand .t2{font-size:12px;letter-spacing:.24em;color:var(--dim);margin-top:3px}\n#live{margin-left:10px;font-size:12px;font-weight:800;letter-spacing:.16em;padding:4px 10px;border-radius:6px;background:#e0413b;display:flex;gap:7px;align-items:center}\n#live.off{background:#6b7480}\n#live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s infinite}\n@keyframes blink{50%{opacity:.25}}\n#clock{position:absolute;right:64px;top:40px;text-align:right}\n#clock .time{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1}\n#clock .date{font-size:17px;letter-spacing:.2em;color:var(--dim);margin-top:8px;text-transform:uppercase}\n\n/* scenes */\n.scene{position:absolute;left:64px;right:64px;top:150px;bottom:120px;opacity:0;transform:translateY(18px) scale(.995);transition:opacity 1.4s ease,transform 1.4s ease;pointer-events:none}\n.scene.on{opacity:1;transform:none}\n.kicker{font-size:14px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase;font-weight:600;margin-bottom:10px}\n.h{font-size:66px;font-weight:700;letter-spacing:-.02em;line-height:1.05;text-shadow:0 2px 24px rgba(0,0,0,.35)}\n.h em{font-style:normal;color:var(--accent,var(--green))}\n.sub{font-size:22px;color:var(--dim);margin-top:12px;max-width:900px;line-height:1.4}\n.grid{display:grid;gap:16px}\n.tile{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:20px 22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n.tile .l{font-size:12.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;font-weight:700}\n.tile .v{font-size:38px;font-weight:700;margin-top:8px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.tile .v small{font-size:20px;color:var(--dim);font-weight:600;margin-left:4px}\n.tile .n{font-size:15px;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)} .cool{color:var(--blue)}\n.big{font-size:190px;font-weight:300;letter-spacing:-.05em;line-height:.9}\n.big sup{font-size:90px;vertical-align:top;margin-left:4px}\n.bar{position:absolute;left:0;right:0;bottom:0;background:var(--glass2);border:1px solid var(--line);border-radius:18px;padding:18px 24px;display:flex;align-items:center;gap:28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n.bar .l{font-size:12.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;font-weight:700}\n.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:16px;font-weight:600}\n.dot{width:10px;height:10px;border-radius:50%;display:inline-block}\nsvg text{font-family:inherit}\n\n/* ticker */\n#ticker{position:absolute;left:0;right:0;bottom:0;height:56px;background:rgba(6,12,20,.78);border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden}\n#ticker .tag{flex:none;height:100%;display:flex;align-items:center;padding:0 22px;background:#1f6fd1;font-weight:800;letter-spacing:.18em;font-size:15px;z-index:2}\n#tickwrap{flex:1;overflow:hidden;height:100%;position:relative}\n#tick{position:absolute;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;font-size:19px;will-change:transform}\n#tick span{padding:0 22px}\n#tick b{color:var(--blue);font-weight:700;margin-right:8px;letter-spacing:.06em}\n#tick .sep{color:var(--faint);padding:0}\n#progress{position:absolute;left:0;bottom:56px;height:3px;background:var(--blue);opacity:.75;width:0}\n#dots{position:absolute;right:64px;bottom:76px;display:flex;gap:8px}\n#dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .4s}\n#dots i.on{background:#fff;width:22px;border-radius:4px}\n#paused{position:absolute;left:64px;bottom:76px;font-size:14px;letter-spacing:.2em;color:var(--amber);display:none}\n#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass2);border:1px solid var(--line);border-radius:20px;padding:36px 44px;max-width:1100px;font-size:22px;line-height:1.5;display:none;z-index:10}\n#msg code{background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:19px}\n";
 const THUIS_TV_MARKUP = "<div id=\"wrap\"><div id=\"stage\">\n  <canvas id=\"sky\" width=\"1920\" height=\"1080\"></canvas>\n  <svg id=\"mill\" viewBox=\"0 0 1920 1080\" width=\"1920\" height=\"1080\"><g transform=\"translate(1010 628)\"><g id=\"rotor\"><g transform=\"rotate(0)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(90)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(180)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(270)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><circle r=\"6\"/></g></g></svg>\n  <div class=\"clouds\" id=\"clouds\"></div>\n  <canvas id=\"fx\" width=\"960\" height=\"540\"></canvas>\n  <div id=\"shade\"></div>\n  <div id=\"ui\">\n    <div id=\"brand\">\n      <div class=\"logo\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/></svg></div>\n      <div><div class=\"t1\" id=\"brandName\">THUIS</div><div class=\"t2\">HOME ASSISTANT</div></div>\n      <div id=\"live\"><i></i>LIVE</div>\n    </div>\n    <div id=\"clock\"><div class=\"time\" id=\"time\">--:--</div><div class=\"date\" id=\"date\"></div></div>\n    <div id=\"scenes\"></div>\n    <div id=\"dots\"></div>\n    <div id=\"paused\">\u23f8 GEPAUZEERD</div>\n    <div id=\"progress\"></div>\n  </div>\n  <div id=\"ticker\"><div class=\"tag\">THUIS</div><div id=\"tickwrap\"><div id=\"tick\"></div></div></div>\n  <div id=\"msg\"></div>\n</div>\n</div>";
@@ -77,16 +77,13 @@ const windDir = d => d===null?"":["N","NO","O","ZO","Z","ZW","W","NW"][Math.roun
 const bft = ms => ms===null?null:[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x) === -1 ? 12 : [0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x);
 
 
-/* ===================== wie is er thuis (huisje) ===================== */
-const personIds = () => { let ids=(E.persons&&E.persons.length)?E.persons:(demo?Object.keys(S):Object.keys((typeof hass!=="undefined"&&hass&&hass.states)||{})).filter(i=>i.startsWith("person."));
-  return ids.filter(i=>st(i)!==undefined); };
-const lcOf = id => { const e=(typeof ent==="function")?ent(id):S[id]; return e&&e.lc?new Date(e.lc):null; };
-const AV_COLORS=[["#3b8ee8","#55d0c4"],["#e86b9a","#f3a96b"],["#8a6be8","#6bb8e8"],["#e8a23b","#e8d055"],["#4fbf7f","#3b8ee8"],["#d65a5a","#e88a6b"]];
-/* huisje in de sfeer van seizoen en feestdagen; ?house=kerst|oudnieuw|koningsdag|pasen|halloween|lente|zomer|herfst|winter */
+/* ===== huisje: wie is er thuis + energie + sfeer van seizoen en feestdagen =====
+   voorvertonen: ?house=kerst|oudnieuw|koningsdag|pasen|halloween|lente|zomer|herfst|winter  (en ?hour=20) */
+function nowH(){ const n=new Date(); try{ const h=new URLSearchParams(location.search).get("hour"); if(h!==null&&h!=="") n.setHours(+h,0,0,0); }catch(e){} return n; }
 function houseTheme(){
   let q=""; try{ const u=new URLSearchParams(location.search); q=u.get("house")||""; if(!q){ const f=u.get("fx")||""; q=/kerst/.test(f)?"kerst":/oudnieuw/.test(f)?"oudnieuw":/koningsdag/.test(f)?"koningsdag":""; } }catch(e){}
   if(q) return q;
-  const n=new Date(), y=n.getFullYear(), m=n.getMonth()+1, d=n.getDate(), md=m*100+d;
+  const n=nowH(), y=n.getFullYear(), m=n.getMonth()+1, d=n.getDate(), md=m*100+d;
   const a=y%19,b=Math.floor(y/100),c=y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451);
   const easter=new Date(y,Math.floor((h+l-7*mm+114)/31)-1,((h+l-7*mm+114)%31)+1), dE=Math.round((new Date(y,m-1,d)-easter)/864e5);
   const kd=new Date(y,3,27).getDay()===0?26:27;
@@ -97,90 +94,160 @@ function houseTheme(){
   if(m===10&&d>=24) return "halloween";
   return m<=2||m===12?"winter":m<=5?"lente":m<=8?"zomer":"herfst";
 }
-function houseDeco(t,G,night){
-  const {W,H,hx,hw,roofY,wallY,ground,chimX,chimW,chimY}=G, L=[hx-hw*.08,wallY+H*.03], A=[hx+hw/2,roofY], R=[hx+hw*1.08,wallY+H*.03];
-  const on=(p,q,s)=>[p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s], back=[], front=[], fh=ground-wallY;
-  const roofPts=(n)=>{ const o=[]; for(let i=1;i<n;i++) o.push(on(L,A,i/n)); o.push(A); for(let i=1;i<n;i++) o.push(on(A,R,i/n)); return o; };
-  const snowCap=()=>{ front.push(`<path d="M${L[0]} ${L[1]-H*.012} L${A[0]} ${A[1]-H*.014} L${R[0]} ${R[1]-H*.012}" fill="none" stroke="#f4f8ff" stroke-width="${H*.032}" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/><rect x="${chimX-chimW*.12}" y="${chimY-H*.022}" width="${chimW*1.24}" height="${H*.03}" rx="${H*.012}" fill="#f4f8ff"/>`); };
-  const snowGround=()=>back.push(`<rect x="${hx-hw*.12}" y="${ground-H*.014}" width="${hw*1.24}" height="${H*.024}" rx="${H*.012}" fill="#eef4ff" opacity=".8"/>`);
-  const smoke=()=>{ for(let i=0;i<3;i++) back.push(`<circle class="pt-sm" cx="${chimX+chimW/2}" cy="${chimY-H*.03}" r="${H*.035}" fill="rgba(220,228,240,.55)" style="--dx:${H*.12}px;--dy:${-H*.3}px;animation-delay:${-i*2}s"/>`); };
-  const lights=()=>{ const cols=["#ff5a5a","#ffd35c","#5ad1ff","#7fe08a","#ff8ad8"]; const pts=roofPts(Math.max(6,Math.round(hw/H*9)));
-    front.push(`<path d="M${pts.map(p=>p[0]+" "+(p[1]+H*.02)).join(" L")}" fill="none" stroke="rgba(30,40,30,.8)" stroke-width="${Math.max(1,H*.004)}"/>`);
-    pts.forEach((p,i)=>front.push(`<circle class="pt-tw" cx="${p[0]}" cy="${p[1]+H*.028}" r="${Math.max(2.5,H*.014)}" fill="${cols[i%cols.length]}" style="animation-delay:${-(i*.37)%1.6}s;filter:drop-shadow(0 0 ${Math.max(2,H*.012)}px ${cols[i%cols.length]})"/>`)); };
-  const corners=(fn,xs)=>xs.forEach((s,i)=>front.push(fn(hx+hw*s,i)));
-  const tulip=(x,i)=>{ const c=["#ff4d5e","#ffd35c","#ff8ad8","#ff9a3c"][i%4], h=fh*(.2+(i%3)*.035), r=Math.max(4,H*.034);
-    return `<path d="M${x} ${ground} Q${x+r*.4} ${ground-h*.5} ${x} ${ground-h}" stroke="#4caf50" stroke-width="${Math.max(1.5,H*.007)}" fill="none"/><path d="M${x-r} ${ground-h-r*.2} L${x-r*.9} ${ground-h-r*1.7} L${x-r*.3} ${ground-h-r*1.1} L${x} ${ground-h-r*1.9} L${x+r*.3} ${ground-h-r*1.1} L${x+r*.9} ${ground-h-r*1.7} L${x+r} ${ground-h-r*.2} Q${x} ${ground-h+r*.9} ${x-r} ${ground-h-r*.2}Z" fill="${c}"/>`; };
-  const sunflower=(x,i)=>{ const h=fh*(i%2?.28:.36), r=Math.max(5,H*.05);
-    return `<path d="M${x} ${ground} L${x} ${ground-h}" stroke="#4caf50" stroke-width="${Math.max(2,H*.009)}"/><ellipse cx="${x+r*.6}" cy="${ground-h*.45}" rx="${r*.6}" ry="${r*.25}" fill="#4caf50" transform="rotate(-30 ${x+r*.6} ${ground-h*.45})"/><circle cx="${x}" cy="${ground-h}" r="${r}" fill="none" stroke="#ffcf33" stroke-width="${r*.9}" stroke-dasharray="${r*.42} ${r*.18}"/><circle cx="${x}" cy="${ground-h}" r="${r*.55}" fill="#6b3d1f"/>`; };
-  const pumpkin=(x,i)=>{ const r=Math.max(8,H*.07)*(i?0.8:1), y=ground-r*.8, eye=night?"#ffd35c":"#5a2a00";
-    return `<ellipse cx="${x-r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x+r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x}" cy="${y}" rx="${r*.6}" ry="${r*.82}" fill="#f28a2a"/><rect x="${x-r*.08}" y="${y-r*1.05}" width="${r*.16}" height="${r*.3}" fill="#3d7a2a"/><path d="M${x-r*.5} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x+r*.14} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x-r*.45} ${y+r*.25} Q${x} ${y+r*.6} ${x+r*.45} ${y+r*.25}Z" fill="${eye}" ${night?`style="filter:drop-shadow(0 0 ${r*.3}px #ffb33c)"`:""}/>`; };
-  const egg=(x,i)=>{ const c=["#ffb3c7","#b3e0ff","#fff0a0","#c7f0b3","#d9c2ff"][i%5], r=Math.max(5,H*.04), y=ground-r*1.25;
-    return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.3}" fill="${c}"/><path d="M${x-r} ${y} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3}" stroke="#fff" stroke-width="${Math.max(1,r*.18)}" fill="none"/>`; };
-  const leaves=(n,area)=>{ const cols=["#e8781e","#c8432b","#e8b62a","#9c5a2a"]; for(let i=0;i<n;i++){ const x=area[0]+((i*0.618)%1)*(area[1]-area[0]), s=Math.max(4,H*.024);
-    back.push(`<ellipse class="pt-lf" cx="${x}" cy="${-s*2}" rx="${s}" ry="${s*.55}" fill="${cols[i%4]}" style="--dx:${(i%2?1:-1)*H*.12}px;--dy:${ground+s*2}px;animation-duration:${7+(i%4)*1.5}s;animation-delay:${-i*1.9}s"/>`); } };
-  const pile=()=>{ const cols=["#e8781e","#c8432b","#e8b62a","#9c5a2a"]; [.04,.08,.12,.88,.92,.96].forEach((s,i)=>front.push(`<ellipse cx="${hx+hw*s}" cy="${ground-H*.01}" rx="${Math.max(4,H*.03)}" ry="${Math.max(2,H*.014)}" fill="${cols[i%4]}" transform="rotate(${(i*37)%60-30} ${hx+hw*s} ${ground-H*.01})"/>`)); };
-  const bunting=()=>{ const cols=["#ff7a00","#ae1c28","#ffffff","#21468b"]; const pts=roofPts(Math.max(5,Math.round(hw/H*6))); const all=[L,...pts,R];
-    for(let i=0;i<all.length-1;i++){ const p=all[i], q=all[i+1], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2; front.push(`<path d="M${p[0]} ${p[1]+H*.015} L${q[0]} ${q[1]+H*.015} L${mx} ${my+H*.075}Z" fill="${cols[i%4]}" opacity=".95"/>`); }
-    const fx=chimX+chimW/2, fy=chimY-H*.17, fw=hw*.11, fhh=H*.075;
-    front.push(`<path d="M${fx} ${chimY} L${fx} ${fy}" stroke="#ddd" stroke-width="${Math.max(1.5,H*.006)}"/><g class="pt-fl" style="transform-origin:${fx}px ${fy}px"><rect x="${fx}" y="${fy}" width="${fw}" height="${fhh/3}" fill="#ae1c28"/><rect x="${fx}" y="${fy+fhh/3}" width="${fw}" height="${fhh/3}" fill="#fff"/><rect x="${fx}" y="${fy+fhh*2/3}" width="${fw}" height="${fhh/3}" fill="#21468b"/><rect x="${fx+fw}" y="${fy}" width="${fw*.35}" height="${fhh*.25}" fill="#ff7a00"/></g>`); };
-  const fireworks=()=>{ const spots=[[hx+hw*.12,H*.16],[hx+hw*.88,H*.12],[hx+hw*.5+hw*.32,H*.32],[hx+hw*.2,H*.36]], cols=["#ffd35c","#ff5a8a","#5ad1ff","#9dff8a"];
-    spots.forEach(([x,y],j)=>{ const r=H*.09, c=cols[j%4]; let rays=""; for(let k=0;k<12;k++){ const a=k*Math.PI/6; rays+=`<line x1="${x+Math.cos(a)*r*.35}" y1="${y+Math.sin(a)*r*.35}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}"/><circle cx="${x+Math.cos(a)*r*1.12}" cy="${y+Math.sin(a)*r*1.12}" r="${Math.max(1.5,H*.007)}" fill="${c}" stroke="none"/>`; }
-      back.push(`<g class="pt-fw" stroke="${c}" stroke-width="${Math.max(1.5,H*.006)}" stroke-linecap="round" style="transform-origin:${x}px ${y}px;animation-delay:${-j*0.7}s;filter:drop-shadow(0 0 ${H*.015}px ${c})">${rays}</g>`); }); };
-  switch(t){
-    case "kerst": snowCap(); snowGround(); smoke(); lights(); break;
-    case "oudnieuw": smoke(); lights(); fireworks(); break;
-    case "koningsdag": bunting(); corners(tulip,[.05,.09,.91,.95]); break;
-    case "pasen": corners(tulip,[.05,.95]); corners(egg,[.11,.17,.83,.89]); break;
-    case "halloween": smoke(); corners(pumpkin,[.08,.92]); leaves(4,[hx-hw*.1,hx+hw*1.1]); break;
-    case "winter": snowCap(); snowGround(); smoke(); break;
-    case "lente": corners(tulip,[.04,.07,.10,.13,.87,.90,.93,.96]); break;
-    case "zomer": corners(sunflower,[.06,.12,.88,.94]); break;
-    case "herfst": smoke(); leaves(7,[0,W]); pile(); break;
+function themeLine(th){
+  const n=nowH(), m=n.getMonth()+1, d=n.getDate(), h=n.getHours();
+  switch(th){
+    case "kerst": if(m===12&&d>=24&&d<=26) return "fijne kerst"; if(m===12&&d<24){ const x=24-d; return x===1?"morgen is het kerstavond":"nog "+x+" nachten tot kerst"; } if(m===12) return "fijne feestdagen"; return "gelukkig nieuwjaar";
+    case "oudnieuw": if(m===1) return "gelukkig nieuwjaar"; { const left=24-h; return h>=12&&left>0?(left===1?"nog 1 uur tot "+(n.getFullYear()+1):"nog "+left+" uur tot "+(n.getFullYear()+1)):"oliebollen!"; }
+    case "koningsdag": return "oranje boven";
+    case "pasen": return "vrolijk Pasen";
+    case "halloween": return "griezelig gezellig";
+    case "lente": return "de lente is begonnen";
+    case "zomer": return "lekker zomers";
+    case "herfst": return "lekker binnen";
+    default: return "warm binnen";
   }
-  const css=`<style>.pt-tw{animation:ptTw 1.6s ease-in-out infinite alternate}@keyframes ptTw{to{opacity:.3}}
-.pt-sm{transform-box:fill-box;transform-origin:center;animation:ptSm 6s linear infinite}@keyframes ptSm{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.6}100%{transform:translate(var(--dx),var(--dy)) scale(1.8);opacity:0}}
-.pt-lf{animation:ptLf 9s linear infinite}@keyframes ptLf{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}50%{transform:translate(var(--dx),calc(var(--dy)*.5)) rotate(200deg)}92%{opacity:1}100%{transform:translate(0,var(--dy)) rotate(400deg);opacity:0}}
-.pt-fl{animation:ptFl 2.4s ease-in-out infinite alternate}@keyframes ptFl{from{transform:skewY(-4deg)}to{transform:skewY(5deg)}}
-.pt-fw{animation:ptFw 2.8s ease-out infinite}@keyframes ptFw{0%{transform:scale(.15);opacity:0}10%{opacity:1}70%{opacity:.9}100%{transform:scale(1.15);opacity:0}}
-@media (prefers-reduced-motion:reduce){.pt-tw,.pt-sm,.pt-lf,.pt-fl,.pt-fw{animation:none}}</style>`;
-  return {back:back.join(""),front:front.join(""),css};
 }
+const THEME_NAME={kerst:"Kerst",oudnieuw:"Oud & nieuw",koningsdag:"Koningsdag",pasen:"Pasen",halloween:"Halloween",lente:"Lente",zomer:"Zomer",herfst:"Herfst",winter:"Winter"};
+const personIds = () => { let ids=(E.persons&&E.persons.length)?E.persons:(demo?Object.keys(S):Object.keys((typeof hass!=="undefined"&&hass&&hass.states)||{})).filter(i=>i.startsWith("person."));
+  return ids.filter(i=>st(i)!==undefined); };
+const lcOf = id => { const e=(typeof ent==="function")?ent(id):S[id]; return e&&e.lc?new Date(e.lc):null; };
+const AV_COLORS=[["#e8634f","#f39a6b"],["#2aa7a0","#55d0c4"],["#e86b9a","#f3a96b"],["#8a6be8","#6bb8e8"],["#e8a23b","#e8d055"],["#4fbf7f","#3b8ee8"]];
+let PRES_N=0;
+// SMIL-animaties lopen op de klok: na opnieuw tekenen gaan ze naadloos verder
+function syncAnim(el){ if(!el) return; el.querySelectorAll("svg.pres-svg").forEach(s=>{ try{ s.setCurrentTime((performance.now()/1000)%3600); }catch(e){} }); }
+const fmtW = w => w===null||w===undefined?"–":Math.abs(w)<1000?Math.round(Math.abs(w))+" W":nl(Math.abs(w)/1000,1)+" kW";
 function presence(W,H){
   const ids=personIds(); if(!ids.length) return null;
+  const uid="p"+(++PRES_N);
   const ppl=ids.map((id,i)=>{ const n=String(at(id,"friendly_name")||id.split(".")[1]).trim(); const s=st(id);
     let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0;
     return {id,name:n.split(" ")[0],ini:n.charAt(0).toUpperCase(),home:s==="home",zone:s==="not_home"?"Weg":String(s).replace(/_/g," ").replace(/^./,c=>c.toUpperCase()),pic:at(id,"entity_picture"),col:AV_COLORS[h%AV_COLORS.length],lc:lcOf(id)}; });
   const home=ppl.filter(p=>p.home), away=ppl.filter(p=>!p.home);
   const elev = num(E.sunElev) ?? at(E.sun,"elevation") ?? 10, night = elev<0;
+  const th=houseTheme(), now=nowH();
   const since = d => { if(!d) return ""; const t=new Date(); return d.toDateString()===t.toDateString()?hhmm(d):d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3); };
-  const hw=away.length?W*0.5:W*0.72, hx=away.length?W*0.06:(W-hw)/2, roofY=H*0.08, wallY=H*0.40, ground=H*0.92, chimX=hx+hw*0.78;
-  const av=Math.min(H*0.24, hw/(Math.max(2,Math.min(4,home.length))+0.6));
+  // ---- energie ----
+  const has=id=>id&&st(id)!==undefined&&ok(st(id));
+  const solar=has(E.solarNow)?Math.max(0,pw(E.solarNow)||0):null;
+  const imp=has(E.gridImport)?Math.max(0,pw(E.gridImport)||0):null, exp=has(E.gridExport)?Math.max(0,pw(E.gridExport)||0):null;
+  const net=(imp===null&&exp===null)?null:(imp||0)-(exp||0);
+  const bIn=has(E.battIn)?Math.max(0,pw(E.battIn)||0):0, bOut=has(E.battOut)?Math.max(0,pw(E.battOut)||0):0, soc=has(E.soc)?num(E.soc):null;
+  const batt=(soc===null&&!has(E.battIn)&&!has(E.battOut))?null:bIn-bOut;
+  let load=has(E.load)?Math.max(0,pw(E.load)||0):null;
+  if(load===null&&(solar!==null||net!==null)) load=Math.max(0,(solar||0)+(net||0)-(batt||0));
+  let mix="";
+  if(load>0){ const fN=Math.max(0,net||0), fB=Math.max(0,-(batt||0)), fS=Math.max(0,load-fN-fB), tot=fN+fB+fS||1;
+    const parts=[["zon",fS],["batterij",fB],["net",fN]].map(([k,v])=>[k,Math.round(v/tot*100)]).filter(p=>p[1]>=5).sort((a,b)=>b[1]-a[1]);
+    mix=parts.length===1||parts[0][1]>=95?"100% "+parts[0][0]:parts.slice(0,2).map(p=>p[1]+"% "+p[0]).join(" · "); }
+  // ---- opbouw (virtueel canvas, daarna geschaald) ----
+  const compact = W/H < 1.6;
+  const VH = compact?700:540, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
+  const s = Math.min(W/VW,H/VH), k=1/s, ox=(W-VW*s)/2;
+  const ground=compact?648:495, wallY=compact?335:240, roofY=compact?205:128;
+  const hw=compact?460:410, hx=compact?150:Math.round(VW*.344), cx=hx+hw/2;
+  const mastX=compact?62:Math.max(80,hx-300), treeX=hx-125, batX=compact?hx+hw+40:hx+hw+110, batW=compact?52:62, batH=compact?84:96;
+  const fLab=Math.max(11,9.5*k), fVal=Math.max(22,16*k), fName=Math.max(15,12*k);
+  const L=[hx-34,wallY+12], A=[cx,roofY], R=[hx+hw+34,wallY+12], on=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+  const chimX=cx+hw*.24, chimW=26, chimY=roofY+(compact?46:42);
+  const svg=[], over=[], chipsC=[];
+  const ACC={kerst:"#ff7b7b",oudnieuw:"#ffd35c",koningsdag:"#ff8a1e",pasen:"#ffb3c7",halloween:"#f0a040",lente:"#ff9cc2",zomer:"#ffd35c",herfst:"#f0a040",winter:"#9fd0ff"};   // svg = tekening, over = html erboven (mensen, getallen)
+  const blob=(x,y,r,c,op=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+  const rep=(attr,vals,dur,begin)=>`<animate attributeName="${attr}" values="${vals}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`;
+  // grond
+  const groundFill={kerst:["#e9f0fb",.85],winter:["#e9f0fb",.7],koningsdag:["#4c9a52",.55],lente:["#5aa35a",.55],pasen:["#5aa35a",.55],zomer:["#5f9e4a",.55],herfst:["#6b4a2a",.45],halloween:["#3a2a1e",.6],oudnieuw:["#1a2238",.8]}[th]||["#fff",.1];
+  svg.push(`<rect x="0" y="${ground-6}" width="${VW}" height="${VH-ground+6}" fill="${groundFill[0]}" opacity="${groundFill[1]}"/>`);
+  if(th==="herfst"||th==="halloween") for(let i=0;i<Math.round(VW/50);i++){ const x=(i*97)%VW; svg.push(`<ellipse cx="${x}" cy="${ground-3}" rx="8" ry="4" fill="${["#e8781e","#c8432b","#e8b62a"][i%3]}" transform="rotate(${i*23%50-25} ${x} ${ground-3})"/>`); }
+  svg.push(`<path d="M0 ${ground} H${VW}" stroke="rgba(255,255,255,.2)" stroke-width="2"/>`);
+  // vallende dingen
+  const fall=(n,mk)=>{ for(let i=0;i<n;i++){ const x=(i*157+37)%VW, d=6+(i%5)*1.7; svg.push(mk(x,i,d,-(i*d/n))); } };
+  if(th==="kerst"||th==="winter") fall(Math.round(VW/18),(x,i,d,b)=>`<circle cx="${x}" cy="-10" r="${2+(i%3)}" fill="#fff" opacity=".85">${rep("cy",`-10;${ground+10}`,d,b)}</circle>`);
+  if(th==="lente"||th==="pasen") fall(Math.round(VW/55),(x,i,d,b)=>`<ellipse cx="${x}" cy="-10" rx="5" ry="3" fill="${i%2?"#ffc4dc":"#ffe0ec"}">${rep("cy",`-10;${ground}`,d+3,b)}${rep("cx",`${x};${x+30};${x}`,d+3,b)}</ellipse>`);
+  if(th==="herfst"||th==="halloween") fall(Math.round(VW/70),(x,i,d,b)=>`<ellipse cx="${x}" cy="-10" rx="7" ry="4" fill="${["#e8781e","#c8432b","#e8b62a"][i%3]}">${rep("cy",`-10;${ground}`,d+2,b)}${rep("cx",`${x};${x+40};${x}`,d+2,b)}</ellipse>`);
+  if(th==="koningsdag") fall(Math.round(VW/42),(x,i,d,b)=>`<rect x="${x}" y="-10" width="7" height="4" fill="${["#ff7a00","#fff","#ae1c28","#21468b"][i%4]}">${rep("y",`-10;${ground}`,d,b)}</rect>`);
+  const fireworks = th==="oudnieuw" && ((now.getMonth()===11&&now.getHours()>=18)||(now.getMonth()===0&&now.getHours()<3));
+  if(fireworks){ const spots=compact?[[110,90,"#5ad1ff"],[640,70,"#ffb03c"],[560,190,"#ff5a8a"]]:[[mastX+150,185,"#5ad1ff"],[cx+140,70,"#ffb03c"],[cx+310,150,"#ff5a8a"],[VW-60,230,"#9dff8a"],[cx+370,40,"#c78aff"]];
+    spots.forEach(([x,y,c],j)=>{ const r=50+(j%3)*14; let g=""; for(let q=0;q<16;q++){ const a=q*Math.PI/8; g+=`<line x1="${x+Math.cos(a)*r*.3}" y1="${y+Math.sin(a)*r*.3}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}"/><circle cx="${x+Math.cos(a)*r*1.1}" cy="${y+Math.sin(a)*r*1.1}" r="3" fill="${c}" stroke="none"/>`; }
+      svg.push(`<g stroke="${c}" stroke-width="3" stroke-linecap="round" opacity="0" style="filter:drop-shadow(0 0 8px ${c})"><animateTransform attributeName="transform" type="scale" additive="sum" values="0.1;1.2" dur="2.6s" begin="${-j*.45}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" additive="sum" values="${x*.9} ${y*.9};${-x*.2} ${-y*.2}" dur="2.6s" begin="${-j*.45}s" repeatCount="indefinite"/>${rep("opacity","0;1;.9;0",2.6,-j*.45)}${g}</g>`); });
+    if(!compact) svg.push(`<text x="${VW-250}" y="120" font-size="74" font-weight="900" fill="none" stroke="#ffd35c" stroke-width="2" opacity=".35" style="filter:drop-shadow(0 0 12px #ffd35c)">${now.getMonth()===11?now.getFullYear()+1:now.getFullYear()}</text>`); }
+  // gloed om het huis
+  if(night&&home.length) over.push(`<div style="position:absolute;left:${hx-hw*.3}px;top:${wallY-120}px;width:${hw*1.6}px;height:${ground-wallY+200}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,107,.22),rgba(255,198,107,0));pointer-events:none"></div>`);
+  // boom / rekwisiet naast het huis (alleen in de brede versie)
+  const tx=treeX;
+  const crown=(c1,c2)=>blob(tx,ground-150,58,c1)+blob(tx-40,ground-120,42,c1)+blob(tx+42,ground-118,44,c1)+blob(tx-12,ground-185,40,c2)+blob(tx+24,ground-160,30,c2,.8);
+  const trunk=`<path d="M${tx-7} ${ground} L${tx-4} ${ground-110} L${tx+4} ${ground-110} L${tx+7} ${ground}Z" fill="#5b3a24"/>`;
+  const bare=c=>`<path d="M${tx-7} ${ground} L${tx-4} ${ground-120} L${tx+4} ${ground-120} L${tx+7} ${ground}Z M${tx} ${ground-80} L${tx-46} ${ground-150} M${tx} ${ground-100} L${tx+40} ${ground-170} M${tx-2} ${ground-120} L${tx-10} ${ground-200} M${tx-30} ${ground-125} L${tx-60} ${ground-140} M${tx+24} ${ground-140} L${tx+56} ${ground-150}" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="${c}"/>`;
+  const xtree=()=>{ let o=`<rect x="${tx-8}" y="${ground-26}" width="16" height="26" fill="#5b3a24"/>`; [[ground-26,80,70],[ground-80,64,60],[ground-128,46,52]].forEach(([b,w,h])=>o+=`<path d="M${tx-w} ${b} L${tx} ${b-h-30} L${tx+w} ${b}Z" fill="#1f6b3e"/><path d="M${tx-w+8} ${b-4} Q${tx} ${b-14} ${tx+w-8} ${b-4}" stroke="#f4f8ff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>`);
+    const cols=["#ff5a5a","#ffd35c","#5ad1ff","#ff8ad8"]; [[0,-60],[-36,-44],[30,-40],[-18,-96],[20,-104],[-50,-14],[48,-18],[0,-140],[-28,-128],[10,-30]].forEach(([dx,dy],i)=>o+=`<circle cx="${tx+dx}" cy="${ground+dy}" r="5.5" fill="${cols[i%4]}" style="filter:drop-shadow(0 0 6px ${cols[i%4]})">${rep("opacity","1;.3;1",1.6,-i*.4)}</circle>`);
+    return o+`<path d="M${tx} ${ground-205} l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#ffd35c" style="filter:drop-shadow(0 0 10px #ffd35c)"/><rect x="${tx+30}" y="${ground-24}" width="28" height="24" rx="3" fill="#e8434b"/><rect x="${tx+42}" y="${ground-24}" width="4" height="24" fill="#ffd35c"/><rect x="${tx-62}" y="${ground-20}" width="24" height="20" rx="3" fill="#3b8ee8"/><rect x="${tx-52}" y="${ground-20}" width="4" height="20" fill="#fff"/>`; };
+  const olie=()=>{ let o=`<ellipse cx="${tx}" cy="${ground-4}" rx="70" ry="10" fill="#d9e2f0"/><path d="M${tx-62} ${ground-8} Q${tx} ${ground+16} ${tx+62} ${ground-8}Z" fill="#c9d4e6"/>`;
+    [[-34,-14],[-6,-18],[22,-14],[-20,-36],[8,-38],[36,-30],[-44,-30],[-6,-56]].forEach(([dx,dy])=>o+=`<circle cx="${tx+dx}" cy="${ground+dy}" r="17" fill="#a8642a"/><circle cx="${tx+dx-4}" cy="${ground+dy-6}" r="9" fill="#f4efe6" opacity=".85"/>`);
+    const gl=(x,rot)=>`<g transform="rotate(${rot} ${x} ${ground})"><path d="M${x-14} ${ground-92} L${x+14} ${ground-92} L${x+6} ${ground-52} L${x-6} ${ground-52}Z" fill="rgba(255,236,170,.75)" stroke="#fff" stroke-width="2"/><path d="M${x} ${ground-52} L${x} ${ground-12} M${x-14} ${ground-10} L${x+14} ${ground-10}" stroke="#fff" stroke-width="3"/></g>`;
+    return o+(fireworks||now.getMonth()===0?gl(tx+86,6)+gl(tx+136,-6):""); };
+  if(!compact) svg.push(({kerst:xtree,oudnieuw:olie,koningsdag:()=>trunk+crown("#3f8f4a","#62b35a"),pasen:()=>trunk+crown("#f6b8cf","#ffd6e6"),lente:()=>trunk+crown("#f6b8cf","#ffd6e6"),zomer:()=>trunk+crown("#2f8a3e","#4fae4a"),herfst:()=>trunk+crown("#d9661f","#e8a22a"),halloween:()=>bare("#2a1e18"),winter:()=>bare("#5b3a24")+`<path d="M${tx-46} ${ground-152} L${tx-30} ${ground-128} M${tx+40} ${ground-172} L${tx+26} ${ground-148}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}[th]||(()=>""))());
+  // energie-stromen
+  const flow=(d,col,w,rev)=>{ const kw=Math.abs(w)/1000, n=Math.max(2,Math.min(8,Math.round(kw*2.5))), dur=Math.max(1.4,3.4-kw*.5); let o=`<path d="${d}" stroke="${col}" stroke-opacity=".22" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    for(let i=0;i<n;i++) o+=`<circle r="5" fill="${col}" style="filter:drop-shadow(0 0 5px ${col})"><animateMotion dur="${dur}s" begin="${-i*dur/n}s" repeatCount="indefinite" path="${d}" ${rev?'keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}/></circle>`; return o; };
+  if(net!==null){ const mh=compact?150:175, top=ground-mh;
+    svg.push(`<path d="M${mastX} ${ground} L${mastX} ${top} M${mastX-22} ${top+12} H${mastX+22} M${mastX-16} ${top+30} H${mastX+16}" stroke="#a9b8cc" stroke-width="4" stroke-linecap="round"/>`);
+    if(!compact) svg.push(`<path d="M${mastX-80} ${ground} L${mastX-80} ${ground-120} M${mastX-96} ${ground-112} H${mastX-64} M${mastX-80} ${ground-112} Q${mastX-40} ${ground-120} ${mastX} ${top+12}" stroke="#a9b8cc" stroke-opacity=".45" stroke-width="3" fill="none"/>`);
+    const gp=`M${mastX} ${top+12} C ${mastX+(hx-mastX)*.5} ${top+12}, ${hx-60} ${ground-60}, ${hx+4} ${ground-50}`;
+    if(Math.abs(net)>30) svg.push(flow(gp,net>0?"#ff8a5c":"#7fe08a",net,net<0)); else svg.push(`<path d="${gp}" stroke="#a9b8cc" stroke-opacity=".18" stroke-width="3" fill="none"/>`);
+    (compact?chipsC:over).push(chip(mastX,top-56,net>0?"Van het net":Math.abs(net)<=30?"Net":"Naar het net",fmtW(net),net>30?"#ff9a70":net<-30?"#8ae69a":"#cfd8e3","center")); }
+  if(batt!==null){ const bp=`M${hx+hw-4} ${ground-50} C ${hx+hw+(batX-hx-hw)*.4} ${ground-50}, ${batX-(batX-hx-hw)*.4} ${ground-40}, ${batX} ${ground-40}`;
+    if(Math.abs(batt)>30) svg.push(flow(bp,"#5ad1ff",batt,batt<0));
+    const lvl=Math.max(0,Math.min(100,soc||0)), inner=batH-14;
+    svg.push(`<rect x="${batX}" y="${ground-batH}" width="${batW}" height="${batH}" rx="10" fill="rgba(255,255,255,.06)" stroke="#cfe6ff" stroke-width="3.5"/><rect x="${batX+batW/2-10}" y="${ground-batH-10}" width="20" height="10" rx="3" fill="#cfe6ff"/><rect x="${batX+7}" y="${ground-7-inner*lvl/100}" width="${batW-14}" height="${inner*lvl/100}" rx="5" fill="${lvl<15?"#ff8a5c":"#5ad1ff"}" opacity=".85"/>`);
+    (compact?chipsC:over).push(chip(batX+batW/2,ground-batH-58,"Batterij"+(soc!==null?" "+Math.round(soc)+"%":""),Math.abs(batt)<=30?"rust":(batt>0?"+":"−")+fmtW(batt),"#6fd8ff","center")); }
+  // huis
+  const roofSnow = th==="kerst"||th==="winter";
+  svg.push(`<rect x="${chimX}" y="${chimY}" width="${chimW}" height="${compact?62:58}" fill="rgba(255,255,255,.72)"/>`);
+  if(["kerst","winter","herfst","halloween","oudnieuw"].includes(th)) for(let i=0;i<3;i++) svg.push(`<circle cx="${chimX+chimW/2}" cy="${chimY-12}" r="14" fill="rgba(220,228,240,.5)" opacity="0">${rep("cy",`${chimY-12};${chimY-150}`,6,-i*2)}${rep("cx",`${chimX+chimW/2};${chimX+chimW/2+40}`,6,-i*2)}${rep("r","8;30",6,-i*2)}${rep("opacity","0;.55;0",6,-i*2)}</circle>`);
+  if(roofSnow||th==="oudnieuw") svg.push(`<rect x="${chimX-3}" y="${chimY-6}" width="${chimW+6}" height="11" rx="5" fill="#f4f8ff"/>`);
+  svg.push(`<path d="M${L[0]} ${L[1]} L${A[0]} ${A[1]} L${R[0]} ${R[1]}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`);
+  if(roofSnow) svg.push(`<path d="M${L[0]} ${L[1]-7} L${A[0]} ${A[1]-8} L${R[0]} ${R[1]-7}" fill="none" stroke="#f4f8ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>`);
+  if(solar!==null){ const sunOn=solar>30; for(let i=0;i<4;i++){ const a=on(L,A,.2+i*.17), b=on(L,A,.33+i*.17); svg.push(`<path d="M${a[0]} ${a[1]-3} L${b[0]} ${b[1]-3} L${b[0]+10} ${b[1]+20} L${a[0]+10} ${a[1]+20}Z" fill="${sunOn?"#2f6fd8":"#1d2d4c"}" stroke="#a9c8ff" stroke-width="1.4" stroke-linejoin="round"/>`); }
+    if(sunOn){ const p=on(L,A,.45); svg.push(flow(`M${p[0]+8} ${p[1]+22} C ${hx+120} ${wallY+20}, ${hx+60} ${wallY+40}, ${hx+30} ${wallY+60}`,"#ffd35c",solar,false));
+      (compact?chipsC:over).push(chip(hx-40,roofY+20,"Zon",fmtW(solar),"#ffd35c","center")); } }
+  const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffdc96",".8","#ffb84d",".5"];
+  svg.push(`<defs><linearGradient id="${uid}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${home.length?glow[1]:.08}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${home.length?glow[3]:.04}"/></linearGradient></defs>`);
+  svg.push(`<rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="16" fill="url(#${uid}w)" stroke="rgba(255,255,255,.8)" stroke-width="6"/>`);
+  // dakversiering
+  if(th==="kerst"||th==="oudnieuw"){ const cols=["#ff5a5a","#ffd35c","#5ad1ff","#7fe08a","#ff8ad8"]; for(let i=1;i<22;i++){ const t=i/22, p=t<.5?on(L,A,t*2):on(A,R,(t-.5)*2); if(solar!==null&&t<.4&&t>.08) continue; svg.push(`<circle cx="${p[0]}" cy="${p[1]+13}" r="5" fill="${cols[i%5]}" style="filter:drop-shadow(0 0 5px ${cols[i%5]})">${rep("opacity","1;.3;1",1.6,-(i*.37)%1.6)}</circle>`); } }
+  if(th==="koningsdag"){ const cols=["#ff7a00","#ae1c28","#ffffff","#21468b"], pts=[L]; for(let i=1;i<=8;i++) pts.push(on(L,A,i/8)); for(let i=1;i<=8;i++) pts.push(on(A,R,i/8));
+    for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1], m=[(p[0]+q[0])/2,(p[1]+q[1])/2]; svg.push(`<path d="M${p[0]} ${p[1]+8} L${q[0]} ${q[1]+8} L${m[0]} ${m[1]+40}Z" fill="${cols[i%4]}"/>`); }
+    const fx=chimX+chimW/2, fy=chimY-70; svg.push(`<path d="M${fx} ${chimY} L${fx} ${fy}" stroke="#ddd" stroke-width="3"/><rect x="${fx}" y="${fy}" width="54" height="12" fill="#ae1c28"/><rect x="${fx}" y="${fy+12}" width="54" height="12" fill="#fff"/><rect x="${fx}" y="${fy+24}" width="54" height="12" fill="#21468b"/><rect x="${fx+54}" y="${fy}" width="22" height="9" fill="#ff7a00"/>`); }
+  // voor het huis (hoeken)
+  const tulip=(x,i)=>{ const c=["#ff4d5e","#ffd35c","#ff8ad8","#ff9a3c"][i%4], h=34+(i%3)*8; return `<path d="M${x} ${ground} Q${x+4} ${ground-h/2} ${x} ${ground-h}" stroke="#4caf50" stroke-width="3" fill="none"/><path d="M${x-9} ${ground-h-2} L${x-8} ${ground-h-16} L${x-3} ${ground-h-10} L${x} ${ground-h-18} L${x+3} ${ground-h-10} L${x+8} ${ground-h-16} L${x+9} ${ground-h-2} Q${x} ${ground-h+8} ${x-9} ${ground-h-2}Z" fill="${c}"/>`; };
+  const sunflower=(x,i)=>{ const h=i%2?58:76, r=17; return `<path d="M${x} ${ground} L${x} ${ground-h}" stroke="#4caf50" stroke-width="4"/><ellipse cx="${x+10}" cy="${ground-h*.45}" rx="10" ry="4" fill="#4caf50" transform="rotate(-30 ${x+10} ${ground-h*.45})"/><circle cx="${x}" cy="${ground-h}" r="${r}" fill="none" stroke="#ffcf33" stroke-width="${r*.9}" stroke-dasharray="${r*.42} ${r*.18}"/><circle cx="${x}" cy="${ground-h}" r="${r*.55}" fill="#6b3d1f"/>`; };
+  const pumpkin=(x,i)=>{ const r=i?18:22, y=ground-r*.8, eye=night?"#ffd35c":"#5a2a00"; return `<ellipse cx="${x-r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x+r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x}" cy="${y}" rx="${r*.6}" ry="${r*.82}" fill="#f28a2a"/><rect x="${x-3}" y="${y-r*1.05}" width="6" height="${r*.3}" fill="#3d7a2a"/>`+(th==="halloween"?`<path d="M${x-r*.5} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x+r*.14} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x-r*.45} ${y+r*.25} Q${x} ${y+r*.6} ${x+r*.45} ${y+r*.25}Z" fill="${eye}" ${night?`style="filter:drop-shadow(0 0 6px #ffb33c)"`:""}/>`:""); };
+  const egg=(x,i)=>{ const c=["#ffb3c7","#b3e0ff","#fff0a0","#c7f0b3"][i%4], r=11, y=ground-r*1.25; return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.3}" fill="${c}"/><path d="M${x-r} ${y} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3}" stroke="#fff" stroke-width="2" fill="none"/>`; };
+  const present=(x,i)=>{ const w=i?22:28, c=i?"#3b8ee8":"#e8434b"; return `<rect x="${x-w/2}" y="${ground-w}" width="${w}" height="${w}" rx="3" fill="${c}"/><rect x="${x-2}" y="${ground-w}" width="4" height="${w}" fill="#ffd35c"/>`; };
+  const at_=(fn,xs)=>xs.forEach((f,i)=>svg.push(fn(hx+f,i)));
+  ({koningsdag:()=>at_(tulip,[18,34,hw-34,hw-18]),lente:()=>at_(tulip,[16,30,44,58,hw-58,hw-44,hw-30,hw-16]),pasen:()=>{at_(tulip,[16,hw-16]);at_(egg,[36,56,hw-56,hw-36]);},zomer:()=>at_(sunflower,[24,50,hw-50,hw-24]),herfst:()=>at_(pumpkin,[40,hw-40]),halloween:()=>at_(pumpkin,[40,hw-40]),kerst:()=>{ if(compact) at_(present,[34,hw-34]); }}[th]||(()=>{}))();
+  // mensen
   const avImg = p => { const u=p.pic?((typeof hass!=="undefined"&&hass&&hass.hassUrl)?hass.hassUrl(p.pic):p.pic):""; return u?`<img src="${esc(u)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.previousElementSibling.style.display='';this.remove()">`:""; };
-  const bubble = (p,x,y,size,dim) => `<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.05)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.35);opacity:.9":""}"><span style="position:absolute;${p.pic?"display:none":""}">${esc(p.ini)}</span>${avImg(p)}</div>`;
-  const label = (txt,x,y,size,col) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);font-size:${size}px;font-weight:650;white-space:nowrap;color:${col||"#fff"};text-shadow:0 1px 6px rgba(0,0,0,.6)">${txt}</div>`;
-  // mensen in het huis: verdeeld over de breedte van de muur
-  const inner=[]; const per=Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(ground-wallY)/rows;
-  home.forEach((p,i)=>{ const r=Math.floor(i/per), c=i%per, cnt=Math.min(per,home.length-r*per); const x=hx+hw*(c+1)/(cnt+1), y=wallY+rowH*(r+.42);
-    inner.push(bubble(p,x,y,Math.min(av,rowH*.62),false)+label(esc(p.name),x,y+Math.min(av,rowH*.62)/2+4,Math.max(11,av*.2))); });
-  // mensen buiten: op het pad rechts van het huis
-  const outer=[]; const px0=hx+hw+W*0.08, pw=W-px0-W*0.04;
-  away.forEach((p,i)=>{ const n=away.length, x=n===1?px0+pw*.62:px0+pw*(i+.5)/n, y=ground-av*.95-(i%2)*av*.25, sz=av*.82;
-    outer.push(bubble(p,x,y,sz,true)+label(esc(p.name),x,y+sz/2+4,Math.max(11,av*.19))+label(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+sz/2+4+Math.max(13,av*.23),Math.max(10,av*.16),"var(--amber)")); });
-  const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffe6b0",".35","#ffcf80",".18"];
-  const DC=houseDeco(houseTheme(),{W,H,hx,hw,roofY,wallY,ground,chimX,chimW:hw*.07,chimY:roofY+H*.08},night);
-  const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;overflow:visible">${DC.css}
-    <defs><linearGradient id="pwin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${glow[1]}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${glow[3]}"/></linearGradient></defs>
-    ${DC.back}
-    <rect x="${chimX}" y="${roofY+H*.08}" width="${hw*.07}" height="${H*.16}" fill="rgba(255,255,255,.7)"/>
-    <path d="M${hx-hw*.08} ${wallY+H*.03} L${hx+hw/2} ${roofY} L${hx+hw*1.08} ${wallY+H*.03}" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.018)}" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="${H*.03}" fill="${home.length?"url(#pwin)":"rgba(255,255,255,.05)"}" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.016)}"/>
-    <path d="M0 ${ground} H${W}" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
-    ${DC.front}
-    ${away.length?`<path d="M${hx+hw+6} ${ground} C ${px0} ${ground}, ${px0+pw*.2} ${ground-av*.4}, ${px0+pw*.9} ${ground-av*.55}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`:""}
-    ${!home.length?`<text x="${hx+hw/2}" y="${(wallY+ground)/2+6}" text-anchor="middle" font-size="${Math.max(13,H*.06)}" fill="rgba(255,255,255,.5)">niemand thuis</text>`:""}
-  </svg>`;
-  const halo = night&&home.length?`<div style="position:absolute;left:${hx-hw*.25}px;top:${wallY-H*.2}px;width:${hw*1.5}px;height:${ground-wallY+H*.3}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,107,.22),rgba(255,198,107,0));pointer-events:none"></div>`:"";
-  return {html:`<div style="position:relative;width:${W}px;height:${H}px">${halo}${svg}${inner.join("")}${outer.join("")}</div>`, home:home.length, total:ppl.length};
+  const bubble=(p,x,y,size,dim)=>`<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.045)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.3);opacity:.92":""}"><span style="position:absolute;${p.pic?"display:none":""}">${esc(p.ini)}</span>${avImg(p)}</div>`;
+  const name=(txt,x,y,size,col,mw)=>`<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);font-size:${size}px;font-weight:650;white-space:nowrap;${mw?`max-width:${mw}px;overflow:hidden;text-overflow:ellipsis;text-align:center;`:""}color:${col||"#fff"};text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6)">${txt}</div>`;
+  const energyChip = load!==null;
+  const wallBottom = energyChip ? ground-(compact?92:78) : ground-14;
+  const per=Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(wallBottom-wallY)/rows;
+  const av0=Math.min(compact?Math.max(96,40*k):Math.max(74,38*k), rowH*.62, hw/(per+.7));
+  home.forEach((p,i)=>{ const r=Math.floor(i/per), c=i%per, cnt=Math.min(per,home.length-r*per), x=hx+hw*(c+1)/(cnt+1), y=wallY+rowH*(r+.4);
+    const sp=hw/(cnt+1); over.push(bubble(p,x,y,av0,false)+name(esc(p.name),x,y+av0/2+4,Math.min(fName,sp/5.2),null,sp*.96)); });
+  if(!home.length) over.push(`<div style="position:absolute;left:${cx}px;top:${(wallY+wallBottom)/2}px;transform:translate(-50%,-50%);font-size:${fName*1.2}px;color:rgba(255,255,255,.55);font-weight:600">niemand thuis</div>`);
+  if(away.length){ const avA=av0*.8;
+    if(compact){ const avC=Math.max(64,30*k), p=away[0], x=VW-avC/2-18, y=56; over.push(bubble(p,x,y,avC,true)+`<div style="position:absolute;right:${avC+30}px;top:${y-fName*1.05}px;text-align:right;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9)"><div style="font-size:${fName}px;font-weight:650">${esc(p.name)}${away.length>1?` <span style="color:#9fb0c8">+${away.length-1}</span>`:""}</div><div style="font-size:${fName*.85}px;color:#ffc65c;font-weight:600">${esc(p.zone)}${p.lc?" · "+since(p.lc):""}</div></div>`); }
+    else { const x0=batX+batW+60, x1=VW-50, wA=x1-x0; svg.push(`<path d="M${batX+batW+20} ${ground} C ${x0+wA*.3} ${ground}, ${x0+wA*.5} ${ground-20}, ${x1+20} ${ground-30}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`);
+      away.forEach((p,i)=>{ const n=away.length, x=n===1?x0+wA*.6:x0+wA*(i+.5)/n, y=ground-avA*.95-(i%2)*avA*.3; over.push(bubble(p,x,y,avA,true)+name(esc(p.name),x,y+avA/2+3,fName)+name(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+avA/2+3+fName*1.2,fName*.85,"#ffc65c")); }); } }
+  if(energyChip) over.push(`<div style="position:absolute;left:${cx}px;top:${ground-(compact?48:38)}px;transform:translate(-50%,-50%);background:rgba(255,248,235,.86);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:#3a2408"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#7a5420;font-weight:700">VERBRUIK NU</div><b style="font-size:${fVal}px;font-weight:800">${fmtW(load)}</b>${mix?` <span style="font-size:${fLab*1.15}px;color:#7a5420;font-weight:600">· ${esc(mix)}</span>`:""}</div>`);
+  if(compact){ chipsC.forEach((c,i)=>over.push(c.replace(/left:[\d.]+px;top:[\d.]+px;/,`left:${VW*(2*i+1)/(2*chipsC.length)}px;top:${away.length?160:120}px;`)));
+    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${ACC[th]||"#fff"};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(themeLine(th).replace(/^./,c=>c.toUpperCase()))}</div>`); }
+  function chip(x,y,lab,val,col,anchor){ const tr=anchor==="left"?"translate(0,-50%)":anchor==="right"?"translate(-100%,-50%)":"translate(-50%,-50%)";
+    return `<div style="position:absolute;left:${x}px;top:${y}px;transform:${tr};background:rgba(12,20,40,.62);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:${col}"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#9fb0c8;font-weight:700;text-transform:uppercase">${esc(lab)}</div><b style="font-size:${fVal}px;font-weight:800">${esc(val)}</b></div>`; }
+  const html=`<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
+    <svg class="pres-svg" width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div>`;
+  return {html, home:home.length, total:ppl.length, theme:th, line:themeLine(th), acc:ACC[th]||"var(--green)"};
 }
 const presenceTitle = pr => !pr ? "" : pr.home===pr.total ? "Iedereen thuis" : pr.home===0 ? "Niemand thuis" : pr.home+" van "+pr.total+" thuis";
 
@@ -234,10 +301,9 @@ const SCENES = [
       </div>`;
  }},
  { id:"thuis", accent:"var(--green)", skip:()=>!personIds().length, render(){
-    const pr=presence(1792,600);
-    return `<div class="kicker">Aanwezigheid</div>
-      <div class="h">Wie is er <em>thuis?</em></div>
-      <div class="sub" style="font-size:26px;font-weight:600;color:var(--green)">${esc(presenceTitle(pr))}.</div>
+    const pr=presence(1792,780);
+    return `<div class="kicker">Thuis${pr?" · "+esc(THEME_NAME[pr.theme]||""):""}</div>
+      <div class="h">${pr?esc(presenceTitle(pr)):"Wie is er thuis?"}${pr?`, <em style="color:${pr.acc}">${esc(pr.line)}</em>`:""}</div>
       <div style="position:absolute;left:0;right:0;bottom:0">${pr?pr.html:""}</div>`;
  }},
  { id:"comfort", accent:"var(--green)", render(){
@@ -519,12 +585,12 @@ const active = () => { const known=O.scenesKnown||[]; const l=SCENES.map((s,i)=>
 function show(i){
   const list=active(); if(!list.includes(i)) i=list.find(x=>x>i) ?? list[0];
   idx=i;
-  els.forEach((e,k)=>{ if(k===i){ try{ e.innerHTML=SCENES[k].render(); }catch(err){ console.error(err); e.innerHTML=`<div class="h">${SCENES[k].id}</div><div class="sub">${esc(err.message)}</div>`; } e.classList.add("on"); } else e.classList.remove("on"); });
+  els.forEach((e,k)=>{ if(k===i){ try{ e.innerHTML=SCENES[k].render(); syncAnim(e); }catch(err){ console.error(err); e.innerHTML=`<div class="h">${SCENES[k].id}</div><div class="sub">${esc(err.message)}</div>`; } e.classList.add("on"); } else e.classList.remove("on"); });
   [...$("#dots").children].forEach((d,k)=>{ d.classList.toggle("on",k===i); d.style.display=list.includes(k)?"":"none"; });
   startedAt=Date.now();
 }
 function step(dir=1){ const list=active(); const p=list.indexOf(idx); show(list[(p+dir+list.length)%list.length]); }
-function refreshCurrent(){ const e=els[idx]; if(e) try{ e.innerHTML=SCENES[idx].render(); }catch(err){ console.error(err); } }
+function refreshCurrent(){ const e=els[idx]; if(e) try{ e.innerHTML=SCENES[idx].render(); syncAnim(e); }catch(err){ console.error(err); } }
 function loop(){
   const dur=CONFIG.sceneSeconds*1000, el=(Date.now()-startedAt);
   $("#progress").style.width = paused?"0":Math.min(100,el/dur*100)+"%";
@@ -874,16 +940,13 @@ const windDir = d => d===null?"":["N","NO","O","ZO","Z","ZW","W","NW"][Math.roun
 const bft = ms => ms===null?null:[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x) === -1 ? 12 : [0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x);
 
 
-/* ===================== wie is er thuis (huisje) ===================== */
-const personIds = () => { let ids=(E.persons&&E.persons.length)?E.persons:(demo?Object.keys(S):Object.keys((typeof hass!=="undefined"&&hass&&hass.states)||{})).filter(i=>i.startsWith("person."));
-  return ids.filter(i=>st(i)!==undefined); };
-const lcOf = id => { const e=(typeof ent==="function")?ent(id):S[id]; return e&&e.lc?new Date(e.lc):null; };
-const AV_COLORS=[["#3b8ee8","#55d0c4"],["#e86b9a","#f3a96b"],["#8a6be8","#6bb8e8"],["#e8a23b","#e8d055"],["#4fbf7f","#3b8ee8"],["#d65a5a","#e88a6b"]];
-/* huisje in de sfeer van seizoen en feestdagen; ?house=kerst|oudnieuw|koningsdag|pasen|halloween|lente|zomer|herfst|winter */
+/* ===== huisje: wie is er thuis + energie + sfeer van seizoen en feestdagen =====
+   voorvertonen: ?house=kerst|oudnieuw|koningsdag|pasen|halloween|lente|zomer|herfst|winter  (en ?hour=20) */
+function nowH(){ const n=new Date(); try{ const h=new URLSearchParams(location.search).get("hour"); if(h!==null&&h!=="") n.setHours(+h,0,0,0); }catch(e){} return n; }
 function houseTheme(){
   let q=""; try{ const u=new URLSearchParams(location.search); q=u.get("house")||""; if(!q){ const f=u.get("fx")||""; q=/kerst/.test(f)?"kerst":/oudnieuw/.test(f)?"oudnieuw":/koningsdag/.test(f)?"koningsdag":""; } }catch(e){}
   if(q) return q;
-  const n=new Date(), y=n.getFullYear(), m=n.getMonth()+1, d=n.getDate(), md=m*100+d;
+  const n=nowH(), y=n.getFullYear(), m=n.getMonth()+1, d=n.getDate(), md=m*100+d;
   const a=y%19,b=Math.floor(y/100),c=y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451);
   const easter=new Date(y,Math.floor((h+l-7*mm+114)/31)-1,((h+l-7*mm+114)%31)+1), dE=Math.round((new Date(y,m-1,d)-easter)/864e5);
   const kd=new Date(y,3,27).getDay()===0?26:27;
@@ -894,90 +957,160 @@ function houseTheme(){
   if(m===10&&d>=24) return "halloween";
   return m<=2||m===12?"winter":m<=5?"lente":m<=8?"zomer":"herfst";
 }
-function houseDeco(t,G,night){
-  const {W,H,hx,hw,roofY,wallY,ground,chimX,chimW,chimY}=G, L=[hx-hw*.08,wallY+H*.03], A=[hx+hw/2,roofY], R=[hx+hw*1.08,wallY+H*.03];
-  const on=(p,q,s)=>[p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s], back=[], front=[], fh=ground-wallY;
-  const roofPts=(n)=>{ const o=[]; for(let i=1;i<n;i++) o.push(on(L,A,i/n)); o.push(A); for(let i=1;i<n;i++) o.push(on(A,R,i/n)); return o; };
-  const snowCap=()=>{ front.push(`<path d="M${L[0]} ${L[1]-H*.012} L${A[0]} ${A[1]-H*.014} L${R[0]} ${R[1]-H*.012}" fill="none" stroke="#f4f8ff" stroke-width="${H*.032}" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/><rect x="${chimX-chimW*.12}" y="${chimY-H*.022}" width="${chimW*1.24}" height="${H*.03}" rx="${H*.012}" fill="#f4f8ff"/>`); };
-  const snowGround=()=>back.push(`<rect x="${hx-hw*.12}" y="${ground-H*.014}" width="${hw*1.24}" height="${H*.024}" rx="${H*.012}" fill="#eef4ff" opacity=".8"/>`);
-  const smoke=()=>{ for(let i=0;i<3;i++) back.push(`<circle class="pt-sm" cx="${chimX+chimW/2}" cy="${chimY-H*.03}" r="${H*.035}" fill="rgba(220,228,240,.55)" style="--dx:${H*.12}px;--dy:${-H*.3}px;animation-delay:${-i*2}s"/>`); };
-  const lights=()=>{ const cols=["#ff5a5a","#ffd35c","#5ad1ff","#7fe08a","#ff8ad8"]; const pts=roofPts(Math.max(6,Math.round(hw/H*9)));
-    front.push(`<path d="M${pts.map(p=>p[0]+" "+(p[1]+H*.02)).join(" L")}" fill="none" stroke="rgba(30,40,30,.8)" stroke-width="${Math.max(1,H*.004)}"/>`);
-    pts.forEach((p,i)=>front.push(`<circle class="pt-tw" cx="${p[0]}" cy="${p[1]+H*.028}" r="${Math.max(2.5,H*.014)}" fill="${cols[i%cols.length]}" style="animation-delay:${-(i*.37)%1.6}s;filter:drop-shadow(0 0 ${Math.max(2,H*.012)}px ${cols[i%cols.length]})"/>`)); };
-  const corners=(fn,xs)=>xs.forEach((s,i)=>front.push(fn(hx+hw*s,i)));
-  const tulip=(x,i)=>{ const c=["#ff4d5e","#ffd35c","#ff8ad8","#ff9a3c"][i%4], h=fh*(.2+(i%3)*.035), r=Math.max(4,H*.034);
-    return `<path d="M${x} ${ground} Q${x+r*.4} ${ground-h*.5} ${x} ${ground-h}" stroke="#4caf50" stroke-width="${Math.max(1.5,H*.007)}" fill="none"/><path d="M${x-r} ${ground-h-r*.2} L${x-r*.9} ${ground-h-r*1.7} L${x-r*.3} ${ground-h-r*1.1} L${x} ${ground-h-r*1.9} L${x+r*.3} ${ground-h-r*1.1} L${x+r*.9} ${ground-h-r*1.7} L${x+r} ${ground-h-r*.2} Q${x} ${ground-h+r*.9} ${x-r} ${ground-h-r*.2}Z" fill="${c}"/>`; };
-  const sunflower=(x,i)=>{ const h=fh*(i%2?.28:.36), r=Math.max(5,H*.05);
-    return `<path d="M${x} ${ground} L${x} ${ground-h}" stroke="#4caf50" stroke-width="${Math.max(2,H*.009)}"/><ellipse cx="${x+r*.6}" cy="${ground-h*.45}" rx="${r*.6}" ry="${r*.25}" fill="#4caf50" transform="rotate(-30 ${x+r*.6} ${ground-h*.45})"/><circle cx="${x}" cy="${ground-h}" r="${r}" fill="none" stroke="#ffcf33" stroke-width="${r*.9}" stroke-dasharray="${r*.42} ${r*.18}"/><circle cx="${x}" cy="${ground-h}" r="${r*.55}" fill="#6b3d1f"/>`; };
-  const pumpkin=(x,i)=>{ const r=Math.max(8,H*.07)*(i?0.8:1), y=ground-r*.8, eye=night?"#ffd35c":"#5a2a00";
-    return `<ellipse cx="${x-r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x+r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x}" cy="${y}" rx="${r*.6}" ry="${r*.82}" fill="#f28a2a"/><rect x="${x-r*.08}" y="${y-r*1.05}" width="${r*.16}" height="${r*.3}" fill="#3d7a2a"/><path d="M${x-r*.5} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x+r*.14} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x-r*.45} ${y+r*.25} Q${x} ${y+r*.6} ${x+r*.45} ${y+r*.25}Z" fill="${eye}" ${night?`style="filter:drop-shadow(0 0 ${r*.3}px #ffb33c)"`:""}/>`; };
-  const egg=(x,i)=>{ const c=["#ffb3c7","#b3e0ff","#fff0a0","#c7f0b3","#d9c2ff"][i%5], r=Math.max(5,H*.04), y=ground-r*1.25;
-    return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.3}" fill="${c}"/><path d="M${x-r} ${y} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3}" stroke="#fff" stroke-width="${Math.max(1,r*.18)}" fill="none"/>`; };
-  const leaves=(n,area)=>{ const cols=["#e8781e","#c8432b","#e8b62a","#9c5a2a"]; for(let i=0;i<n;i++){ const x=area[0]+((i*0.618)%1)*(area[1]-area[0]), s=Math.max(4,H*.024);
-    back.push(`<ellipse class="pt-lf" cx="${x}" cy="${-s*2}" rx="${s}" ry="${s*.55}" fill="${cols[i%4]}" style="--dx:${(i%2?1:-1)*H*.12}px;--dy:${ground+s*2}px;animation-duration:${7+(i%4)*1.5}s;animation-delay:${-i*1.9}s"/>`); } };
-  const pile=()=>{ const cols=["#e8781e","#c8432b","#e8b62a","#9c5a2a"]; [.04,.08,.12,.88,.92,.96].forEach((s,i)=>front.push(`<ellipse cx="${hx+hw*s}" cy="${ground-H*.01}" rx="${Math.max(4,H*.03)}" ry="${Math.max(2,H*.014)}" fill="${cols[i%4]}" transform="rotate(${(i*37)%60-30} ${hx+hw*s} ${ground-H*.01})"/>`)); };
-  const bunting=()=>{ const cols=["#ff7a00","#ae1c28","#ffffff","#21468b"]; const pts=roofPts(Math.max(5,Math.round(hw/H*6))); const all=[L,...pts,R];
-    for(let i=0;i<all.length-1;i++){ const p=all[i], q=all[i+1], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2; front.push(`<path d="M${p[0]} ${p[1]+H*.015} L${q[0]} ${q[1]+H*.015} L${mx} ${my+H*.075}Z" fill="${cols[i%4]}" opacity=".95"/>`); }
-    const fx=chimX+chimW/2, fy=chimY-H*.17, fw=hw*.11, fhh=H*.075;
-    front.push(`<path d="M${fx} ${chimY} L${fx} ${fy}" stroke="#ddd" stroke-width="${Math.max(1.5,H*.006)}"/><g class="pt-fl" style="transform-origin:${fx}px ${fy}px"><rect x="${fx}" y="${fy}" width="${fw}" height="${fhh/3}" fill="#ae1c28"/><rect x="${fx}" y="${fy+fhh/3}" width="${fw}" height="${fhh/3}" fill="#fff"/><rect x="${fx}" y="${fy+fhh*2/3}" width="${fw}" height="${fhh/3}" fill="#21468b"/><rect x="${fx+fw}" y="${fy}" width="${fw*.35}" height="${fhh*.25}" fill="#ff7a00"/></g>`); };
-  const fireworks=()=>{ const spots=[[hx+hw*.12,H*.16],[hx+hw*.88,H*.12],[hx+hw*.5+hw*.32,H*.32],[hx+hw*.2,H*.36]], cols=["#ffd35c","#ff5a8a","#5ad1ff","#9dff8a"];
-    spots.forEach(([x,y],j)=>{ const r=H*.09, c=cols[j%4]; let rays=""; for(let k=0;k<12;k++){ const a=k*Math.PI/6; rays+=`<line x1="${x+Math.cos(a)*r*.35}" y1="${y+Math.sin(a)*r*.35}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}"/><circle cx="${x+Math.cos(a)*r*1.12}" cy="${y+Math.sin(a)*r*1.12}" r="${Math.max(1.5,H*.007)}" fill="${c}" stroke="none"/>`; }
-      back.push(`<g class="pt-fw" stroke="${c}" stroke-width="${Math.max(1.5,H*.006)}" stroke-linecap="round" style="transform-origin:${x}px ${y}px;animation-delay:${-j*0.7}s;filter:drop-shadow(0 0 ${H*.015}px ${c})">${rays}</g>`); }); };
-  switch(t){
-    case "kerst": snowCap(); snowGround(); smoke(); lights(); break;
-    case "oudnieuw": smoke(); lights(); fireworks(); break;
-    case "koningsdag": bunting(); corners(tulip,[.05,.09,.91,.95]); break;
-    case "pasen": corners(tulip,[.05,.95]); corners(egg,[.11,.17,.83,.89]); break;
-    case "halloween": smoke(); corners(pumpkin,[.08,.92]); leaves(4,[hx-hw*.1,hx+hw*1.1]); break;
-    case "winter": snowCap(); snowGround(); smoke(); break;
-    case "lente": corners(tulip,[.04,.07,.10,.13,.87,.90,.93,.96]); break;
-    case "zomer": corners(sunflower,[.06,.12,.88,.94]); break;
-    case "herfst": smoke(); leaves(7,[0,W]); pile(); break;
+function themeLine(th){
+  const n=nowH(), m=n.getMonth()+1, d=n.getDate(), h=n.getHours();
+  switch(th){
+    case "kerst": if(m===12&&d>=24&&d<=26) return "fijne kerst"; if(m===12&&d<24){ const x=24-d; return x===1?"morgen is het kerstavond":"nog "+x+" nachten tot kerst"; } if(m===12) return "fijne feestdagen"; return "gelukkig nieuwjaar";
+    case "oudnieuw": if(m===1) return "gelukkig nieuwjaar"; { const left=24-h; return h>=12&&left>0?(left===1?"nog 1 uur tot "+(n.getFullYear()+1):"nog "+left+" uur tot "+(n.getFullYear()+1)):"oliebollen!"; }
+    case "koningsdag": return "oranje boven";
+    case "pasen": return "vrolijk Pasen";
+    case "halloween": return "griezelig gezellig";
+    case "lente": return "de lente is begonnen";
+    case "zomer": return "lekker zomers";
+    case "herfst": return "lekker binnen";
+    default: return "warm binnen";
   }
-  const css=`<style>.pt-tw{animation:ptTw 1.6s ease-in-out infinite alternate}@keyframes ptTw{to{opacity:.3}}
-.pt-sm{transform-box:fill-box;transform-origin:center;animation:ptSm 6s linear infinite}@keyframes ptSm{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.6}100%{transform:translate(var(--dx),var(--dy)) scale(1.8);opacity:0}}
-.pt-lf{animation:ptLf 9s linear infinite}@keyframes ptLf{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}50%{transform:translate(var(--dx),calc(var(--dy)*.5)) rotate(200deg)}92%{opacity:1}100%{transform:translate(0,var(--dy)) rotate(400deg);opacity:0}}
-.pt-fl{animation:ptFl 2.4s ease-in-out infinite alternate}@keyframes ptFl{from{transform:skewY(-4deg)}to{transform:skewY(5deg)}}
-.pt-fw{animation:ptFw 2.8s ease-out infinite}@keyframes ptFw{0%{transform:scale(.15);opacity:0}10%{opacity:1}70%{opacity:.9}100%{transform:scale(1.15);opacity:0}}
-@media (prefers-reduced-motion:reduce){.pt-tw,.pt-sm,.pt-lf,.pt-fl,.pt-fw{animation:none}}</style>`;
-  return {back:back.join(""),front:front.join(""),css};
 }
+const THEME_NAME={kerst:"Kerst",oudnieuw:"Oud & nieuw",koningsdag:"Koningsdag",pasen:"Pasen",halloween:"Halloween",lente:"Lente",zomer:"Zomer",herfst:"Herfst",winter:"Winter"};
+const personIds = () => { let ids=(E.persons&&E.persons.length)?E.persons:(demo?Object.keys(S):Object.keys((typeof hass!=="undefined"&&hass&&hass.states)||{})).filter(i=>i.startsWith("person."));
+  return ids.filter(i=>st(i)!==undefined); };
+const lcOf = id => { const e=(typeof ent==="function")?ent(id):S[id]; return e&&e.lc?new Date(e.lc):null; };
+const AV_COLORS=[["#e8634f","#f39a6b"],["#2aa7a0","#55d0c4"],["#e86b9a","#f3a96b"],["#8a6be8","#6bb8e8"],["#e8a23b","#e8d055"],["#4fbf7f","#3b8ee8"]];
+let PRES_N=0;
+// SMIL-animaties lopen op de klok: na opnieuw tekenen gaan ze naadloos verder
+function syncAnim(el){ if(!el) return; el.querySelectorAll("svg.pres-svg").forEach(s=>{ try{ s.setCurrentTime((performance.now()/1000)%3600); }catch(e){} }); }
+const fmtW = w => w===null||w===undefined?"–":Math.abs(w)<1000?Math.round(Math.abs(w))+" W":nl(Math.abs(w)/1000,1)+" kW";
 function presence(W,H){
   const ids=personIds(); if(!ids.length) return null;
+  const uid="p"+(++PRES_N);
   const ppl=ids.map((id,i)=>{ const n=String(at(id,"friendly_name")||id.split(".")[1]).trim(); const s=st(id);
     let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0;
     return {id,name:n.split(" ")[0],ini:n.charAt(0).toUpperCase(),home:s==="home",zone:s==="not_home"?"Weg":String(s).replace(/_/g," ").replace(/^./,c=>c.toUpperCase()),pic:at(id,"entity_picture"),col:AV_COLORS[h%AV_COLORS.length],lc:lcOf(id)}; });
   const home=ppl.filter(p=>p.home), away=ppl.filter(p=>!p.home);
   const elev = num(E.sunElev) ?? at(E.sun,"elevation") ?? 10, night = elev<0;
+  const th=houseTheme(), now=nowH();
   const since = d => { if(!d) return ""; const t=new Date(); return d.toDateString()===t.toDateString()?hhmm(d):d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3); };
-  const hw=away.length?W*0.5:W*0.72, hx=away.length?W*0.06:(W-hw)/2, roofY=H*0.08, wallY=H*0.40, ground=H*0.92, chimX=hx+hw*0.78;
-  const av=Math.min(H*0.24, hw/(Math.max(2,Math.min(4,home.length))+0.6));
+  // ---- energie ----
+  const has=id=>id&&st(id)!==undefined&&ok(st(id));
+  const solar=has(E.solarNow)?Math.max(0,pw(E.solarNow)||0):null;
+  const imp=has(E.gridImport)?Math.max(0,pw(E.gridImport)||0):null, exp=has(E.gridExport)?Math.max(0,pw(E.gridExport)||0):null;
+  const net=(imp===null&&exp===null)?null:(imp||0)-(exp||0);
+  const bIn=has(E.battIn)?Math.max(0,pw(E.battIn)||0):0, bOut=has(E.battOut)?Math.max(0,pw(E.battOut)||0):0, soc=has(E.soc)?num(E.soc):null;
+  const batt=(soc===null&&!has(E.battIn)&&!has(E.battOut))?null:bIn-bOut;
+  let load=has(E.load)?Math.max(0,pw(E.load)||0):null;
+  if(load===null&&(solar!==null||net!==null)) load=Math.max(0,(solar||0)+(net||0)-(batt||0));
+  let mix="";
+  if(load>0){ const fN=Math.max(0,net||0), fB=Math.max(0,-(batt||0)), fS=Math.max(0,load-fN-fB), tot=fN+fB+fS||1;
+    const parts=[["zon",fS],["batterij",fB],["net",fN]].map(([k,v])=>[k,Math.round(v/tot*100)]).filter(p=>p[1]>=5).sort((a,b)=>b[1]-a[1]);
+    mix=parts.length===1||parts[0][1]>=95?"100% "+parts[0][0]:parts.slice(0,2).map(p=>p[1]+"% "+p[0]).join(" · "); }
+  // ---- opbouw (virtueel canvas, daarna geschaald) ----
+  const compact = W/H < 1.6;
+  const VH = compact?700:540, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
+  const s = Math.min(W/VW,H/VH), k=1/s, ox=(W-VW*s)/2;
+  const ground=compact?648:495, wallY=compact?335:240, roofY=compact?205:128;
+  const hw=compact?460:410, hx=compact?150:Math.round(VW*.344), cx=hx+hw/2;
+  const mastX=compact?62:Math.max(80,hx-300), treeX=hx-125, batX=compact?hx+hw+40:hx+hw+110, batW=compact?52:62, batH=compact?84:96;
+  const fLab=Math.max(11,9.5*k), fVal=Math.max(22,16*k), fName=Math.max(15,12*k);
+  const L=[hx-34,wallY+12], A=[cx,roofY], R=[hx+hw+34,wallY+12], on=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+  const chimX=cx+hw*.24, chimW=26, chimY=roofY+(compact?46:42);
+  const svg=[], over=[], chipsC=[];
+  const ACC={kerst:"#ff7b7b",oudnieuw:"#ffd35c",koningsdag:"#ff8a1e",pasen:"#ffb3c7",halloween:"#f0a040",lente:"#ff9cc2",zomer:"#ffd35c",herfst:"#f0a040",winter:"#9fd0ff"};   // svg = tekening, over = html erboven (mensen, getallen)
+  const blob=(x,y,r,c,op=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}"/>`;
+  const rep=(attr,vals,dur,begin)=>`<animate attributeName="${attr}" values="${vals}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`;
+  // grond
+  const groundFill={kerst:["#e9f0fb",.85],winter:["#e9f0fb",.7],koningsdag:["#4c9a52",.55],lente:["#5aa35a",.55],pasen:["#5aa35a",.55],zomer:["#5f9e4a",.55],herfst:["#6b4a2a",.45],halloween:["#3a2a1e",.6],oudnieuw:["#1a2238",.8]}[th]||["#fff",.1];
+  svg.push(`<rect x="0" y="${ground-6}" width="${VW}" height="${VH-ground+6}" fill="${groundFill[0]}" opacity="${groundFill[1]}"/>`);
+  if(th==="herfst"||th==="halloween") for(let i=0;i<Math.round(VW/50);i++){ const x=(i*97)%VW; svg.push(`<ellipse cx="${x}" cy="${ground-3}" rx="8" ry="4" fill="${["#e8781e","#c8432b","#e8b62a"][i%3]}" transform="rotate(${i*23%50-25} ${x} ${ground-3})"/>`); }
+  svg.push(`<path d="M0 ${ground} H${VW}" stroke="rgba(255,255,255,.2)" stroke-width="2"/>`);
+  // vallende dingen
+  const fall=(n,mk)=>{ for(let i=0;i<n;i++){ const x=(i*157+37)%VW, d=6+(i%5)*1.7; svg.push(mk(x,i,d,-(i*d/n))); } };
+  if(th==="kerst"||th==="winter") fall(Math.round(VW/18),(x,i,d,b)=>`<circle cx="${x}" cy="-10" r="${2+(i%3)}" fill="#fff" opacity=".85">${rep("cy",`-10;${ground+10}`,d,b)}</circle>`);
+  if(th==="lente"||th==="pasen") fall(Math.round(VW/55),(x,i,d,b)=>`<ellipse cx="${x}" cy="-10" rx="5" ry="3" fill="${i%2?"#ffc4dc":"#ffe0ec"}">${rep("cy",`-10;${ground}`,d+3,b)}${rep("cx",`${x};${x+30};${x}`,d+3,b)}</ellipse>`);
+  if(th==="herfst"||th==="halloween") fall(Math.round(VW/70),(x,i,d,b)=>`<ellipse cx="${x}" cy="-10" rx="7" ry="4" fill="${["#e8781e","#c8432b","#e8b62a"][i%3]}">${rep("cy",`-10;${ground}`,d+2,b)}${rep("cx",`${x};${x+40};${x}`,d+2,b)}</ellipse>`);
+  if(th==="koningsdag") fall(Math.round(VW/42),(x,i,d,b)=>`<rect x="${x}" y="-10" width="7" height="4" fill="${["#ff7a00","#fff","#ae1c28","#21468b"][i%4]}">${rep("y",`-10;${ground}`,d,b)}</rect>`);
+  const fireworks = th==="oudnieuw" && ((now.getMonth()===11&&now.getHours()>=18)||(now.getMonth()===0&&now.getHours()<3));
+  if(fireworks){ const spots=compact?[[110,90,"#5ad1ff"],[640,70,"#ffb03c"],[560,190,"#ff5a8a"]]:[[mastX+150,185,"#5ad1ff"],[cx+140,70,"#ffb03c"],[cx+310,150,"#ff5a8a"],[VW-60,230,"#9dff8a"],[cx+370,40,"#c78aff"]];
+    spots.forEach(([x,y,c],j)=>{ const r=50+(j%3)*14; let g=""; for(let q=0;q<16;q++){ const a=q*Math.PI/8; g+=`<line x1="${x+Math.cos(a)*r*.3}" y1="${y+Math.sin(a)*r*.3}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}"/><circle cx="${x+Math.cos(a)*r*1.1}" cy="${y+Math.sin(a)*r*1.1}" r="3" fill="${c}" stroke="none"/>`; }
+      svg.push(`<g stroke="${c}" stroke-width="3" stroke-linecap="round" opacity="0" style="filter:drop-shadow(0 0 8px ${c})"><animateTransform attributeName="transform" type="scale" additive="sum" values="0.1;1.2" dur="2.6s" begin="${-j*.45}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" additive="sum" values="${x*.9} ${y*.9};${-x*.2} ${-y*.2}" dur="2.6s" begin="${-j*.45}s" repeatCount="indefinite"/>${rep("opacity","0;1;.9;0",2.6,-j*.45)}${g}</g>`); });
+    if(!compact) svg.push(`<text x="${VW-250}" y="120" font-size="74" font-weight="900" fill="none" stroke="#ffd35c" stroke-width="2" opacity=".35" style="filter:drop-shadow(0 0 12px #ffd35c)">${now.getMonth()===11?now.getFullYear()+1:now.getFullYear()}</text>`); }
+  // gloed om het huis
+  if(night&&home.length) over.push(`<div style="position:absolute;left:${hx-hw*.3}px;top:${wallY-120}px;width:${hw*1.6}px;height:${ground-wallY+200}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,107,.22),rgba(255,198,107,0));pointer-events:none"></div>`);
+  // boom / rekwisiet naast het huis (alleen in de brede versie)
+  const tx=treeX;
+  const crown=(c1,c2)=>blob(tx,ground-150,58,c1)+blob(tx-40,ground-120,42,c1)+blob(tx+42,ground-118,44,c1)+blob(tx-12,ground-185,40,c2)+blob(tx+24,ground-160,30,c2,.8);
+  const trunk=`<path d="M${tx-7} ${ground} L${tx-4} ${ground-110} L${tx+4} ${ground-110} L${tx+7} ${ground}Z" fill="#5b3a24"/>`;
+  const bare=c=>`<path d="M${tx-7} ${ground} L${tx-4} ${ground-120} L${tx+4} ${ground-120} L${tx+7} ${ground}Z M${tx} ${ground-80} L${tx-46} ${ground-150} M${tx} ${ground-100} L${tx+40} ${ground-170} M${tx-2} ${ground-120} L${tx-10} ${ground-200} M${tx-30} ${ground-125} L${tx-60} ${ground-140} M${tx+24} ${ground-140} L${tx+56} ${ground-150}" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="${c}"/>`;
+  const xtree=()=>{ let o=`<rect x="${tx-8}" y="${ground-26}" width="16" height="26" fill="#5b3a24"/>`; [[ground-26,80,70],[ground-80,64,60],[ground-128,46,52]].forEach(([b,w,h])=>o+=`<path d="M${tx-w} ${b} L${tx} ${b-h-30} L${tx+w} ${b}Z" fill="#1f6b3e"/><path d="M${tx-w+8} ${b-4} Q${tx} ${b-14} ${tx+w-8} ${b-4}" stroke="#f4f8ff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>`);
+    const cols=["#ff5a5a","#ffd35c","#5ad1ff","#ff8ad8"]; [[0,-60],[-36,-44],[30,-40],[-18,-96],[20,-104],[-50,-14],[48,-18],[0,-140],[-28,-128],[10,-30]].forEach(([dx,dy],i)=>o+=`<circle cx="${tx+dx}" cy="${ground+dy}" r="5.5" fill="${cols[i%4]}" style="filter:drop-shadow(0 0 6px ${cols[i%4]})">${rep("opacity","1;.3;1",1.6,-i*.4)}</circle>`);
+    return o+`<path d="M${tx} ${ground-205} l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#ffd35c" style="filter:drop-shadow(0 0 10px #ffd35c)"/><rect x="${tx+30}" y="${ground-24}" width="28" height="24" rx="3" fill="#e8434b"/><rect x="${tx+42}" y="${ground-24}" width="4" height="24" fill="#ffd35c"/><rect x="${tx-62}" y="${ground-20}" width="24" height="20" rx="3" fill="#3b8ee8"/><rect x="${tx-52}" y="${ground-20}" width="4" height="20" fill="#fff"/>`; };
+  const olie=()=>{ let o=`<ellipse cx="${tx}" cy="${ground-4}" rx="70" ry="10" fill="#d9e2f0"/><path d="M${tx-62} ${ground-8} Q${tx} ${ground+16} ${tx+62} ${ground-8}Z" fill="#c9d4e6"/>`;
+    [[-34,-14],[-6,-18],[22,-14],[-20,-36],[8,-38],[36,-30],[-44,-30],[-6,-56]].forEach(([dx,dy])=>o+=`<circle cx="${tx+dx}" cy="${ground+dy}" r="17" fill="#a8642a"/><circle cx="${tx+dx-4}" cy="${ground+dy-6}" r="9" fill="#f4efe6" opacity=".85"/>`);
+    const gl=(x,rot)=>`<g transform="rotate(${rot} ${x} ${ground})"><path d="M${x-14} ${ground-92} L${x+14} ${ground-92} L${x+6} ${ground-52} L${x-6} ${ground-52}Z" fill="rgba(255,236,170,.75)" stroke="#fff" stroke-width="2"/><path d="M${x} ${ground-52} L${x} ${ground-12} M${x-14} ${ground-10} L${x+14} ${ground-10}" stroke="#fff" stroke-width="3"/></g>`;
+    return o+(fireworks||now.getMonth()===0?gl(tx+86,6)+gl(tx+136,-6):""); };
+  if(!compact) svg.push(({kerst:xtree,oudnieuw:olie,koningsdag:()=>trunk+crown("#3f8f4a","#62b35a"),pasen:()=>trunk+crown("#f6b8cf","#ffd6e6"),lente:()=>trunk+crown("#f6b8cf","#ffd6e6"),zomer:()=>trunk+crown("#2f8a3e","#4fae4a"),herfst:()=>trunk+crown("#d9661f","#e8a22a"),halloween:()=>bare("#2a1e18"),winter:()=>bare("#5b3a24")+`<path d="M${tx-46} ${ground-152} L${tx-30} ${ground-128} M${tx+40} ${ground-172} L${tx+26} ${ground-148}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}[th]||(()=>""))());
+  // energie-stromen
+  const flow=(d,col,w,rev)=>{ const kw=Math.abs(w)/1000, n=Math.max(2,Math.min(8,Math.round(kw*2.5))), dur=Math.max(1.4,3.4-kw*.5); let o=`<path d="${d}" stroke="${col}" stroke-opacity=".22" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    for(let i=0;i<n;i++) o+=`<circle r="5" fill="${col}" style="filter:drop-shadow(0 0 5px ${col})"><animateMotion dur="${dur}s" begin="${-i*dur/n}s" repeatCount="indefinite" path="${d}" ${rev?'keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}/></circle>`; return o; };
+  if(net!==null){ const mh=compact?150:175, top=ground-mh;
+    svg.push(`<path d="M${mastX} ${ground} L${mastX} ${top} M${mastX-22} ${top+12} H${mastX+22} M${mastX-16} ${top+30} H${mastX+16}" stroke="#a9b8cc" stroke-width="4" stroke-linecap="round"/>`);
+    if(!compact) svg.push(`<path d="M${mastX-80} ${ground} L${mastX-80} ${ground-120} M${mastX-96} ${ground-112} H${mastX-64} M${mastX-80} ${ground-112} Q${mastX-40} ${ground-120} ${mastX} ${top+12}" stroke="#a9b8cc" stroke-opacity=".45" stroke-width="3" fill="none"/>`);
+    const gp=`M${mastX} ${top+12} C ${mastX+(hx-mastX)*.5} ${top+12}, ${hx-60} ${ground-60}, ${hx+4} ${ground-50}`;
+    if(Math.abs(net)>30) svg.push(flow(gp,net>0?"#ff8a5c":"#7fe08a",net,net<0)); else svg.push(`<path d="${gp}" stroke="#a9b8cc" stroke-opacity=".18" stroke-width="3" fill="none"/>`);
+    (compact?chipsC:over).push(chip(mastX,top-56,net>0?"Van het net":Math.abs(net)<=30?"Net":"Naar het net",fmtW(net),net>30?"#ff9a70":net<-30?"#8ae69a":"#cfd8e3","center")); }
+  if(batt!==null){ const bp=`M${hx+hw-4} ${ground-50} C ${hx+hw+(batX-hx-hw)*.4} ${ground-50}, ${batX-(batX-hx-hw)*.4} ${ground-40}, ${batX} ${ground-40}`;
+    if(Math.abs(batt)>30) svg.push(flow(bp,"#5ad1ff",batt,batt<0));
+    const lvl=Math.max(0,Math.min(100,soc||0)), inner=batH-14;
+    svg.push(`<rect x="${batX}" y="${ground-batH}" width="${batW}" height="${batH}" rx="10" fill="rgba(255,255,255,.06)" stroke="#cfe6ff" stroke-width="3.5"/><rect x="${batX+batW/2-10}" y="${ground-batH-10}" width="20" height="10" rx="3" fill="#cfe6ff"/><rect x="${batX+7}" y="${ground-7-inner*lvl/100}" width="${batW-14}" height="${inner*lvl/100}" rx="5" fill="${lvl<15?"#ff8a5c":"#5ad1ff"}" opacity=".85"/>`);
+    (compact?chipsC:over).push(chip(batX+batW/2,ground-batH-58,"Batterij"+(soc!==null?" "+Math.round(soc)+"%":""),Math.abs(batt)<=30?"rust":(batt>0?"+":"−")+fmtW(batt),"#6fd8ff","center")); }
+  // huis
+  const roofSnow = th==="kerst"||th==="winter";
+  svg.push(`<rect x="${chimX}" y="${chimY}" width="${chimW}" height="${compact?62:58}" fill="rgba(255,255,255,.72)"/>`);
+  if(["kerst","winter","herfst","halloween","oudnieuw"].includes(th)) for(let i=0;i<3;i++) svg.push(`<circle cx="${chimX+chimW/2}" cy="${chimY-12}" r="14" fill="rgba(220,228,240,.5)" opacity="0">${rep("cy",`${chimY-12};${chimY-150}`,6,-i*2)}${rep("cx",`${chimX+chimW/2};${chimX+chimW/2+40}`,6,-i*2)}${rep("r","8;30",6,-i*2)}${rep("opacity","0;.55;0",6,-i*2)}</circle>`);
+  if(roofSnow||th==="oudnieuw") svg.push(`<rect x="${chimX-3}" y="${chimY-6}" width="${chimW+6}" height="11" rx="5" fill="#f4f8ff"/>`);
+  svg.push(`<path d="M${L[0]} ${L[1]} L${A[0]} ${A[1]} L${R[0]} ${R[1]}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`);
+  if(roofSnow) svg.push(`<path d="M${L[0]} ${L[1]-7} L${A[0]} ${A[1]-8} L${R[0]} ${R[1]-7}" fill="none" stroke="#f4f8ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>`);
+  if(solar!==null){ const sunOn=solar>30; for(let i=0;i<4;i++){ const a=on(L,A,.2+i*.17), b=on(L,A,.33+i*.17); svg.push(`<path d="M${a[0]} ${a[1]-3} L${b[0]} ${b[1]-3} L${b[0]+10} ${b[1]+20} L${a[0]+10} ${a[1]+20}Z" fill="${sunOn?"#2f6fd8":"#1d2d4c"}" stroke="#a9c8ff" stroke-width="1.4" stroke-linejoin="round"/>`); }
+    if(sunOn){ const p=on(L,A,.45); svg.push(flow(`M${p[0]+8} ${p[1]+22} C ${hx+120} ${wallY+20}, ${hx+60} ${wallY+40}, ${hx+30} ${wallY+60}`,"#ffd35c",solar,false));
+      (compact?chipsC:over).push(chip(hx-40,roofY+20,"Zon",fmtW(solar),"#ffd35c","center")); } }
+  const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffdc96",".8","#ffb84d",".5"];
+  svg.push(`<defs><linearGradient id="${uid}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${home.length?glow[1]:.08}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${home.length?glow[3]:.04}"/></linearGradient></defs>`);
+  svg.push(`<rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="16" fill="url(#${uid}w)" stroke="rgba(255,255,255,.8)" stroke-width="6"/>`);
+  // dakversiering
+  if(th==="kerst"||th==="oudnieuw"){ const cols=["#ff5a5a","#ffd35c","#5ad1ff","#7fe08a","#ff8ad8"]; for(let i=1;i<22;i++){ const t=i/22, p=t<.5?on(L,A,t*2):on(A,R,(t-.5)*2); if(solar!==null&&t<.4&&t>.08) continue; svg.push(`<circle cx="${p[0]}" cy="${p[1]+13}" r="5" fill="${cols[i%5]}" style="filter:drop-shadow(0 0 5px ${cols[i%5]})">${rep("opacity","1;.3;1",1.6,-(i*.37)%1.6)}</circle>`); } }
+  if(th==="koningsdag"){ const cols=["#ff7a00","#ae1c28","#ffffff","#21468b"], pts=[L]; for(let i=1;i<=8;i++) pts.push(on(L,A,i/8)); for(let i=1;i<=8;i++) pts.push(on(A,R,i/8));
+    for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1], m=[(p[0]+q[0])/2,(p[1]+q[1])/2]; svg.push(`<path d="M${p[0]} ${p[1]+8} L${q[0]} ${q[1]+8} L${m[0]} ${m[1]+40}Z" fill="${cols[i%4]}"/>`); }
+    const fx=chimX+chimW/2, fy=chimY-70; svg.push(`<path d="M${fx} ${chimY} L${fx} ${fy}" stroke="#ddd" stroke-width="3"/><rect x="${fx}" y="${fy}" width="54" height="12" fill="#ae1c28"/><rect x="${fx}" y="${fy+12}" width="54" height="12" fill="#fff"/><rect x="${fx}" y="${fy+24}" width="54" height="12" fill="#21468b"/><rect x="${fx+54}" y="${fy}" width="22" height="9" fill="#ff7a00"/>`); }
+  // voor het huis (hoeken)
+  const tulip=(x,i)=>{ const c=["#ff4d5e","#ffd35c","#ff8ad8","#ff9a3c"][i%4], h=34+(i%3)*8; return `<path d="M${x} ${ground} Q${x+4} ${ground-h/2} ${x} ${ground-h}" stroke="#4caf50" stroke-width="3" fill="none"/><path d="M${x-9} ${ground-h-2} L${x-8} ${ground-h-16} L${x-3} ${ground-h-10} L${x} ${ground-h-18} L${x+3} ${ground-h-10} L${x+8} ${ground-h-16} L${x+9} ${ground-h-2} Q${x} ${ground-h+8} ${x-9} ${ground-h-2}Z" fill="${c}"/>`; };
+  const sunflower=(x,i)=>{ const h=i%2?58:76, r=17; return `<path d="M${x} ${ground} L${x} ${ground-h}" stroke="#4caf50" stroke-width="4"/><ellipse cx="${x+10}" cy="${ground-h*.45}" rx="10" ry="4" fill="#4caf50" transform="rotate(-30 ${x+10} ${ground-h*.45})"/><circle cx="${x}" cy="${ground-h}" r="${r}" fill="none" stroke="#ffcf33" stroke-width="${r*.9}" stroke-dasharray="${r*.42} ${r*.18}"/><circle cx="${x}" cy="${ground-h}" r="${r*.55}" fill="#6b3d1f"/>`; };
+  const pumpkin=(x,i)=>{ const r=i?18:22, y=ground-r*.8, eye=night?"#ffd35c":"#5a2a00"; return `<ellipse cx="${x-r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x+r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x}" cy="${y}" rx="${r*.6}" ry="${r*.82}" fill="#f28a2a"/><rect x="${x-3}" y="${y-r*1.05}" width="6" height="${r*.3}" fill="#3d7a2a"/>`+(th==="halloween"?`<path d="M${x-r*.5} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x+r*.14} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x-r*.45} ${y+r*.25} Q${x} ${y+r*.6} ${x+r*.45} ${y+r*.25}Z" fill="${eye}" ${night?`style="filter:drop-shadow(0 0 6px #ffb33c)"`:""}/>`:""); };
+  const egg=(x,i)=>{ const c=["#ffb3c7","#b3e0ff","#fff0a0","#c7f0b3"][i%4], r=11, y=ground-r*1.25; return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.3}" fill="${c}"/><path d="M${x-r} ${y} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3}" stroke="#fff" stroke-width="2" fill="none"/>`; };
+  const present=(x,i)=>{ const w=i?22:28, c=i?"#3b8ee8":"#e8434b"; return `<rect x="${x-w/2}" y="${ground-w}" width="${w}" height="${w}" rx="3" fill="${c}"/><rect x="${x-2}" y="${ground-w}" width="4" height="${w}" fill="#ffd35c"/>`; };
+  const at_=(fn,xs)=>xs.forEach((f,i)=>svg.push(fn(hx+f,i)));
+  ({koningsdag:()=>at_(tulip,[18,34,hw-34,hw-18]),lente:()=>at_(tulip,[16,30,44,58,hw-58,hw-44,hw-30,hw-16]),pasen:()=>{at_(tulip,[16,hw-16]);at_(egg,[36,56,hw-56,hw-36]);},zomer:()=>at_(sunflower,[24,50,hw-50,hw-24]),herfst:()=>at_(pumpkin,[40,hw-40]),halloween:()=>at_(pumpkin,[40,hw-40]),kerst:()=>{ if(compact) at_(present,[34,hw-34]); }}[th]||(()=>{}))();
+  // mensen
   const avImg = p => { const u=p.pic?((typeof hass!=="undefined"&&hass&&hass.hassUrl)?hass.hassUrl(p.pic):p.pic):""; return u?`<img src="${esc(u)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.previousElementSibling.style.display='';this.remove()">`:""; };
-  const bubble = (p,x,y,size,dim) => `<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.05)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.35);opacity:.9":""}"><span style="position:absolute;${p.pic?"display:none":""}">${esc(p.ini)}</span>${avImg(p)}</div>`;
-  const label = (txt,x,y,size,col) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);font-size:${size}px;font-weight:650;white-space:nowrap;color:${col||"#fff"};text-shadow:0 1px 6px rgba(0,0,0,.6)">${txt}</div>`;
-  // mensen in het huis: verdeeld over de breedte van de muur
-  const inner=[]; const per=Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(ground-wallY)/rows;
-  home.forEach((p,i)=>{ const r=Math.floor(i/per), c=i%per, cnt=Math.min(per,home.length-r*per); const x=hx+hw*(c+1)/(cnt+1), y=wallY+rowH*(r+.42);
-    inner.push(bubble(p,x,y,Math.min(av,rowH*.62),false)+label(esc(p.name),x,y+Math.min(av,rowH*.62)/2+4,Math.max(11,av*.2))); });
-  // mensen buiten: op het pad rechts van het huis
-  const outer=[]; const px0=hx+hw+W*0.08, pw=W-px0-W*0.04;
-  away.forEach((p,i)=>{ const n=away.length, x=n===1?px0+pw*.62:px0+pw*(i+.5)/n, y=ground-av*.95-(i%2)*av*.25, sz=av*.82;
-    outer.push(bubble(p,x,y,sz,true)+label(esc(p.name),x,y+sz/2+4,Math.max(11,av*.19))+label(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+sz/2+4+Math.max(13,av*.23),Math.max(10,av*.16),"var(--amber)")); });
-  const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffe6b0",".35","#ffcf80",".18"];
-  const DC=houseDeco(houseTheme(),{W,H,hx,hw,roofY,wallY,ground,chimX,chimW:hw*.07,chimY:roofY+H*.08},night);
-  const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;overflow:visible">${DC.css}
-    <defs><linearGradient id="pwin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${glow[1]}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${glow[3]}"/></linearGradient></defs>
-    ${DC.back}
-    <rect x="${chimX}" y="${roofY+H*.08}" width="${hw*.07}" height="${H*.16}" fill="rgba(255,255,255,.7)"/>
-    <path d="M${hx-hw*.08} ${wallY+H*.03} L${hx+hw/2} ${roofY} L${hx+hw*1.08} ${wallY+H*.03}" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.018)}" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="${H*.03}" fill="${home.length?"url(#pwin)":"rgba(255,255,255,.05)"}" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.016)}"/>
-    <path d="M0 ${ground} H${W}" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
-    ${DC.front}
-    ${away.length?`<path d="M${hx+hw+6} ${ground} C ${px0} ${ground}, ${px0+pw*.2} ${ground-av*.4}, ${px0+pw*.9} ${ground-av*.55}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`:""}
-    ${!home.length?`<text x="${hx+hw/2}" y="${(wallY+ground)/2+6}" text-anchor="middle" font-size="${Math.max(13,H*.06)}" fill="rgba(255,255,255,.5)">niemand thuis</text>`:""}
-  </svg>`;
-  const halo = night&&home.length?`<div style="position:absolute;left:${hx-hw*.25}px;top:${wallY-H*.2}px;width:${hw*1.5}px;height:${ground-wallY+H*.3}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,107,.22),rgba(255,198,107,0));pointer-events:none"></div>`:"";
-  return {html:`<div style="position:relative;width:${W}px;height:${H}px">${halo}${svg}${inner.join("")}${outer.join("")}</div>`, home:home.length, total:ppl.length};
+  const bubble=(p,x,y,size,dim)=>`<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.045)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.3);opacity:.92":""}"><span style="position:absolute;${p.pic?"display:none":""}">${esc(p.ini)}</span>${avImg(p)}</div>`;
+  const name=(txt,x,y,size,col,mw)=>`<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);font-size:${size}px;font-weight:650;white-space:nowrap;${mw?`max-width:${mw}px;overflow:hidden;text-overflow:ellipsis;text-align:center;`:""}color:${col||"#fff"};text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6)">${txt}</div>`;
+  const energyChip = load!==null;
+  const wallBottom = energyChip ? ground-(compact?92:78) : ground-14;
+  const per=Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(wallBottom-wallY)/rows;
+  const av0=Math.min(compact?Math.max(96,40*k):Math.max(74,38*k), rowH*.62, hw/(per+.7));
+  home.forEach((p,i)=>{ const r=Math.floor(i/per), c=i%per, cnt=Math.min(per,home.length-r*per), x=hx+hw*(c+1)/(cnt+1), y=wallY+rowH*(r+.4);
+    const sp=hw/(cnt+1); over.push(bubble(p,x,y,av0,false)+name(esc(p.name),x,y+av0/2+4,Math.min(fName,sp/5.2),null,sp*.96)); });
+  if(!home.length) over.push(`<div style="position:absolute;left:${cx}px;top:${(wallY+wallBottom)/2}px;transform:translate(-50%,-50%);font-size:${fName*1.2}px;color:rgba(255,255,255,.55);font-weight:600">niemand thuis</div>`);
+  if(away.length){ const avA=av0*.8;
+    if(compact){ const avC=Math.max(64,30*k), p=away[0], x=VW-avC/2-18, y=56; over.push(bubble(p,x,y,avC,true)+`<div style="position:absolute;right:${avC+30}px;top:${y-fName*1.05}px;text-align:right;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9)"><div style="font-size:${fName}px;font-weight:650">${esc(p.name)}${away.length>1?` <span style="color:#9fb0c8">+${away.length-1}</span>`:""}</div><div style="font-size:${fName*.85}px;color:#ffc65c;font-weight:600">${esc(p.zone)}${p.lc?" · "+since(p.lc):""}</div></div>`); }
+    else { const x0=batX+batW+60, x1=VW-50, wA=x1-x0; svg.push(`<path d="M${batX+batW+20} ${ground} C ${x0+wA*.3} ${ground}, ${x0+wA*.5} ${ground-20}, ${x1+20} ${ground-30}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`);
+      away.forEach((p,i)=>{ const n=away.length, x=n===1?x0+wA*.6:x0+wA*(i+.5)/n, y=ground-avA*.95-(i%2)*avA*.3; over.push(bubble(p,x,y,avA,true)+name(esc(p.name),x,y+avA/2+3,fName)+name(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+avA/2+3+fName*1.2,fName*.85,"#ffc65c")); }); } }
+  if(energyChip) over.push(`<div style="position:absolute;left:${cx}px;top:${ground-(compact?48:38)}px;transform:translate(-50%,-50%);background:rgba(255,248,235,.86);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:#3a2408"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#7a5420;font-weight:700">VERBRUIK NU</div><b style="font-size:${fVal}px;font-weight:800">${fmtW(load)}</b>${mix?` <span style="font-size:${fLab*1.15}px;color:#7a5420;font-weight:600">· ${esc(mix)}</span>`:""}</div>`);
+  if(compact){ chipsC.forEach((c,i)=>over.push(c.replace(/left:[\d.]+px;top:[\d.]+px;/,`left:${VW*(2*i+1)/(2*chipsC.length)}px;top:${away.length?160:120}px;`)));
+    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${ACC[th]||"#fff"};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(themeLine(th).replace(/^./,c=>c.toUpperCase()))}</div>`); }
+  function chip(x,y,lab,val,col,anchor){ const tr=anchor==="left"?"translate(0,-50%)":anchor==="right"?"translate(-100%,-50%)":"translate(-50%,-50%)";
+    return `<div style="position:absolute;left:${x}px;top:${y}px;transform:${tr};background:rgba(12,20,40,.62);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:${col}"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#9fb0c8;font-weight:700;text-transform:uppercase">${esc(lab)}</div><b style="font-size:${fVal}px;font-weight:800">${esc(val)}</b></div>`; }
+  const html=`<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
+    <svg class="pres-svg" width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div>`;
+  return {html, home:home.length, total:ppl.length, theme:th, line:themeLine(th), acc:ACC[th]||"var(--green)"};
 }
 const presenceTitle = pr => !pr ? "" : pr.home===pr.total ? "Iedereen thuis" : pr.home===0 ? "Niemand thuis" : pr.home+" van "+pr.total+" thuis";
 
@@ -1031,10 +1164,9 @@ const SCENES = [
       </div>`;
  }},
  { id:"thuis", accent:"var(--green)", skip:()=>!personIds().length, render(){
-    const pr=presence(1792,600);
-    return `<div class="kicker">Aanwezigheid</div>
-      <div class="h">Wie is er <em>thuis?</em></div>
-      <div class="sub" style="font-size:26px;font-weight:600;color:var(--green)">${esc(presenceTitle(pr))}.</div>
+    const pr=presence(1792,780);
+    return `<div class="kicker">Thuis${pr?" · "+esc(THEME_NAME[pr.theme]||""):""}</div>
+      <div class="h">${pr?esc(presenceTitle(pr)):"Wie is er thuis?"}${pr?`, <em style="color:${pr.acc}">${esc(pr.line)}</em>`:""}</div>
       <div style="position:absolute;left:0;right:0;bottom:0">${pr?pr.html:""}</div>`;
  }},
  { id:"comfort", accent:"var(--green)", render(){
@@ -1316,12 +1448,12 @@ const active = () => { const known=O.scenesKnown||[]; const l=SCENES.map((s,i)=>
 function show(i){
   const list=active(); if(!list.includes(i)) i=list.find(x=>x>i) ?? list[0];
   idx=i;
-  els.forEach((e,k)=>{ if(k===i){ try{ e.innerHTML=SCENES[k].render(); }catch(err){ console.error(err); e.innerHTML=`<div class="h">${SCENES[k].id}</div><div class="sub">${esc(err.message)}</div>`; } e.classList.add("on"); } else e.classList.remove("on"); });
+  els.forEach((e,k)=>{ if(k===i){ try{ e.innerHTML=SCENES[k].render(); syncAnim(e); }catch(err){ console.error(err); e.innerHTML=`<div class="h">${SCENES[k].id}</div><div class="sub">${esc(err.message)}</div>`; } e.classList.add("on"); } else e.classList.remove("on"); });
   [...$("#dots").children].forEach((d,k)=>{ d.classList.toggle("on",k===i); d.style.display=list.includes(k)?"":"none"; });
   startedAt=Date.now();
 }
 function step(dir=1){ const list=active(); const p=list.indexOf(idx); show(list[(p+dir+list.length)%list.length]); }
-function refreshCurrent(){ const e=els[idx]; if(e) try{ e.innerHTML=SCENES[idx].render(); }catch(err){ console.error(err); } }
+function refreshCurrent(){ const e=els[idx]; if(e) try{ e.innerHTML=SCENES[idx].render(); syncAnim(e); }catch(err){ console.error(err); } }
 function loop(){
   const dur=CONFIG.sceneSeconds*1000, el=(Date.now()-startedAt);
   $("#progress").style.width = paused?"0":Math.min(100,el/dur*100)+"%";
@@ -1776,7 +1908,7 @@ function pageOverzicht(){
         ${wIcon(wc,74)}<div style="font-size:52px;font-weight:300">${nl(wt,0)}°</div>
         <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
       </div>
-      ${(()=>{ if(O.showPresence===false) return ""; const pr=presence(mobile?370:700, mobile?220:270); return pr?`<div class="card" style="margin-top:18px"><h3>Wie is er thuis<span class="spacer"></span><span style="color:var(--green);letter-spacing:.06em">${esc(presenceTitle(pr))}</span></h3>${pr.html}</div>`:""; })()}
+      ${(()=>{ if(O.showPresence===false) return ""; const pr=presence(mobile?370:700, mobile?340:380); return pr?`<div class="card" style="margin-top:18px"><h3>Wie is er thuis<span class="spacer"></span><span style="color:var(--green);letter-spacing:.06em">${esc(presenceTitle(pr))}${mobile?"":" · "+esc(pr.line)}</span></h3>${pr.html}</div>`:""; })()}
       ${quick.length?`<div class="card" style="margin-top:18px"><h3>Snelle acties</h3><div class="chips" style="flex-wrap:wrap">${quick.map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}" style="${isOn(id)?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(id))}</button>`).join("")}</div></div>`:""}
     </div>
     ${items.length?card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<div class="news-item"><div class="ago">${ago(n.t)}</div><div class="tt">${esc(n.title)}</div></div>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`):"<div></div>"}
@@ -1945,7 +2077,7 @@ function render(force){
   const c=$("#content"); if(!c) return;
   let html; try { html = `<div class="page${force?"":" still"}">`+PAGES[tab]()+`</div>`; } catch(e){ console.error(e); html=`<div class="card">Fout: ${esc(e.message)}</div>`; }
   if(html===lastPage) return; lastPage=html;
-  const top=c.scrollTop; c.innerHTML=html; c.scrollTop=top;
+  const top=c.scrollTop; c.innerHTML=html; c.scrollTop=top; syncAnim(c);
   if(!force) { const p=c.firstElementChild; if(p) p.style.animation="none"; }
 }
 function setTab(t){ tab=t; try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
