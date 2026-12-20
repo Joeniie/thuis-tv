@@ -91,7 +91,7 @@ class ThuisBaseCard extends HTMLElement {
     const el=this._portal; if(!el) return;
     // linkerrand = breedte van een vast gedockte zijbalk (iPad/computer); gemeten aan de plaatshouder
     let left=0; if(innerWidth>=870){ left=Math.max(0,Math.round(this.getBoundingClientRect().left)); }
-    Object.assign(el.style,{position:"fixed",top:"0px",left:left+"px",right:"0px",bottom:"0px",width:"auto",height:"auto",zIndex:"6",display:"block",background:"#0b1622"});
+    Object.assign(el.style,{position:"fixed",top:"0px",left:left+"px",right:"0px",bottom:"0px",width:"auto",height:"auto",zIndex:"2147483000",display:"block",background:"#0b1622",isolation:"isolate"});
   }
   _teardown(){ if(this._engine) this._engine.stop(); this._engine=null; if(this._portal){ this._portal.remove(); this._portal=null; } if(this._ro) this._ro.disconnect(); this._ro=null; }
   _restart(){ this._teardown(); this._boot(); }
