@@ -45,7 +45,22 @@ class ThuisBaseCard extends HTMLElement {
   set hass(h){ this._hass=h; if(this._engine) this._engine.onHass(h); else if(this.isConnected) this._boot(); }
   get hass(){ return this._hass; }
   connectedCallback(){ if(!this._engine && (this._hass||this._config.demo)) this._boot(); }
-  disconnectedCallback(){ this._teardown(); }
+  disconnectedCallback(){ this._teardown(); this._hideHeader(false); }
+  // Verbergt de kopregel van HA op dit dashboard (los van Kiosk Mode). ?disable_km toont hem weer.
+  _hideHeader(on){
+    try{
+      if(on && new URLSearchParams(location.search).has("disable_km")) on=false;
+      let n=this, hr=null;
+      for(let i=0;i<25&&n;i++){ const r=n.getRootNode&&n.getRootNode(); if(!r||!r.host) break; n=r.host; if(n.localName==="hui-root"){ hr=n; break; } }
+      if(!hr) hr=this._huiRoot; if(!hr||!hr.shadowRoot) return; this._huiRoot=hr;
+      let st=hr.shadowRoot.getElementById("thuis-hide-header");
+      if(!on){ if(st) st.remove(); hr.style.removeProperty("--header-height"); return; }
+      if(!st){ st=document.createElement("style"); st.id="thuis-hide-header"; hr.shadowRoot.appendChild(st); }
+      st.textContent=".header,.toolbar,app-header,app-toolbar,ha-app-layout>[slot=header]{display:none!important}"+
+        "#view,hui-view-container,hui-view{padding-top:env(safe-area-inset-top,0px)!important;margin-top:0!important;min-height:100vh!important}";
+      hr.style.setProperty("--header-height","0px");
+    }catch(e){ console.warn("thuis-tv: kopregel verbergen mislukt",e); }
+  }
   _teardown(){ if(this._engine) this._engine.stop(); this._engine=null; if(this._ro) this._ro.disconnect(); this._ro=null; }
   _restart(){ this._teardown(); this._boot(); }
   async _boot(){
@@ -60,6 +75,8 @@ class ThuisBaseCard extends HTMLElement {
     this.shadowRoot.innerHTML=this._html();
     this._engine=this._factory()(this.shadowRoot, opts, ()=>this._hass, !!this._config.demo);
     this._engine.start();
+    const hide = this._config.hide_header!=null ? this._config.hide_header : (opts.hide_header!=null ? opts.hide_header : true);
+    this._hideHeader(!!hide); setTimeout(()=>{ this._hideHeader(!!hide); this._engine&&this._engine.fit(); },400);
     this._ro=new ResizeObserver(()=>this._engine&&this._engine.fit()); this._ro.observe(this);
     this._booting=false;
   }

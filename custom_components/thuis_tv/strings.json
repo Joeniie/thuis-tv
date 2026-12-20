@@ -30,7 +30,7 @@
               "nordpool_entry": "Nord Pool config entry ID",
               "nordpool_area": "Nord Pool area",
               "fallback_surcharge": "Fallback surcharge on spot price (€/kWh)",
-              "hide_header": "Hide the HA header (requires Kiosk Mode)"
+              "hide_header": "Hide the HA header on these dashboards"
             }
           },
           "nieuws": {

@@ -30,7 +30,7 @@
               "nordpool_entry": "Nord Pool config entry ID",
               "nordpool_area": "Nord Pool-gebied",
               "fallback_surcharge": "Opslag op beursprijs als terugval (€/kWh)",
-              "hide_header": "Kopregel van HA verbergen (vereist Kiosk Mode)"
+              "hide_header": "Kopregel van HA verbergen op deze dashboards"
             }
           },
           "nieuws": {

@@ -52,7 +52,7 @@ Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Alg
 
 ## Kopregel verbergen
 
-Heb je de HACS-plugin **Kiosk Mode**, dan verbergen beide dashboards de kopregel van HA. Tik op het huisje linksboven om het HA-menu te openen. Wil je de kopregel even terug, zet dan `?disable_km` achter de URL. Je kunt dit uitzetten onder *Algemeen*.
+Beide dashboards verbergen zelf de kopregel van HA. Je hebt daar geen plugin voor nodig, en als je Kiosk Mode hebt, werkt dat ook. Tik op het huisje linksboven om het HA-menu te openen. Wil je de kopregel even terug, zet dan `?disable_km` achter de URL. Je kunt dit uitzetten onder *Algemeen*.
 
 ## Bediening
 
