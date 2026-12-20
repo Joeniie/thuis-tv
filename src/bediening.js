@@ -241,12 +241,22 @@ function climateCard(id, title){
     <div class="seg">${modes.map(m=>`<button class="btn ${cur===m?"on":""}" data-act="hvac" data-id="${esc(id)}" data-mode="${esc(m)}">${MODE[m]||m}</button>`).join("")}</div>`, `<span style="color:${cur==="off"?"var(--faint)":"var(--amber)"};letter-spacing:.06em">${MODE[cur]||esc(cur||"–")}</span>`);
 }
 
+function heatTile(id){const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
+    return `<div style="background:rgba(255,255,255,.06);border-radius:16px;padding:14px 16px">
+      <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^(radiator|verwarming|kachel)\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${sw(id,on)}</div>
+      ${t!=null?`<div class="row" style="gap:14px;margin-top:10px;justify-content:center">
+      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="-1">−</button>
+      <div style="font-size:32px;font-weight:500;width:92px;text-align:center;color:${on?"#fff":"var(--faint)"}">${nl(t,1)}°</div>
+      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div>`
+      :`<div style="font-size:15px;color:var(--faint);margin-top:8px">${on?"Geen doeltemperatuur":"Uit"}</div>`}</div>`;}
+
 function pageKlimaat(){
   const tin=num(E.tempIn), tout=num(E.tempOut);
   const target=E.target, tv=shown(target, num(target));
   const pp=num(E.heatPellet), pa=num(E.heatAirco), adv=st(E.heatAdvice), max=Math.max(pp||0,pa||0,.01);
   const pStat=st(E.pelletStatus), pw=E.pelletPower, pwv=shown(pw, num(pw));
   const rads=E.radiators.filter(r=>st(r)!==undefined);
+  const heaters=(O.heaters||[]).filter(r=>st(r)!==undefined);
   const scripts=(O.climateScripts||[]).filter(id=>st(id)!==undefined);
   return `<div class="cols" style="grid-template-columns:${G((O.climateToggles||[]).filter(id=>st(id)!==undefined).length?"1fr 1fr 1fr":"1fr 1fr","1fr")};align-items:start">
     ${card("Woonkamer", `
@@ -265,14 +275,8 @@ function pageKlimaat(){
     </div>
     ${(O.climateToggles||[]).filter(id=>st(id)!==undefined).length?`<div style="display:grid;gap:18px">${card("Schakelaars", toggleRows(O.climateToggles||[]))}</div>`:""}
   </div>
-  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren<span class="spacer"></span>${scripts.map(id=>`<button class="btn small" style="text-transform:none;letter-spacing:0;font-size:15px" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id).replace(/^(cv\s*)?(radiatoren\s*)?/i,"").replace(/^./,c=>c.toUpperCase())||fname(id))}</button>`).join("")}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(id=>{const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
-    return `<div style="background:rgba(255,255,255,.06);border-radius:16px;padding:14px 16px">
-      <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^radiator\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${sw(id,on)}</div>
-      ${t!=null?`<div class="row" style="gap:14px;margin-top:10px;justify-content:center">
-      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="-1">−</button>
-      <div style="font-size:32px;font-weight:500;width:92px;text-align:center;color:${on?"#fff":"var(--faint)"}">${nl(t,1)}°</div>
-      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div>`
-      :`<div style="font-size:15px;color:var(--faint);margin-top:8px">${on?"Geen doeltemperatuur":"Uit"}</div>`}</div>`;}).join("")}</div></div>`:""}`;
+  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren<span class="spacer"></span>${scripts.map(id=>`<button class="btn small" style="text-transform:none;letter-spacing:0;font-size:15px" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id).replace(/^(cv\s*)?(radiatoren\s*)?/i,"").replace(/^./,c=>c.toUpperCase())||fname(id))}</button>`).join("")}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(heatTile).join("")}</div></div>`:""}
+  ${heaters.length?`<div class="card" style="margin-top:18px"><h3>Elektrische kachels</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${heaters.map(heatTile).join("")}</div></div>`:""}`;
 }
 
 function priceChart(h, W=1000){

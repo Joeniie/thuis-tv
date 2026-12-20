@@ -87,7 +87,8 @@
               "heat_advice": "Advies warmtebron",
               "heat_pellet": "Warmteprijs pellet",
               "heat_airco": "Warmteprijs airco",
-              "cop": "COP airco"
+              "cop": "COP airco",
+              "heaters": "Elektrische kachels"
             }
           },
           "weer": {
