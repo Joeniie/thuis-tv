@@ -6,13 +6,25 @@ Een ambient TV-dashboard voor Home Assistant: een Hollandse polder die meekleurt
 
 **Scènes:** overzicht met NOS-koppen, weer, afval & beveiliging · comfort (pelletkachel/airco, warmteprijs) · weer (KNMI, 7 dagen) · buienradar · thuisbatterij · stroom & kosten · prijzen vandaag & morgen (Nord Pool) · zon & verbruik per uur · zon · huishouden (afval, robotstofzuiger, gas, water).
 
+## Thuis Bediening
+
+Een tweede dashboard in dezelfde stijl om je huis te bedienen, gemaakt voor iPad en Nest Hub. Bovenaan staan vijf tabbladen:
+
+- **Overzicht:** begroeting, weer, snelle acties, NOS-koppen en statustegels. Tik op een tegel om naar het bijbehorende tabblad te gaan.
+- **Licht:** alle lampen, automatisch gegroepeerd per ruimte, met de scènes van die ruimte. Tik om aan of uit te zetten, veeg over een lamp om te dimmen.
+- **Klimaat:** gewenste temperatuur, pelletkachel, airco, radiatoren en je schakelaars voor de verwarming.
+- **Energie:** live stromen, de modus van de thuisbatterij, de stroomprijs van vandaag en morgen, en de dagtotalen.
+- **Beveiliging:** voordeur (ontgrendelen vraagt een tweede tik), alarm, camera's, screens, robotstofzuiger, deuren en ramen.
+
+Welke snelle acties, schakelaars, camera's en screens erop staan, kies je onder **Configureren → Bedieningsdashboard**.
+
 ## Installatie (HACS)
 
 1. HACS → ⋮ → **Aangepaste repositories** → `https://github.com/Joeniie/thuis-tv`, type **Integratie**.
 2. Installeer **Thuis TV** en herstart Home Assistant.
 3. Instellingen → Apparaten & diensten → **Integratie toevoegen** → *Thuis TV*.
 
-Daarna staat **Thuis TV** in de zijbalk. Dat dashboard wordt door de integratie zelf aangemaakt, en de kaart wordt automatisch als resource toegevoegd. Je hebt geen token nodig.
+Daarna staan **Thuis TV** en **Thuis Bediening** in de zijbalk. Dat dashboard wordt door de integratie zelf aangemaakt, en de kaart wordt automatisch als resource toegevoegd. Je hebt geen token nodig.
 
 ## Instellen
 
@@ -43,3 +55,7 @@ Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Alg
 ## Kaart los gebruiken
 
 De kaart werkt ook in je eigen dashboards: `type: custom:thuis-tv-card`. Met `demo: true` toont hij voorbeelddata. Met `options:` kun je per kaart instellingen overschrijven, bijvoorbeeld `options: {scene_seconds: 30}`.
+
+## Ontwikkelen
+
+De kaarten worden gebouwd uit `src/` met `python3 tools/build.py`. Bewerk `frontend/thuis-tv.js` dus niet met de hand.

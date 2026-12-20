@@ -33,7 +33,7 @@ from .const import (
     flatten,
 )
 from .news import NewsFeed
-from .dashboard import async_register_dashboard, async_remove_dashboard, async_ensure_resource
+from .dashboard import async_ensure_resource, async_register_dashboards, async_remove_dashboards
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,7 +86,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Dashboard, kaart-resource en cast-bewaking starten."""
     await async_ensure_resource(hass, f"{CARD_URL}?v={VERSION}")
     house = flatten(dict(entry.options)).get("house_name") or "Thuis"
-    async_register_dashboard(hass, title=f"{str(house).title()} TV")
+    async_register_dashboards(hass, str(house).title())
 
     opts = flatten(dict(entry.options))
     feed = NewsFeed(hass, str(opts.get("news_feed") or "") if opts.get("news_count") else "")
@@ -107,7 +107,7 @@ async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    async_remove_dashboard(hass)
+    async_remove_dashboards(hass)
     return True
 
 

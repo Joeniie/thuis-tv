@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
 CARD_URL = f"{URL_BASE}/{CARD_FILE}"
 DASHBOARD_URL_PATH = "thuis-tv"
 VIEW_PATH = "tv"
+CONTROL_URL_PATH = "thuis-bediening"
+CONTROL_VIEW_PATH = "bediening"
 
 # Chromecast app-ID's
 CAST_APP_HA = "A078F6B0"  # Home Assistant Lovelace
@@ -42,6 +44,14 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     # Nieuws
     ("nieuws", "news_feed", "text_opt", "https://feeds.nos.nl/nosnieuwsalgemeen"),
     ("nieuws", "news_count", "number:0:8:1", 6),
+    # Bediening (tweede dashboard)
+    ("bediening", "quick_actions", "entities", ["scene.verlichting_normaal", "scene.verlichting_helder", "scene.duidelijk", "script.verlichting_veranda_aan", "input_boolean.slaap_mode", "script.skyradio"]),
+    ("bediening", "climate_toggles", "entities", ["input_boolean.verwarming_automatisch_wijzigen", "input_boolean.pelletkachel_schema_negeren", "input_boolean.cv_radiatoren_aan_uit", "input_boolean.verwarming_handmatig_uit", "input_boolean.vakantie_modus"]),
+    ("bediening", "climate_scripts", "entities", ["script.cv_radiatoren_maximaal_1_uur"]),
+    ("bediening", "energy_toggles", "entities", ["input_boolean.batterij_nachtontlading", "input_boolean.emhass_batterijbesturing"]),
+    ("bediening", "cameras", "entities", []),
+    ("bediening", "covers", "entities", []),
+    ("bediening", "light_exclude", "entities", []),
     # Casten
     ("casten", "cast_target", "media_player", ""),
     ("casten", "keep_alive", "bool", True),

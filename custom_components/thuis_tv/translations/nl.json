@@ -39,6 +39,18 @@
               "news_count": "Aantal koppen op het overzicht"
             }
           },
+          "bediening": {
+            "name": "Bedieningsdashboard",
+            "data": {
+              "quick_actions": "Snelle acties op het overzicht (scènes, scripts, schakelaars)",
+              "climate_toggles": "Schakelaars op Klimaat",
+              "climate_scripts": "Knoppen op Klimaat (scripts)",
+              "energy_toggles": "Schakelaars op Energie",
+              "cameras": "Camera's (leeg = alle)",
+              "covers": "Screens/rolluiken (leeg = alle)",
+              "light_exclude": "Lampen verbergen"
+            }
+          },
           "casten": {
             "name": "Casten",
             "data": {

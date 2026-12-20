@@ -1,8 +1,11 @@
-/*! Thuis TV kaart v0.2.1 — https://github.com/Joeniie/thuis-tv */
-const THUIS_TV_VERSION = "0.2.1";
-const THUIS_TV_DEFAULTS = {"houseName": "THUIS", "sceneSeconds": 16, "scenes": ["welkom", "comfort", "weer", "radar", "batterij", "stroom", "prijzen", "zonverbruik", "zon", "huis"], "batteryKwh": 7.0, "nordpoolEntry": "01KVB0E8BTRC2WXTD23Y4DX27B", "nordpoolArea": "NL", "fallbackSurcharge": 0.164, "newsFeed": "https://feeds.nos.nl/nosnieuwsalgemeen", "newsCount": 6, "castTarget": "", "keepAlive": true, "activeEntity": "", "lock": "lock.voordeur", "lockBatt": "sensor.voordeur_batterij", "alarm": "alarm_control_panel.thuis_security_mode", "doorsOpen": "sensor.deuren_open", "lightsOn": "sensor.verlichting_status", "vacation": "input_boolean.vakantie_modus", "persons": [], "tempIn": "sensor.pelletkachel_air_temperature", "tempOut": "sensor.knmi_temperatuur", "target": "input_number.gewenste_kamertemperatuur", "pellet": "climate.pelletkachel", "pelletStatus": "sensor.pelletkachel_status", "pelletPower": "number.pelletkachel_power", "airco": "climate.air_conditioning_huiskamer", "radiators": ["climate.radiator_huiskamer", "climate.radiator_gang", "climate.radiator_badkamer", "climate.radiator_slaapkamer", "climate.radiator_slaapkamer_gasten", "climate.radiator_zolder"], "heatAdvice": "sensor.meterkast_smart_house_heating_pellet_recommended_source", "heatPellet": "sensor.meterkast_smart_house_heating_pellet_boiler_heat_price", "heatAirco": "sensor.meterkast_smart_house_heating_pellet_heat_pump_airco_heat_price", "cop": "sensor.meterkast_smart_house_heating_pellet_estimated_cop", "weather": "weather.knmi_thuis", "weatherAlt": "weather.openweathermap", "knmiText": "sensor.knmi_weersverwachting", "knmiCode": "sensor.knmi_weercode", "knmiWarn": "binary_sensor.knmi_waarschuwing", "humidity": "sensor.knmi_luchtvochtigheid", "wind": "sensor.openweathermap_wind_speed", "windDir": "sensor.openweathermap_wind_bearing", "feels": "sensor.openweathermap_feels_like_temperature", "pressure": "sensor.openweathermap_pressure", "cloudCover": "sensor.openweathermap_cloud_coverage", "rainChance": "sensor.regenkans_1d", "rainToday": "sensor.knmi_neerslag_vandaag", "rain2h": "sensor.neerslagverwachting_totaal", "radar": "camera.buienradar", "stook": "sensor.stookwijzer_advies_code", "soc": "sensor.anker_solix_solarbank_max_ac_526_soc", "battIn": "sensor.anker_solix_solarbank_max_ac_526_laadvermogen_van_de_batterij", "battOut": "sensor.anker_solix_solarbank_max_ac_526_ontlaadvermogen_van_de_batterij", "battMode": "select.anker_solix_solarbank_max_ac_526_bedrijfsmodus_apparaat_werkt_in_externe_modus", "battStatus": "sensor.anker_solix_solarbank_max_ac_526_apparaatstatus", "battFull": "sensor.batterij_batterij_vol_over", "battEmpty": "sensor.batterij_batterij_leeg_over", "battValDay": "sensor.batterij_waarde_vandaag", "battValMonth": "sensor.batterij_waarde_deze_maand", "battValTotal": "sensor.batterij_waarde_totaal", "load": "sensor.werkelijk_huisverbruik", "gridImport": "sensor.power_consumed", "gridExport": "sensor.power_produced", "solarNow": "sensor.solaredge_zolder_ac_power", "priceNow": "sensor.nextenergy_huidige_prijs", "priceBase": "sensor.nord_pool_nl_huidige_prijs", "priceFeed": "sensor.nextenergy_terugleverprijs", "gasPrice": "sensor.nextenergy_gasprijs", "co2": "sensor.electricity_maps_co2_intensiteit", "fossil": "sensor.electricity_maps_elektriciteitsnet_percentage_fossiele_brandstoffen", "powerToday": "sensor.stroom_vandaag", "gasToday": "sensor.gas_vandaag", "waterToday": "sensor.water_vandaag", "feedToday": "sensor.teruglevering_vandaag_tot", "selfUse": "sensor.zelfconsumptie_percentage", "fcToday": ["sensor.energy_production_today_2", "sensor.energy_production_today_3"], "fcTomorrow": ["sensor.energy_production_tomorrow_2", "sensor.energy_production_tomorrow_3"], "statsImport": ["sensor.energy_consumed_tariff_1", "sensor.energy_consumed_tariff_2"], "statsExport": ["sensor.energy_produced_tariff_1", "sensor.energy_produced_tariff_2"], "statsSolar": ["sensor.solaredge_zolder_ac_energy_kwh"], "statsBattIn": ["sensor.anker_solix_solarbank_max_ac_526_laadenergie_van_de_batterij"], "statsBattOut": ["sensor.anker_solix_solarbank_max_ac_526_ontlaadenergie_van_de_batterij"], "sun": "sun.sun", "sunRise": "sensor.sun_next_rising", "sunSet": "sensor.sun_next_setting", "sunElev": "sensor.sun_solar_elevation", "sunAzimuth": "sensor.sun_solar_azimuth", "wasteNext": "sensor.hvc_eerstvolgende", "wasteTomorrow": "sensor.hvc_morgen", "wasteGft": "sensor.hvc_gft", "wastePmd": "sensor.hvc_pmd", "wastePapier": "sensor.hvc_papier", "vacuum": "vacuum.roborock_s6_maxv", "vacuumLast": "sensor.roborock_s6_maxv_einde_laatste_schoonmaak", "vacuumBatt": "sensor.roborock_s6_maxv_batterij"};
+/*! Thuis TV kaarten v0.3.0 — https://github.com/Joeniie/thuis-tv
+ *  GEGENEREERD door tools/build.py uit src/ — niet met de hand bewerken. */
+const THUIS_TV_VERSION = "0.3.0";
+const THUIS_TV_DEFAULTS = {"houseName": "THUIS", "sceneSeconds": 16, "scenes": ["welkom", "comfort", "weer", "radar", "batterij", "stroom", "prijzen", "zonverbruik", "zon", "huis"], "batteryKwh": 7.0, "nordpoolEntry": "01KVB0E8BTRC2WXTD23Y4DX27B", "nordpoolArea": "NL", "fallbackSurcharge": 0.164, "newsFeed": "https://feeds.nos.nl/nosnieuwsalgemeen", "newsCount": 6, "quickActions": ["scene.verlichting_normaal", "scene.verlichting_helder", "scene.duidelijk", "script.verlichting_veranda_aan", "input_boolean.slaap_mode", "script.skyradio"], "climateToggles": ["input_boolean.verwarming_automatisch_wijzigen", "input_boolean.pelletkachel_schema_negeren", "input_boolean.cv_radiatoren_aan_uit", "input_boolean.verwarming_handmatig_uit", "input_boolean.vakantie_modus"], "climateScripts": ["script.cv_radiatoren_maximaal_1_uur"], "energyToggles": ["input_boolean.batterij_nachtontlading", "input_boolean.emhass_batterijbesturing"], "cameras": [], "covers": [], "lightExclude": [], "castTarget": "", "keepAlive": true, "activeEntity": "", "lock": "lock.voordeur", "lockBatt": "sensor.voordeur_batterij", "alarm": "alarm_control_panel.thuis_security_mode", "doorsOpen": "sensor.deuren_open", "lightsOn": "sensor.verlichting_status", "vacation": "input_boolean.vakantie_modus", "persons": [], "tempIn": "sensor.pelletkachel_air_temperature", "tempOut": "sensor.knmi_temperatuur", "target": "input_number.gewenste_kamertemperatuur", "pellet": "climate.pelletkachel", "pelletStatus": "sensor.pelletkachel_status", "pelletPower": "number.pelletkachel_power", "airco": "climate.air_conditioning_huiskamer", "radiators": ["climate.radiator_huiskamer", "climate.radiator_gang", "climate.radiator_badkamer", "climate.radiator_slaapkamer", "climate.radiator_slaapkamer_gasten", "climate.radiator_zolder"], "heatAdvice": "sensor.meterkast_smart_house_heating_pellet_recommended_source", "heatPellet": "sensor.meterkast_smart_house_heating_pellet_boiler_heat_price", "heatAirco": "sensor.meterkast_smart_house_heating_pellet_heat_pump_airco_heat_price", "cop": "sensor.meterkast_smart_house_heating_pellet_estimated_cop", "weather": "weather.knmi_thuis", "weatherAlt": "weather.openweathermap", "knmiText": "sensor.knmi_weersverwachting", "knmiCode": "sensor.knmi_weercode", "knmiWarn": "binary_sensor.knmi_waarschuwing", "humidity": "sensor.knmi_luchtvochtigheid", "wind": "sensor.openweathermap_wind_speed", "windDir": "sensor.openweathermap_wind_bearing", "feels": "sensor.openweathermap_feels_like_temperature", "pressure": "sensor.openweathermap_pressure", "cloudCover": "sensor.openweathermap_cloud_coverage", "rainChance": "sensor.regenkans_1d", "rainToday": "sensor.knmi_neerslag_vandaag", "rain2h": "sensor.neerslagverwachting_totaal", "radar": "camera.buienradar", "stook": "sensor.stookwijzer_advies_code", "soc": "sensor.anker_solix_solarbank_max_ac_526_soc", "battIn": "sensor.anker_solix_solarbank_max_ac_526_laadvermogen_van_de_batterij", "battOut": "sensor.anker_solix_solarbank_max_ac_526_ontlaadvermogen_van_de_batterij", "battMode": "select.anker_solix_solarbank_max_ac_526_bedrijfsmodus_apparaat_werkt_in_externe_modus", "battStatus": "sensor.anker_solix_solarbank_max_ac_526_apparaatstatus", "battFull": "sensor.batterij_batterij_vol_over", "battEmpty": "sensor.batterij_batterij_leeg_over", "battValDay": "sensor.batterij_waarde_vandaag", "battValMonth": "sensor.batterij_waarde_deze_maand", "battValTotal": "sensor.batterij_waarde_totaal", "load": "sensor.werkelijk_huisverbruik", "gridImport": "sensor.power_consumed", "gridExport": "sensor.power_produced", "solarNow": "sensor.solaredge_zolder_ac_power", "priceNow": "sensor.nextenergy_huidige_prijs", "priceBase": "sensor.nord_pool_nl_huidige_prijs", "priceFeed": "sensor.nextenergy_terugleverprijs", "gasPrice": "sensor.nextenergy_gasprijs", "co2": "sensor.electricity_maps_co2_intensiteit", "fossil": "sensor.electricity_maps_elektriciteitsnet_percentage_fossiele_brandstoffen", "powerToday": "sensor.stroom_vandaag", "gasToday": "sensor.gas_vandaag", "waterToday": "sensor.water_vandaag", "feedToday": "sensor.teruglevering_vandaag_tot", "selfUse": "sensor.zelfconsumptie_percentage", "fcToday": ["sensor.energy_production_today_2", "sensor.energy_production_today_3"], "fcTomorrow": ["sensor.energy_production_tomorrow_2", "sensor.energy_production_tomorrow_3"], "statsImport": ["sensor.energy_consumed_tariff_1", "sensor.energy_consumed_tariff_2"], "statsExport": ["sensor.energy_produced_tariff_1", "sensor.energy_produced_tariff_2"], "statsSolar": ["sensor.solaredge_zolder_ac_energy_kwh"], "statsBattIn": ["sensor.anker_solix_solarbank_max_ac_526_laadenergie_van_de_batterij"], "statsBattOut": ["sensor.anker_solix_solarbank_max_ac_526_ontlaadenergie_van_de_batterij"], "sun": "sun.sun", "sunRise": "sensor.sun_next_rising", "sunSet": "sensor.sun_next_setting", "sunElev": "sensor.sun_solar_elevation", "sunAzimuth": "sensor.sun_solar_azimuth", "wasteNext": "sensor.hvc_eerstvolgende", "wasteTomorrow": "sensor.hvc_morgen", "wasteGft": "sensor.hvc_gft", "wastePmd": "sensor.hvc_pmd", "wastePapier": "sensor.hvc_papier", "vacuum": "vacuum.roborock_s6_maxv", "vacuumLast": "sensor.roborock_s6_maxv_einde_laatste_schoonmaak", "vacuumBatt": "sensor.roborock_s6_maxv_batterij"};
 const THUIS_TV_CSS = "\n:host{\n  --ink:#f4f6f8; --dim:rgba(235,242,248,.62); --faint:rgba(235,242,248,.38);\n  --glass:rgba(10,20,32,.46); --glass2:rgba(14,28,44,.62); --line:rgba(255,255,255,.12);\n  --green:#7fe0a8; --amber:#ffc65c; --red:#ff7a6b; --blue:#7cc4ff; --violet:#b9a2ff; --sun:#ffd35c;\n}\n*{box-sizing:border-box;margin:0;padding:0}\n:host{display:block;position:relative;width:100%;overflow:hidden;background:#000;font-family:Inter,Roboto,\"Segoe UI\",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none}\n#wrap{position:absolute;inset:0;overflow:hidden}\n#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:#0b1622}\n#sky{position:absolute;inset:0;width:100%;height:100%}\n#mill{position:absolute;left:0;top:0;pointer-events:none}\n#rotor{animation:spin 12s linear infinite;will-change:transform}\n@keyframes spin{to{transform:rotate(360deg)}}\n.clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n.cloud{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(28px);animation:drift linear infinite}\n@keyframes drift{from{transform:translateX(-600px)}to{transform:translateX(2600px)}}\n#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.25) 62%,rgba(0,0,0,.62) 100%),radial-gradient(120% 90% at 30% 60%,rgba(0,0,0,.25),transparent 70%)}\n#ui{position:absolute;inset:0;transition:transform 4s ease}\n\n/* top bar */\n#brand{position:absolute;left:64px;top:48px;display:flex;align-items:center;gap:16px}\n#brand .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#3b8ee8,#55d0c4);display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}\n#brand .t1{font-size:17px;letter-spacing:.22em;font-weight:700}\n#brand .t2{font-size:12px;letter-spacing:.24em;color:var(--dim);margin-top:3px}\n#live{margin-left:10px;font-size:12px;font-weight:800;letter-spacing:.16em;padding:4px 10px;border-radius:6px;background:#e0413b;display:flex;gap:7px;align-items:center}\n#live.off{background:#6b7480}\n#live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s infinite}\n@keyframes blink{50%{opacity:.25}}\n#clock{position:absolute;right:64px;top:40px;text-align:right}\n#clock .time{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1}\n#clock .date{font-size:17px;letter-spacing:.2em;color:var(--dim);margin-top:8px;text-transform:uppercase}\n\n/* scenes */\n.scene{position:absolute;left:64px;right:64px;top:150px;bottom:120px;opacity:0;transform:translateY(18px) scale(.995);transition:opacity 1.4s ease,transform 1.4s ease;pointer-events:none}\n.scene.on{opacity:1;transform:none}\n.kicker{font-size:14px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase;font-weight:600;margin-bottom:10px}\n.h{font-size:66px;font-weight:700;letter-spacing:-.02em;line-height:1.05;text-shadow:0 2px 24px rgba(0,0,0,.35)}\n.h em{font-style:normal;color:var(--accent,var(--green))}\n.sub{font-size:22px;color:var(--dim);margin-top:12px;max-width:900px;line-height:1.4}\n.grid{display:grid;gap:16px}\n.tile{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:20px 22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n.tile .l{font-size:12.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;font-weight:700}\n.tile .v{font-size:38px;font-weight:700;margin-top:8px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.tile .v small{font-size:20px;color:var(--dim);font-weight:600;margin-left:4px}\n.tile .n{font-size:15px;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)} .cool{color:var(--blue)}\n.big{font-size:190px;font-weight:300;letter-spacing:-.05em;line-height:.9}\n.big sup{font-size:90px;vertical-align:top;margin-left:4px}\n.bar{position:absolute;left:0;right:0;bottom:0;background:var(--glass2);border:1px solid var(--line);border-radius:18px;padding:18px 24px;display:flex;align-items:center;gap:28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n.bar .l{font-size:12.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;font-weight:700}\n.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:16px;font-weight:600}\n.dot{width:10px;height:10px;border-radius:50%;display:inline-block}\nsvg text{font-family:inherit}\n\n/* ticker */\n#ticker{position:absolute;left:0;right:0;bottom:0;height:56px;background:rgba(6,12,20,.78);border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden}\n#ticker .tag{flex:none;height:100%;display:flex;align-items:center;padding:0 22px;background:#1f6fd1;font-weight:800;letter-spacing:.18em;font-size:15px;z-index:2}\n#tickwrap{flex:1;overflow:hidden;height:100%;position:relative}\n#tick{position:absolute;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;font-size:19px;will-change:transform}\n#tick span{padding:0 22px}\n#tick b{color:var(--blue);font-weight:700;margin-right:8px;letter-spacing:.06em}\n#tick .sep{color:var(--faint);padding:0}\n#progress{position:absolute;left:0;bottom:56px;height:3px;background:var(--blue);opacity:.75;width:0}\n#dots{position:absolute;right:64px;bottom:76px;display:flex;gap:8px}\n#dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .4s}\n#dots i.on{background:#fff;width:22px;border-radius:4px}\n#paused{position:absolute;left:64px;bottom:76px;font-size:14px;letter-spacing:.2em;color:var(--amber);display:none}\n#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass2);border:1px solid var(--line);border-radius:20px;padding:36px 44px;max-width:1100px;font-size:22px;line-height:1.5;display:none;z-index:10}\n#msg code{background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:19px}\n";
 const THUIS_TV_MARKUP = "<div id=\"wrap\"><div id=\"stage\">\n  <canvas id=\"sky\" width=\"1920\" height=\"1080\"></canvas>\n  <svg id=\"mill\" viewBox=\"0 0 1920 1080\" width=\"1920\" height=\"1080\"><g transform=\"translate(1010 628)\"><g id=\"rotor\"><g transform=\"rotate(0)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(90)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(180)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(270)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><circle r=\"6\"/></g></g></svg>\n  <div class=\"clouds\" id=\"clouds\"></div>\n  <div id=\"shade\"></div>\n  <div id=\"ui\">\n    <div id=\"brand\">\n      <div class=\"logo\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/></svg></div>\n      <div><div class=\"t1\" id=\"brandName\">THUIS</div><div class=\"t2\">HOME ASSISTANT</div></div>\n      <div id=\"live\"><i></i>LIVE</div>\n    </div>\n    <div id=\"clock\"><div class=\"time\" id=\"time\">--:--</div><div class=\"date\" id=\"date\"></div></div>\n    <div id=\"scenes\"></div>\n    <div id=\"dots\"></div>\n    <div id=\"paused\">\u23f8 GEPAUZEERD</div>\n    <div id=\"progress\"></div>\n  </div>\n  <div id=\"ticker\"><div class=\"tag\">THUIS</div><div id=\"tickwrap\"><div id=\"tick\"></div></div></div>\n  <div id=\"msg\"></div>\n</div>\n</div>";
+const THUIS_BEDIENING_CSS = "/* ---------- Bediening: extra stijlen bovenop de TV-stijl ---------- */\n#sky{object-fit:cover}\n#topbar{position:absolute;left:40px;right:40px;top:26px;height:78px;display:flex;align-items:center;gap:24px}\n#topbar #brand{position:static}\n#topbar #clock{position:static;margin-left:auto;text-align:right}\n#topbar #clock .time{font-size:46px}\n#topbar #clock .date{font-size:13px;margin-top:4px}\n#tabs{display:flex;gap:6px;background:rgba(10,20,32,.5);border:1px solid var(--line);border-radius:999px;padding:6px;margin-left:28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n#tabs button{all:unset;cursor:pointer;padding:13px 24px;border-radius:999px;font-size:18px;font-weight:650;color:var(--dim);display:flex;align-items:center;gap:9px;transition:background .25s,color .25s}\n#tabs button svg{width:20px;height:20px}\n#tabs button.on{background:rgba(255,255,255,.16);color:#fff}\n#content{position:absolute;left:40px;right:40px;top:122px;bottom:66px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:12px}\n#content::-webkit-scrollbar{display:none}\n.page{animation:pagein .45s ease}\n@keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}\n.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:22px 24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n.card h3{font-size:14px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase;font-weight:750;margin-bottom:14px;display:flex;align-items:center;gap:12px}\n.card h3 .spacer{flex:1}\n.row{display:flex;gap:16px;align-items:center}\n.cols{display:grid;gap:18px}\n.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 22px;border-radius:16px;background:rgba(255,255,255,.1);font-size:18px;font-weight:650;color:#fff;transition:background .2s,transform .1s;white-space:nowrap}\n.btn:active{transform:scale(.96)}\n.btn.on{background:rgba(127,224,168,.22);color:var(--green)}\n.btn.warn{background:rgba(255,198,92,.2);color:var(--amber)}\n.btn.bad{background:rgba(255,122,107,.22);color:var(--red)}\n.btn.round{width:64px;min-height:64px;padding:0;border-radius:50%;font-size:30px;font-weight:400}\n.btn.small{min-height:44px;padding:0 16px;font-size:15px;border-radius:12px}\n.btn svg{width:22px;height:22px}\n.seg{display:flex;background:rgba(255,255,255,.07);border-radius:16px;padding:5px;gap:4px;flex-wrap:wrap}\n.seg .btn{min-height:50px;background:transparent;font-size:16px;padding:0 16px}\n.seg .btn.on{background:rgba(255,255,255,.18);color:#fff}\n.chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}\n.chips::-webkit-scrollbar{display:none}\n.chip{all:unset;cursor:pointer;flex:none;padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.09);font-size:16px;font-weight:600;white-space:nowrap}\n.chip:active{background:rgba(255,255,255,.22)}\n.light{position:relative;overflow:hidden;cursor:pointer;border-radius:16px;background:rgba(255,255,255,.07);padding:16px 18px;min-height:86px;touch-action:pan-y;user-select:none}\n.light .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,211,92,.38),rgba(255,211,92,.2));transition:width .3s}\n.light.on{background:rgba(255,211,92,.1)}\n.light .nm{position:relative;font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.light .pc{position:relative;font-size:14px;color:var(--dim);margin-top:5px}\n.light.off .pc{color:var(--faint)}\n.light.na{opacity:.38}\n.light .ic{position:absolute;right:14px;top:14px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12)}\n.light.on .ic{background:#ffd35c;box-shadow:0 0 18px #ffd35c}\n.switch{all:unset;cursor:pointer;width:66px;height:38px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;flex:none;transition:background .25s}\n.switch::after{content:\"\";position:absolute;left:4px;top:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:transform .25s}\n.switch.on{background:var(--green)}\n.switch.on::after{transform:translateX(28px)}\n.toggle-row{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}\n.toggle-row:first-of-type{border-top:0}\n.toggle-row .t{flex:1;font-size:18px;font-weight:600}\n.toggle-row .s{font-size:14px;color:var(--faint)}\n.stepper{display:flex;align-items:center;gap:18px}\n.stepper .val{font-size:54px;font-weight:300;min-width:150px;text-align:center;letter-spacing:-.02em}\n.stepper .val small{font-size:24px;color:var(--dim)}\n.cam{position:relative;border-radius:18px;overflow:hidden;background:#0c1724;aspect-ratio:16/9;cursor:pointer;border:1px solid var(--line)}\n.cam img{width:100%;height:100%;object-fit:cover;display:block}\n.cam .lbl{position:absolute;left:12px;bottom:10px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.55);font-size:15px;font-weight:650}\n.cam .na{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-size:16px}\n#overlay{position:absolute;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:60px}\n#overlay.on{display:flex}\n#overlay img{max-width:100%;max-height:100%;border-radius:18px}\n#overlay .close{position:absolute;right:40px;top:30px}\n#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:rgba(20,30,44,.95);border:1px solid var(--line);padding:16px 26px;border-radius:16px;font-size:18px;opacity:0;transition:all .3s;z-index:30;pointer-events:none}\n#toast.on{opacity:1;transform:translateX(-50%)}\n#toast.err{border-color:rgba(255,122,107,.6)}\n.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}\n.flow .tile .v{font-size:34px}\n.news-item{display:flex;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}\n.news-item:first-of-type{border-top:0}\n.news-item .ago{width:64px;flex:none;text-align:right;font-size:14px;color:var(--faint);font-weight:600}\n.news-item .tt{font-size:19px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.tile.tap{cursor:pointer}\n.tile.tap:active{transform:scale(.98)}\n.empty{color:var(--faint);font-size:16px;padding:8px 0}\n";
+const THUIS_BEDIENING_MARKUP = "<div id=\"wrap\"><div id=\"stage\">\n  <canvas id=\"sky\" width=\"1920\" height=\"1080\"></canvas>\n  <svg id=\"mill\" viewBox=\"0 0 1920 1080\" width=\"1920\" height=\"1080\"><g transform=\"translate(1010 628)\"><g id=\"rotor\"><g transform=\"rotate(0)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(90)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(180)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(270)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><circle r=\"6\"/></g></g></svg>\n  <div class=\"clouds\" id=\"clouds\"></div>\n  <div id=\"shade\"></div>\n  <div id=\"ui\">\n    <div id=\"topbar\"><div id=\"brand\">\n      <div class=\"logo\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/></svg></div>\n      <div><div class=\"t1\" id=\"brandName\">THUIS</div><div class=\"t2\">HOME ASSISTANT</div></div>\n      <div id=\"live\"><i></i>LIVE</div>\n    </div>\n    <div id=\"tabs\"></div><div id=\"clock\"><div class=\"time\" id=\"time\">--:--</div><div class=\"date\" id=\"date\"></div></div></div>\n    <div id=\"content\"></div>\n  </div>\n  <div id=\"ticker\"><div class=\"tag\">THUIS</div><div id=\"tickwrap\"><div id=\"tick\"></div></div></div>\n  <div id=\"overlay\" data-act=\"closecam\"></div><div id=\"toast\"></div>\n</div>\n</div>";
 
 function thuisTvEngine(root, opts, getHass, demoMode) {
 let hass = getHass();
@@ -21,6 +24,7 @@ const CONFIG = {
 let alive = true; const timers = [];
 const every = (f,ms) => { const t=setInterval(f,ms); timers.push(t); return t; };
 const raf = f => { if(alive) requestAnimationFrame(f); };
+
 /* ===================== helpers ===================== */
 const $ = s => root.querySelector(s);
 const S = {};                          // entity states
@@ -573,6 +577,7 @@ async function refreshData(){
   }catch(e){ console.warn("thuis-tv statistiek",e); }
   buildTicker();
 }
+
 let renderQueued=false;
 function onHass(h){
   hass=h; const live=$("#live"); if(live) live.classList.toggle("off", !(h&&h.connected!==false));
@@ -593,7 +598,950 @@ function stop(){ alive=false; timers.forEach(clearInterval); document.removeEven
 return {start, stop, onHass, fit};
 }
 
-class ThuisTvCard extends HTMLElement {
+function thuisBedieningEngine(root, opts, getHass, demoMode) {
+let hass = getHass();
+const camel = k => k.replace(/_([a-z0-9])/g,(m,c)=>c.toUpperCase());
+const O = {...THUIS_TV_DEFAULTS};
+for (const [k,v] of Object.entries(opts||{})) O[camel(k)] = v;
+const E = O;
+E.waste = {GFT:O.wasteGft, PMD:O.wastePmd, Papier:O.wastePapier};
+E.persons = O.persons||[]; E.radiators = O.radiators||[]; E.fcToday = O.fcToday||[]; E.fcTomorrow = O.fcTomorrow||[];
+const CONFIG = {
+  houseName: O.houseName||"THUIS", sceneSeconds: Math.max(5, +O.sceneSeconds||16), scenes: O.scenes,
+  nordpoolEntry: O.nordpoolEntry, nordpoolArea: O.nordpoolArea||"NL", fallbackSurcharge: +O.fallbackSurcharge||0,
+  batteryKwh: +O.batteryKwh||7, newsCount: O.newsCount==null?6:+O.newsCount,
+  stats: { imp:O.statsImport||[], exp:O.statsExport||[], solar:O.statsSolar||[], bIn:O.statsBattIn||[], bOut:O.statsBattOut||[] },
+};
+let alive = true; const timers = [];
+const every = (f,ms) => { const t=setInterval(f,ms); timers.push(t); return t; };
+const raf = f => { if(alive) requestAnimationFrame(f); };
+
+/* ===================== helpers ===================== */
+const $ = s => root.querySelector(s);
+const S = {};                          // entity states
+let prices = null, forecast = null, hourly = null, connected = false, demo = false, news = [];
+const ent = id => { if(!id) return undefined; if(demo) return S[id]; const o=hass&&hass.states[id]; return o?{s:o.state,a:o.attributes}:undefined; };
+const st = id => { const e=ent(id); return e?e.s:undefined; };
+const at = (id,k) => { const e=ent(id); return e&&e.a?e.a[k]:undefined; };
+const ok = v => v !== undefined && v !== null && v !== "unavailable" && v !== "unknown" && v !== "" && v !== "None";
+const num = id => { const v = parseFloat(st(id)); return isFinite(v) ? v : null; };
+const sum = ids => { let t = 0, any = false; ids.forEach(i => { const v = num(i); if (v !== null) { t += v; any = true; } }); return any ? t : null; };
+const nl = (v,d=1) => v===null||v===undefined||!isFinite(v) ? "–" : v.toLocaleString("nl-NL",{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur = (v,d=2) => v===null||!isFinite(v) ? "–" : "€" + nl(v,d);
+const watt = w => w===null ? "–" : Math.abs(w) >= 1000 ? nl(w/1000,2)+"<small>kW</small>" : Math.round(w)+"<small>W</small>";
+const pad = n => String(n).padStart(2,"0");
+const hhmm = d => pad(d.getHours())+":"+pad(d.getMinutes());
+const DAYS = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
+const MONTHS = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tile = (l,v,n="",cls="") => { const plain=String(v).replace(/<small>.*?<\/small>/g,"").replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g,"x"); const fs=plain.length>13?24:plain.length>10?30:0; return `<div class="tile"><div class="l">${l}</div><div class="v ${cls}"${fs?` style="font-size:${fs}px;padding-top:${(38-fs)/2}px"`:""}>${v}</div>${n?`<div class="n">${n}</div>`:""}</div>`; };
+function greet(){ const h=new Date().getHours(); return h<6?"Goedenacht":h<12?"Goedemorgen":h<18?"Goedemiddag":"Goedenavond"; }
+function parseNLDate(s){ const m=/(\d{1,2})-(\d{1,2})-(\d{4})/.exec(s||""); return m?new Date(+m[3],+m[2]-1,+m[1]):null; }
+function dayWord(d){ if(!d) return "–"; const t=new Date(); t.setHours(0,0,0,0); const diff=Math.round((d-t)/864e5);
+  return diff===0?"vandaag":diff===1?"morgen":diff<7?DAYS[d.getDay()]:d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3); }
+
+/* ===================== weather icons ===================== */
+function wIcon(c,size=64){
+  const sun=`<circle cx="32" cy="30" r="11" fill="#ffd35c"/><g stroke="#ffd35c" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${32+Math.cos(r)*17}" y1="${30+Math.sin(r)*17}" x2="${32+Math.cos(r)*22}" y2="${30+Math.sin(r)*22}"/>`}).join("")}</g>`;
+  const moon=`<path d="M38 14a16 16 0 1 0 12 26A13 13 0 0 1 38 14z" fill="#dfe8ff"/>`;
+  const cl=(x=0,y=0,f="#e8eef5")=>`<path transform="translate(${x} ${y})" d="M20 48h26a10 10 0 0 0 0-20 14 14 0 0 0-27-2A9 9 0 0 0 20 48z" fill="${f}"/>`;
+  const drops=n=>`<g stroke="#7cc4ff" stroke-width="3" stroke-linecap="round">${Array.from({length:n},(_,i)=>`<line x1="${24+i*8}" y1="52" x2="${21+i*8}" y2="60"/>`).join("")}</g>`;
+  let b;
+  switch(c){
+    case "sunny": b=sun; break;
+    case "clear-night": b=moon; break;
+    case "partlycloudy": b=`<g transform="translate(-8 -6) scale(.8)">${sun}</g>`+cl(4,2); break;
+    case "cloudy": b=cl(-6,-6,"#aab6c4")+cl(4,2); break;
+    case "fog": b=cl(0,-6)+`<g stroke="#cfd8e3" stroke-width="3" stroke-linecap="round"><line x1="14" y1="50" x2="50" y2="50"/><line x1="18" y1="57" x2="46" y2="57"/></g>`; break;
+    case "rainy": b=cl(0,-6)+drops(3); break;
+    case "pouring": b=cl(0,-6,"#aab6c4")+drops(4); break;
+    case "snowy": case "snowy-rainy": b=cl(0,-6)+`<g fill="#fff">${[24,32,40].map(x=>`<circle cx="${x}" cy="56" r="3"/>`).join("")}</g>`; break;
+    case "lightning": case "lightning-rainy": b=cl(0,-8,"#aab6c4")+`<path d="M34 44l-8 12h7l-4 9 11-14h-7l4-7z" fill="#ffd35c"/>`; break;
+    case "windy": case "windy-variant": b=`<g fill="none" stroke="#e8eef5" stroke-width="3.5" stroke-linecap="round"><path d="M8 26h32a7 7 0 1 0-7-7"/><path d="M8 36h42a7 7 0 1 1-7 7"/><path d="M8 46h22"/></g>`; break;
+    default: b=cl(0,-2);
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64">${b}</svg>`;
+}
+const COND = {"sunny":"Zonnig","clear-night":"Helder","partlycloudy":"Half bewolkt","cloudy":"Bewolkt","fog":"Mist","rainy":"Regen","pouring":"Zware regen","snowy":"Sneeuw","snowy-rainy":"Natte sneeuw","lightning":"Onweer","lightning-rainy":"Onweersbuien","windy":"Winderig","windy-variant":"Winderig","hail":"Hagel","exceptional":"Extreem"};
+const windDir = d => d===null?"":["N","NO","O","ZO","Z","ZW","W","NW"][Math.round(d/45)%8];
+const bft = ms => ms===null?null:[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x) === -1 ? 12 : [0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x);
+
+/* ===================== scenes ===================== */
+
+const SCENES = [
+ { id:"welkom", accent:"var(--green)", render(){
+    const lock=st(E.lock), alarm=st(E.alarm), doors=num(E.doorsOpen)||0, lights=num(E.lightsOn);
+    const issues=[];
+    if(lock==="unlocked"||lock==="open") issues.push("voordeur niet op slot");
+    if(doors>0) issues.push(doors===1?"1 deur open":doors+" deuren open");
+    if(st(E.pelletStatus)==="ALARM") issues.push("pelletkachel in storing");
+    if(st(E.knmiWarn)==="on") issues.push("KNMI-waarschuwing");
+    const home=E.persons.filter(p=>st(p)==="home").map(p=>(at(p,"friendly_name")||p.split(".")[1]).replace(/^./,c=>c.toUpperCase()));
+    const alarmTxt={armed_home:"Thuis-modus",armed_away:"Afwezig",armed_night:"Nacht",disarmed:"Uit",triggered:"ALARM"}[alarm]||alarm||"–";
+    const soc=num(E.soc), price=num(E.priceNow);
+    const pst=st(E.pelletStatus);
+    const wE=st(E.weather)&&ok(st(E.weather))?E.weather:E.weatherAlt, wc=st(wE), wt=at(wE,"temperature")??num(E.tempOut);
+    const today=(forecast||[])[0];
+    const nextW=st(E.wasteNext)||"", wm=/(\d{1,2}-\d{1,2}-\d{4}):?\s*(.*)/.exec(nextW), wDate=wm?parseNLDate(wm[1]):null;
+    const fut=(prices||[]).filter(d=>d.t+36e5>Date.now()), lo=fut.length?fut.reduce((a,b)=>b.p<a.p?b:a):null;
+    const row=(icon,label,val)=>`<div style="display:flex;align-items:center;gap:18px;padding:13px 0;border-top:1px solid var(--line)"><div style="width:56px;display:grid;place-items:center">${icon}</div><div style="width:150px;font-size:13px;letter-spacing:.18em;color:var(--faint);font-weight:700;text-transform:uppercase">${label}</div><div style="font-size:24px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${val}</div></div>`;
+    const ago=t=>{ const m=Math.max(0,Math.round((Date.now()-t)/6e4)); return m<1?"zojuist":m<60?m+" min":Math.floor(m/60)+" uur"; };
+    const items=(news||[]).slice(0,CONFIG.newsCount==null?6:CONFIG.newsCount);
+    const binIcon=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffc65c" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`;
+    const boltIcon=`<svg width="34" height="34" viewBox="0 0 24 24" fill="#7fe0a8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`;
+    return `<div style="position:absolute;left:0;top:0;width:${items.length?"880px":"100%"}">
+      <div class="kicker">${esc(CONFIG.houseName.toLowerCase().replace(/^./,c=>c.toUpperCase()))} · overzicht</div>
+      <div class="h">${greet()},<br><em>${home.length?esc(home.join(" & ")):"iedereen"}.</em></div>
+      <div class="sub" style="font-size:28px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues.join(", "))+".":"Alles veilig en rustig."}</div>
+      <div style="margin-top:26px;max-width:860px">
+        ${row(wIcon(wc,48),"Weer",`${nl(wt,0)}° · ${esc(COND[wc]||wc||"–")}${today?` <span style="color:var(--dim);font-weight:500">· vandaag ${nl(today.temperature,0)}°/${nl(today.templow,0)}°${today.precipitation_probability!=null?" · "+today.precipitation_probability+"% regen":""}</span>`:""}`)}
+        ${wm?row(binIcon,"Afval",`${esc(wm[2])} <span style="color:var(--dim);font-weight:500">· ${dayWord(wDate)}</span>`):""}
+        ${lo?row(boltIcon,"Goedkoopst",`${pad(new Date(lo.t).getHours())}:00 <span style="color:var(--dim);font-weight:500">· ${eur(lo.p,3)}/kWh${lo.t>Date.now()+12*36e5?"":""}</span>`):""}
+      </div>
+    </div>
+    ${items.length?`<div class="tile" style="position:absolute;right:0;top:0;width:860px;bottom:150px;padding:22px 26px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><span style="background:#e3001b;color:#fff;font-weight:900;font-size:17px;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span><span class="l">Laatste nieuws</span></div>
+      ${items.map((n,i)=>`<div style="display:flex;gap:18px;align-items:baseline;padding:${i?14:10}px 0;${i?"border-top:1px solid var(--line)":""}">
+        <div style="width:74px;flex:none;font-size:16px;color:var(--faint);font-weight:600;text-align:right">${ago(n.t)}</div>
+        <div style="font-size:${i?23:29}px;font-weight:${i?600:700};line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.title)}</div></div>`).join("")}
+      <div style="position:absolute;right:24px;bottom:16px;font-size:13px;color:var(--faint)">Bron: NOS</div>
+    </div>`:""}
+      <div class="grid" style="grid-template-columns:repeat(6,1fr);position:absolute;left:0;right:0;bottom:0">
+        ${tile("Voordeur", lock==="locked"?"Op slot":lock==="unlocked"?"Open":ok(lock)?esc(lock):"–", ok(st(E.lockBatt))?"Batterij slot "+num(E.lockBatt)+"%":"", lock==="locked"?"ok":"warn")}
+        ${tile("Beveiliging", esc(alarmTxt), "Eufy", alarm==="triggered"?"bad":"ok")}
+        ${tile("Deuren", doors?doors+" open":"Dicht", "Contactsensoren", doors?"warn":"ok")}
+        ${tile("Verlichting", lights!==null?lights+" aan":"–", "lampen in huis")}
+        ${tile("Thuisbatterij", soc!==null?soc+"%":"–", soc!==null?nl(soc/100*CONFIG.batteryKwh,1)+" kWh opgeslagen":"", soc!==null&&soc<15?"warn":"cool")}
+        ${tile("Stroom nu", price!==null?eur(price):"–", ok(pst)?"Kachel: "+esc(pst.toLowerCase()):"per kWh all-in")}
+      </div>`;
+ }},
+ { id:"comfort", accent:"var(--green)", render(){
+    const tin=num(E.tempIn)??at(E.pellet,"current_temperature"), tout=num(E.tempOut), target=num(E.target);
+    const pState=st(E.pellet), pStat=st(E.pelletStatus), aState=st(E.airco);
+    const pelletOn = pState && pState!=="off" && pStat && /WORK|START|IGNI|STAB/i.test(pStat);
+    const aircoOn = aState && aState!=="off" && ok(aState);
+    const source = pelletOn&&aircoOn?"Kachel + airco":pelletOn?"Pelletkachel":aircoOn?"Airco":"Uit";
+    const pp=num(E.heatPellet), pa=num(E.heatAirco), adv=st(E.heatAdvice), cop=num(E.cop);
+    const radsOn=E.radiators.filter(r=>ok(st(r))&&st(r)!=="off").length;
+    const advNL = adv==="Air Conditioning"?"Airco":adv&&/pellet/i.test(adv)?"Pelletkachel":adv;
+    const max=Math.max(pp||0,pa||0,0.01);
+    const diff = tin!==null&&target!==null ? tin-target : null;
+    return `<div class="kicker">Binnenklimaat · woonkamer</div>
+      <div class="h">Comfort, <em>in context.</em></div>
+      <div class="sub">Binnen ${nl(tin,1)}°, buiten ${nl(tout,1)}°. ${diff===null?"":Math.abs(diff)<0.4?"Precies op temperatuur.":diff<0?"Nog "+nl(-diff,1)+"° tot de gewenste temperatuur.":nl(diff,1)+"° boven de gewenste temperatuur."}</div>
+      <div style="display:flex;align-items:flex-end;gap:60px;margin-top:26px">
+        <div><div class="l" style="font-size:13px;letter-spacing:.2em;color:var(--faint);font-weight:700">BINNEN</div><div class="big">${nl(tin,1)}<sup>°</sup></div></div>
+        <div style="padding-bottom:22px"><div class="l" style="font-size:13px;letter-spacing:.2em;color:var(--faint);font-weight:700">BUITEN</div><div style="font-size:84px;font-weight:300;color:var(--dim)">${nl(tout,1)}°</div></div>
+        <div class="grid" style="grid-template-columns:repeat(3,250px);margin-left:auto;padding-bottom:10px">
+          ${tile("Gewenst", nl(target,1)+"°", "input_number")}
+          ${tile("Verwarming", source, pelletOn&&ok(num(E.pelletPower))?"Kachelstand "+num(E.pelletPower):ok(pStat)?"Kachel: "+esc(pStat):"", source==="Uit"?"":"warn")}
+          ${tile("Advies nu", esc(advNL||"–"), cop!==null?"COP airco ≈ "+nl(cop,1):"", "ok")}
+          ${tile("Radiatoren", radsOn+" / "+E.radiators.length, "CV-zones actief")}
+          ${tile("Luchtvocht.", ok(st(E.humidity))?num(E.humidity)+"%":"–", "buiten (KNMI)")}
+          ${tile("Gevoel buiten", nl(num(E.feels),1)+"°", "OpenWeatherMap")}
+        </div>
+      </div>
+      <div class="bar">
+        <div><div class="l">Warmteprijs nu</div><div style="font-size:15px;color:var(--dim);margin-top:4px">per kWh warmte</div></div>
+        <div style="flex:1;display:grid;gap:10px">
+          ${[["Airco",pa,"var(--blue)"],["Pelletkachel",pp,"var(--amber)"]].map(([n,v,c])=>`<div style="display:flex;align-items:center;gap:14px"><div style="width:150px;font-size:17px;font-weight:600">${n}</div><div style="flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.08)"><div style="height:100%;border-radius:6px;width:${v?Math.max(4,v/max*100):0}%;background:${c}"></div></div><div style="width:110px;text-align:right;font-size:20px;font-weight:700">${v!==null?eur(v,3):"–"}</div></div>`).join("")}
+        </div>
+        <div class="pill" style="background:rgba(127,224,168,.16);color:var(--green)">${pp&&pa?(pa<pp?"Airco "+Math.round((1-pa/pp)*100)+"% goedkoper":"Kachel "+Math.round((1-pp/pa)*100)+"% goedkoper"):"–"}</div>
+      </div>`;
+ }},
+ { id:"weer", accent:"var(--blue)", render(){
+    const w=st(E.weather)&&ok(st(E.weather))?E.weather:E.weatherAlt;
+    const cond=st(w), t=at(w,"temperature")??num(E.tempOut);
+    const days=(forecast||[]).slice(0,7);
+    const ws=num(E.wind), wd=num(E.windDir);
+    return `<div class="kicker">Het weer · thuis</div>
+      <div style="display:flex;gap:56px;align-items:flex-start">
+        <div style="min-width:640px">
+          <div style="display:flex;align-items:center;gap:26px">
+            <div class="big">${nl(t,0)}<sup>°</sup></div>
+            <div>${wIcon(cond,128)}</div>
+          </div>
+          <div style="font-size:34px;font-weight:600;margin-top:6px">${esc(COND[cond]||cond||"–")}</div>
+          <div class="sub" style="font-size:20px;max-width:640px">${ok(st(E.knmiText))?esc(st(E.knmiText)):""}</div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);flex:1">
+          ${tile("Gevoel", nl(num(E.feels),1)+"°", "schijnbare temp.")}
+          ${tile("Wind", ws!==null?bft(ws)+"<small>Bft</small>":"–", ws!==null?windDir(wd)+" · "+nl(ws*3.6,0)+" km/u":"")}
+          ${tile("Vocht", ok(st(E.humidity))?num(E.humidity)+"<small>%</small>":"–", ok(st(E.pressure))?num(E.pressure)+" hPa":"")}
+          ${tile("Regen 2 uur", ok(st(E.rain2h))?nl(num(E.rain2h),1)+"<small>mm</small>":"–", "Buienradar")}
+          ${tile("Regenkans", ok(st(E.rainChance))?num(E.rainChance)+"<small>%</small>":"–", "vandaag")}
+          ${tile("KNMI-code", ok(st(E.knmiCode))?esc(st(E.knmiCode)):"–", st(E.knmiWarn)==="on"?"waarschuwing actief":"geen waarschuwing", /oranje|rood/.test(st(E.knmiCode)||"")?"bad":/geel/.test(st(E.knmiCode)||"")?"warn":"ok")}
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(${Math.max(days.length,1)},1fr);position:absolute;left:0;right:0;bottom:0">
+        ${days.length?days.map((d,i)=>{const dt=new Date(d.datetime);return `<div class="tile" style="text-align:center;padding:16px 10px">
+          <div class="l">${i===0?"Vandaag":DAYS[dt.getDay()].slice(0,2)}</div>
+          <div style="margin:6px 0">${wIcon(d.condition,54)}</div>
+          <div style="font-size:26px;font-weight:700">${nl(d.temperature,0)}°<span style="color:var(--faint);font-weight:500"> / ${nl(d.templow,0)}°</span></div>
+          <div class="n" style="color:var(--blue)">${d.precipitation_probability!=null?d.precipitation_probability+"% · ":""}${d.precipitation!=null?nl(d.precipitation,1)+" mm":""}</div></div>`}).join(""):`<div class="tile"><div class="n">Verwachting wordt geladen…</div></div>`}
+      </div>`;
+ }},
+ { id:"radar", accent:"var(--blue)", skip:()=>!ok(at(E.radar,"entity_picture")) && !demo, render(){
+    const pic=at(E.radar,"entity_picture");
+    const src = pic ? ((hass&&hass.hassUrl?hass.hassUrl(pic):pic) + (pic.includes("?")?"&":"?") + "t=" + Math.floor(Date.now()/60000)) : "";
+    return `<div class="kicker">Neerslag · actueel</div>
+      <div class="h" style="font-size:52px">Buien<em>radar.</em></div>
+      <div style="position:absolute;left:0;top:96px;bottom:0;width:1080px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0e1d2c">
+        ${src?`<img src="${src}" style="width:100%;height:100%;object-fit:cover">`:`<div style="display:grid;place-items:center;height:100%;color:var(--faint);font-size:22px">Radarbeeld van camera.buienradar verschijnt hier</div>`}
+      </div>
+      <div class="grid" style="position:absolute;left:1112px;right:0;top:96px;grid-template-columns:1fr">
+        ${tile("Komende 2 uur", ok(st(E.rain2h))?nl(num(E.rain2h),1)+"<small>mm</small>":"–", num(E.rain2h)>0?"neem een jas mee":"droog verwacht", num(E.rain2h)>0?"cool":"ok")}
+        ${tile("Vandaag gevallen", ok(st(E.rainToday))?nl(num(E.rainToday),0)+"<small>%</small>":"–", "KNMI neerslagkans vandaag")}
+        ${tile("Wind", num(E.wind)!==null?windDir(num(E.windDir))+" "+bft(num(E.wind))+"<small>Bft</small>":"–", "")}
+        ${tile("Stookwijzer", ok(st(E.stook))?({code_yellow:"Geel",code_orange:"Oranje",code_red:"Rood"}[st(E.stook)]||esc(st(E.stook))):"–", "advies houtstook", st(E.stook)==="code_red"?"bad":st(E.stook)==="code_orange"||st(E.stook)==="code_yellow"?"warn":"ok")}
+      </div>`;
+ }},
+ { id:"batterij", accent:"var(--green)", render(){
+    const soc=num(E.soc), bin=num(E.battIn)||0, bout=num(E.battOut)||0;
+    const mode=st(E.battMode), status=st(E.battStatus);
+    const dir = bin>5?"Laden":bout>5?"Ontladen":"Stand-by";
+    const r=150, C=2*Math.PI*r, frac=Math.max(0,Math.min(1,(soc||0)/100));
+    const col = soc===null?"#888":soc<15?"var(--red)":soc<35?"var(--amber)":"var(--green)";
+    const modeNL={smart_mode:"Slimme modus",third_party_control:"Externe sturing",self_consumption:"Zelfverbruik",tou_mode:"Tijdtarief",custom_mode:"Aangepast",dynamic_pricing:"Dynamische prijs"}[mode]||mode||"–";
+    const t=dir==="Laden"?st(E.battFull):dir==="Ontladen"?st(E.battEmpty):null;
+    return `<div class="kicker">Energie-opslag · Anker Solix</div>
+      <div class="h">De <em>thuisbatterij.</em></div>
+      <div style="display:flex;align-items:center;gap:70px;margin-top:20px">
+        <svg width="380" height="380" viewBox="0 0 380 380">
+          <circle cx="190" cy="190" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="26"/>
+          <circle cx="190" cy="190" r="${r}" fill="none" stroke="${col}" stroke-width="26" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 190 190)" style="filter:drop-shadow(0 0 18px ${col})"/>
+          <text x="190" y="200" text-anchor="middle" font-size="96" font-weight="700" fill="#fff">${soc??"–"}<tspan font-size="44" fill="rgba(255,255,255,.6)">%</tspan></text>
+          <text x="190" y="250" text-anchor="middle" font-size="20" letter-spacing="4" fill="rgba(255,255,255,.55)">${dir.toUpperCase()}</text>
+        </svg>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);flex:1">
+          ${tile(dir==="Ontladen"?"Ontlaadvermogen":"Laadvermogen", watt(dir==="Ontladen"?bout:bin), dir==="Stand-by"?esc(status||""):(ok(t)?esc(t):""), dir==="Laden"?"ok":dir==="Ontladen"?"warn":"")}
+          ${tile("Opgeslagen", soc!==null?nl(soc/100*CONFIG.batteryKwh,1)+"<small>kWh</small>":"–", "van "+nl(CONFIG.batteryKwh,1)+" kWh")}
+          ${tile("Modus", esc(modeNL), "bedrijfsmodus")}
+          ${tile("Opbrengst vandaag", eur(num(E.battValDay)), "batterijwaarde", "ok")}
+          ${tile("Deze maand", eur(num(E.battValMonth)), "", "ok")}
+          ${tile("Totaal", eur(num(E.battValTotal),0), "sinds start meting", "ok")}
+        </div>
+      </div>`;
+ }},
+ { id:"stroom", accent:"var(--amber)", render(){
+    const load=num(E.load), imp=num(E.gridImport), exp=num(E.gridExport), sol=num(E.solarNow);
+    const bin=num(E.battIn)||0, bout=num(E.battOut)||0;
+    const net = imp!==null&&exp!==null ? (imp>exp?imp:-exp) * (Math.max(imp,exp)<50?1000:1) : null; // kW→W indien nodig
+    const p=num(E.priceNow), f=num(E.priceFeed), g=num(E.gasPrice), co2=num(E.co2), fos=num(E.fossil);
+    const cheap = prices ? prices.reduce((a,b)=>b.p<a.p&&b.t>=Date.now()-36e5?b:a,{p:1e9}) : null;
+    const flow = [
+      ["Zon", sol, "var(--sun)"], ["Batterij", bout>5?bout:bin>5?-bin:0, "var(--green)"], ["Net", net, "var(--blue)"],
+    ];
+    return `<div class="kicker">Energie · live</div>
+      <div class="h">Stroom &amp; <em>kosten.</em></div>
+      <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:28px;margin-top:28px">
+        <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+          ${tile("Huisverbruik", watt(load), "werkelijk verbruik nu", "warn")}
+          ${tile("Zon nu", sol!==null?watt(sol):"0<small>W</small>", "SolarEdge zolder", "")}
+          ${tile(net!==null&&net<0?"Teruglevering":"Van het net", net!==null?watt(Math.abs(net)):"–", "P1 slimme meter", net!==null&&net<0?"ok":"cool")}
+          ${tile("Batterij", bout>5?watt(bout):bin>5?watt(bin):"0<small>W</small>", bout>5?"levert aan huis":bin>5?"wordt geladen":"stand-by", bout>5?"warn":bin>5?"ok":"")}
+          ${tile("Vandaag stroom", ok(st(E.powerToday))?nl(num(E.powerToday),1)+"<small>kWh</small>":"–", ok(st(E.feedToday))?"terug: "+nl(num(E.feedToday),1)+" kWh":"")}
+          ${tile("Gas &amp; water", ok(st(E.gasToday))?nl(num(E.gasToday),1)+"<small>m³</small>":"–", ok(st(E.waterToday))?nl(num(E.waterToday),0)+" liter water":"")}
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(2,1fr);align-content:start">
+          <div class="tile" style="grid-column:span 2;border-color:rgba(255,198,92,.35)"><div class="l">Stroomprijs nu · NextEnergy</div>
+            <div class="v" style="font-size:64px">${eur(p,3)}<small>/kWh</small></div>
+            <div class="n">${cheap&&cheap.p<1e9?"Goedkoopste uur nog: "+hhmm(new Date(cheap.t))+" · "+eur(cheap.p,3):"incl. opslag &amp; belasting"}</div></div>
+          ${tile("Teruglevering", eur(f,3), "zonnebonus 06–22u", "ok")}
+          ${tile("Gas", eur(g,3), "per m³ all-in")}
+          ${tile("CO₂ net", co2!==null?Math.round(co2)+"<small>g/kWh</small>":"–", fos!==null?Math.round(fos)+"% fossiel":"", co2!==null&&co2<200?"ok":co2!==null&&co2>400?"bad":"warn")}
+          ${tile("Zelfverbruik", ok(st(E.selfUse))?nl(num(E.selfUse),0)+"<small>%</small>":"–", "van zonnestroom vandaag", "ok")}
+        </div>
+      </div>`;
+ }},
+ { id:"prijzen", accent:"var(--amber)", skip:()=>!prices||!prices.length, render(){
+    const W=1792,H=430,pl=60,pb=40,pt=20;
+    const data=prices, n=data.length, maxP=Math.max(...data.map(d=>d.p))*1.08, minP=Math.min(0,...data.map(d=>d.p));
+    const bw=(W-pl)/n, now=Date.now();
+    const y=v=>pt+(H-pt-pb)*(1-(v-minP)/(maxP-minP));
+    const sorted=[...data].map(d=>d.p).sort((a,b)=>a-b), q25=sorted[Math.floor(n*.25)], q75=sorted[Math.floor(n*.75)];
+    const cur=data.find(d=>now>=d.t&&now<d.t+36e5);
+    const fut=data.filter(d=>d.t+36e5>now), lo=fut.reduce((a,b)=>b.p<a.p?b:a,fut[0]||data[0]), hi=fut.reduce((a,b)=>b.p>a.p?b:a,fut[0]||data[0]);
+    const ticks=[]; for(let v=Math.ceil(minP*10)/10; v<=maxP; v+=0.1) ticks.push(v);
+    const bars=data.map((d,i)=>{const x=pl+i*bw+3, h=y(minP)-y(d.p), c=d.p<=q25?"#7fe0a8":d.p>=q75?"#ff8a6b":"#ffc65c";
+      const isCur=cur&&d.t===cur.t, past=d.t+36e5<now;
+      const hr=new Date(d.t).getHours();
+      return `<rect x="${x}" y="${y(d.p)}" width="${bw-6}" height="${Math.max(2,h)}" rx="4" fill="${c}" opacity="${past?.3:isCur?1:.85}" ${isCur?'stroke="#fff" stroke-width="3"':""}/>`+
+        (hr%3===0?`<text x="${x+(bw-6)/2}" y="${H-12}" text-anchor="middle" font-size="16" fill="rgba(255,255,255,.55)">${hr===0&&i>0?"morgen":pad(hr)+":00"}</text>`:"");}).join("");
+    return `<div class="kicker">Dynamisch tarief · all-in ≈</div>
+      <div class="h">Prijzen <em>${data.length>26?"vandaag &amp; morgen":"vandaag"}.</em></div>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:22px">
+        ${tile("Nu", cur?eur(cur.p,3):"–", "per kWh", cur&&cur.p<=q25?"ok":cur&&cur.p>=q75?"bad":"warn")}
+        ${tile("Goedkoopst", lo?eur(lo.p,3):"–", lo?DAYS[new Date(lo.t).getDay()]+" "+pad(new Date(lo.t).getHours())+":00":"", "ok")}
+        ${tile("Duurst", hi?eur(hi.p,3):"–", hi?DAYS[new Date(hi.t).getDay()]+" "+pad(new Date(hi.t).getHours())+":00":"", "bad")}
+        ${tile("Gemiddeld", eur(data.reduce((a,b)=>a+b.p,0)/n,3), n+" uur in beeld")}
+      </div>
+      <div class="tile" style="position:absolute;left:0;right:0;bottom:0;padding:16px 0 8px">
+        <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}">
+          ${ticks.map(v=>`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${pl-10}" y="${y(v)+5}" text-anchor="end" font-size="15" fill="rgba(255,255,255,.45)">${nl(v,2)}</text>`).join("")}
+          ${bars}
+        </svg>
+      </div>`;
+ }},
+ { id:"zonverbruik", accent:"var(--sun)", skip:()=>!hourly, render(){
+    const W=1792,H=440,pl=60,pb=40,pt=20, d=hourly, n=24, bw=(W-pl)/n;
+    const maxV=Math.max(0.5,...d.map(h=>Math.max(h.load,h.solar)))*1.12, y=v=>pt+(H-pt-pb)*(1-v/maxV);
+    const totLoad=d.reduce((a,h)=>a+h.load,0), totSol=d.reduce((a,h)=>a+h.solar,0), totSun=d.reduce((a,h)=>a+h.fromSun,0), totExp=d.reduce((a,h)=>a+h.exp,0);
+    const bars=d.map((h,i)=>{const x=pl+i*bw+4,w=bw-8; let yy=y(0), out="";
+      [["fromGrid","#7cc4ff"],["fromBatt","#7fe0a8"],["fromSun","#ffd35c"]].forEach(([k,c])=>{ if(h[k]>0){const hh=y(0)-y(h[k]); yy-=hh; out+=`<rect x="${x}" y="${yy}" width="${w}" height="${hh}" fill="${c}" rx="3"/>`;}});
+      return out+(i%3===0?`<text x="${x+w/2}" y="${H-12}" text-anchor="middle" font-size="16" fill="rgba(255,255,255,.55)">${pad(i)}:00</text>`:"");}).join("");
+    const lastIdx=d.reduce((a,h,i)=>h.load>0||h.solar>0?i:a,0);
+    const line=d.slice(0,lastIdx+1).map((h,i)=>`${i?"L":"M"}${pl+i*bw+bw/2},${y(h.solar)}`).join(" ");
+    const ticks=[]; const step=maxV>4?1:maxV>2?0.5:0.25; for(let v=0;v<=maxV;v+=step) ticks.push(v);
+    const lg=(c,t)=>`<span class="pill" style="background:rgba(255,255,255,.08)"><i class="dot" style="background:${c}"></i>${t}</span>`;
+    return `<div class="kicker">Vandaag · per uur</div>
+      <div class="h">Zon &amp; <em>verbruik.</em></div>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:22px">
+        ${tile("Huisverbruik", nl(totLoad,1)+"<small>kWh</small>", "vandaag tot nu")}
+        ${tile("Zonne-opwek", nl(totSol,1)+"<small>kWh</small>", "verwacht: "+nl(sum(E.fcToday),1)+" kWh", "warn")}
+        ${tile("Direct van de zon", totLoad?Math.round(totSun/totLoad*100)+"<small>%</small>":"–", nl(totSun,1)+" kWh zelf gebruikt", "ok")}
+        ${tile("Teruggeleverd", nl(totExp,1)+"<small>kWh</small>", "aan het net", "cool")}
+      </div>
+      <div class="tile" style="position:absolute;left:0;right:0;bottom:0;padding:14px 0 6px">
+        <div style="position:absolute;right:22px;top:14px;display:flex;gap:10px">${lg("#7cc4ff","Net")}${lg("#7fe0a8","Batterij")}${lg("#ffd35c","Zon")}${lg("#fff","Opwek")}</div>
+        <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}">
+          ${ticks.map(v=>`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${pl-10}" y="${y(v)+5}" text-anchor="end" font-size="15" fill="rgba(255,255,255,.45)">${nl(v,v%1?2:0)}</text>`).join("")}
+          ${bars}
+          ${totSol>0.05?`<path d="${line}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" opacity=".9"/>`:""}
+        </svg>
+      </div>`;
+ }},
+ { id:"zon", accent:"var(--sun)", render(){
+    const rise=new Date(st(E.sunRise)||at(E.sun,"next_rising")), set=new Date(st(E.sunSet)||at(E.sun,"next_setting"));
+    const now=new Date(); const elev=num(E.sunElev)??at(E.sun,"elevation");
+    // vandaag: als next_rising morgen is, is de zon vandaag al op geweest → schuif 1 dag terug voor de boog
+    const r0=new Date(rise), s0=new Date(set);
+    if(r0>now && s0>r0) { /* nacht vóór zonsopkomst of na ondergang */ }
+    let rT=new Date(r0), sT=new Date(s0);
+    if(sT<rT) rT=new Date(rT-864e5);        // zon is op: opkomst was vandaag
+    const dayLen=(sT-rT)/6e4;
+    const up = now>=rT && now<=sT;
+    const frac = up ? (now-rT)/(sT-rT) : (now<rT?0:1);
+    const W=820,H=360,cx=W/2,cy=320,R=300;
+    const ang=Math.PI*(1-frac), sx=cx+R*Math.cos(ang), sy=cy-R*Math.sin(ang);
+    const nextLabel = up ? "Zonsondergang over "+fmtDur((sT-now)/6e4) : "Zonsopkomst over "+fmtDur((rise-now)/6e4);
+    const fc1=sum(E.fcToday), fc2=sum(E.fcTomorrow);
+    return `<div class="kicker">Zon · ${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</div>
+      <div class="h">${up?"De zon staat <em>op.</em>":"De zon is <em>onder.</em>"}</div>
+      <div class="sub">${nextLabel}. Daglengte ${Math.floor(dayLen/60)} uur ${Math.round(dayLen%60)} min.</div>
+      <div style="display:flex;gap:50px;align-items:flex-end;position:absolute;left:0;right:0;bottom:0">
+        <div class="tile" style="padding:16px 22px 8px">
+          <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+            <line x1="20" x2="${W-20}" y1="${cy}" y2="${cy}" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+            <path d="M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R},${cy}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-dasharray="6 10"/>
+            ${up?`<path d="M${cx-R},${cy} A${R},${R} 0 0 1 ${sx},${sy}" fill="none" stroke="#ffd35c" stroke-width="5"/>`:""}
+            <circle cx="${up?sx:(frac?cx+R:cx-R)}" cy="${up?sy:cy}" r="20" fill="${up?"#ffd35c":"#56606e"}" style="filter:drop-shadow(0 0 ${up?24:0}px #ffd35c)"/>
+            <text x="${cx-R}" y="${cy+30}" text-anchor="middle" font-size="18" fill="rgba(255,255,255,.7)">${hhmm(rT)}</text>
+            <text x="${cx+R}" y="${cy+30}" text-anchor="middle" font-size="18" fill="rgba(255,255,255,.7)">${hhmm(sT)}</text>
+          </svg>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(2,1fr);flex:1">
+          ${tile("Zonsopkomst", hhmm(rise), dayWord(new Date(new Date(rise).setHours(0,0,0,0))), "warn")}
+          ${tile("Zonsondergang", hhmm(set), dayWord(new Date(new Date(set).setHours(0,0,0,0))))}
+          ${tile("Zonnestand", elev!==null?nl(elev,0)+"°":"–", "hoogte boven horizon")}
+          ${tile("Opwek vandaag", fc1!==null?nl(fc1,1)+"<small>kWh</small>":"–", "Forecast.Solar")}
+          ${tile("Verwachting morgen", fc2!==null?nl(fc2,1)+"<small>kWh</small>":"–", fc1&&fc2?(fc2>fc1?"zonniger dan vandaag":"minder dan vandaag"):"", "ok")}
+          ${tile("Stookwijzer", ok(st(E.stook))?({code_yellow:"Geel",code_orange:"Oranje",code_red:"Rood"}[st(E.stook)]||esc(st(E.stook))):"–", "luchtkwaliteit")}
+        </div>
+      </div>`;
+ }},
+ { id:"huis", accent:"var(--violet)", render(){
+    const nextW=st(E.wasteNext)||"", m=/(\d{1,2}-\d{1,2}-\d{4}):?\s*(.*)/.exec(nextW);
+    const wDate=m?parseNLDate(m[1]):null, wType=m?m[2]:"";
+    const tom=st(E.wasteTomorrow);
+    const vac=st(E.vacuum), vLast=st(E.vacuumLast);
+    const lastClean= ok(vLast)?new Date(vLast):null;
+    const daysAgo= lastClean?Math.floor((Date.now()-lastClean)/864e5):null;
+    const vacNL={docked:"In het dock",cleaning:"Aan het zuigen",returning:"Terug naar dock",idle:"Wacht",paused:"Gepauzeerd",error:"Fout"}[vac]||vac;
+    const bins=Object.entries(E.waste).map(([k,id])=>({k,d:parseNLDate(st(id))})).filter(b=>b.d).sort((a,b)=>a.d-b.d);
+    const binCol={GFT:"#7fe0a8",PMD:"#ffc65c",Papier:"#7cc4ff"};
+    return `<div class="kicker">Huishouden</div>
+      <div class="h">Het <em>huis.</em></div>
+      <div class="sub">${ok(tom)&&tom!=="Geen"?"Morgen wordt <b style='color:#fff'>"+esc(tom)+"</b> opgehaald — zet de container buiten.":wType?"Volgende ophaling: "+esc(wType)+" ("+dayWord(wDate)+").":""}</div>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:28px;position:absolute;left:0;right:0;bottom:0">
+        <div class="tile"><div class="l">Afvalkalender · HVC</div>
+          ${bins.map(b=>`<div style="display:flex;align-items:center;gap:18px;margin-top:18px">
+            <div style="width:54px;height:54px;border-radius:14px;background:${binCol[b.k]||"#999"};display:grid;place-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14202c" stroke-width="2.2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div>
+            <div style="flex:1"><div style="font-size:28px;font-weight:700">${b.k}</div><div class="n" style="font-size:16px;color:var(--dim)">${b.d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})}</div></div>
+            <div class="pill" style="font-size:20px">${dayWord(b.d)}</div></div>`).join("")||`<div class="n">–</div>`}
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+          ${tile("Robotstofzuiger", esc(vacNL||"–"), daysAgo!==null?"laatst "+(daysAgo===0?"vandaag":daysAgo===1?"gisteren":daysAgo+" dagen geleden")+(ok(st(E.vacuumBatt))?" · "+num(E.vacuumBatt)+"%":""):"", vac==="error"?"bad":vac==="cleaning"?"ok":"")}
+          ${tile("Water vandaag", ok(st(E.waterToday))?nl(num(E.waterToday),0)+"<small>L</small>":"–", "HomeWizard watermeter", "cool")}
+          ${tile("Gas vandaag", ok(st(E.gasToday))?nl(num(E.gasToday),2)+"<small>m³</small>":"–", "slimme meter")}
+          ${tile("Stroom vandaag", ok(st(E.powerToday))?nl(num(E.powerToday),1)+"<small>kWh</small>":"–", "van het net")}
+          ${tile("Vakantiemodus", st(E.vacation)==="on"?"Aan":"Uit", "", st(E.vacation)==="on"?"warn":"")}
+          ${tile("Slot voordeur", ok(st(E.lockBatt))?num(E.lockBatt)+"<small>%</small>":"–", "batterij Loqed", num(E.lockBatt)!==null&&num(E.lockBatt)<25?"bad":"ok")}
+        </div>
+      </div>`;
+ }},
+];
+function fmtDur(min){ if(!isFinite(min)) return "–"; min=Math.max(0,Math.round(min)); const h=Math.floor(min/60), m=min%60; return h?h+" u "+m+" min":m+" min"; }
+
+/* ===================== scene engine ===================== */
+let idx=0, paused=false, timer=null, startedAt=0, els=[];
+function buildScenes(){
+  const box=$("#scenes"); box.innerHTML="";
+  els=SCENES.map(s=>{const d=document.createElement("div"); d.className="scene"; d.style.setProperty("--accent",s.accent); box.appendChild(d); return d;});
+  $("#dots").innerHTML=SCENES.map(()=>"<i></i>").join("");
+}
+const active = () => { const l=SCENES.map((s,i)=>i).filter(i=>(!CONFIG.scenes||!CONFIG.scenes.length||CONFIG.scenes.includes(SCENES[i].id)) && (!SCENES[i].skip||!SCENES[i].skip())); return l.length?l:[0]; };
+function show(i){
+  const list=active(); if(!list.includes(i)) i=list.find(x=>x>i) ?? list[0];
+  idx=i;
+  els.forEach((e,k)=>{ if(k===i){ try{ e.innerHTML=SCENES[k].render(); }catch(err){ console.error(err); e.innerHTML=`<div class="h">${SCENES[k].id}</div><div class="sub">${esc(err.message)}</div>`; } e.classList.add("on"); } else e.classList.remove("on"); });
+  [...$("#dots").children].forEach((d,k)=>{ d.classList.toggle("on",k===i); d.style.display=list.includes(k)?"":"none"; });
+  startedAt=Date.now();
+}
+function step(dir=1){ const list=active(); const p=list.indexOf(idx); show(list[(p+dir+list.length)%list.length]); }
+function refreshCurrent(){ const e=els[idx]; if(e) try{ e.innerHTML=SCENES[idx].render(); }catch(err){ console.error(err); } }
+function loop(){
+  const dur=CONFIG.sceneSeconds*1000, el=(Date.now()-startedAt);
+  $("#progress").style.width = paused?"0":Math.min(100,el/dur*100)+"%";
+  if(!paused && el>=dur) step(1);
+  raf(loop);
+}
+const onKey = (e=>{
+  if(e.key==="ArrowRight"||e.key==="MediaTrackNext"){ step(1); }
+  else if(e.key==="ArrowLeft"||e.key==="MediaTrackPrevious"){ step(-1); }
+  else if(e.key==="Enter"||e.key===" "||e.key==="MediaPlayPause"){ paused=!paused; $("#paused").style.display=paused?"block":"none"; startedAt=Date.now(); }
+});
+const onClick = (e=>{ const r=root.host.getBoundingClientRect(); step(e.clientX>r.left+r.width/2?1:-1); });
+
+/* ===================== clock, scale, burn-in shift ===================== */
+function fit(){ const host=root.host; const w=host.clientWidth||1920; const top=host.getBoundingClientRect().top; const avail=Math.max(200,innerHeight-Math.max(0,top)); const h=Math.min(w*9/16,avail); host.style.height=h+"px"; const s=Math.min(w/1920,h/1080); $("#stage").style.transform=`translate(-50%,-50%) scale(${s})`; }
+function tickClock(){ const d=new Date(); $("#time").textContent=hhmm(d); $("#date").textContent=DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]; }
+every(tickClock,1000);
+every(()=>{ const x=Math.round(Math.random()*8-4), y=Math.round(Math.random()*6-3); $("#ui").style.transform=`translate(${x}px,${y}px)`; },60000);
+
+/* ===================== background: Hollandse polder, kleurt mee met de zon ===================== */
+const sky=$("#sky"), cx=sky.getContext("2d");
+function mix(a,b,t){ return a.map((v,i)=>Math.round(v+(b[i]-v)*t)); }
+function rgb(a){ return `rgb(${a[0]},${a[1]},${a[2]})`; }
+function seeded(n){ let s=n; return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function drawSky(){
+  const elev = num(E.sunElev) ?? at(E.sun,"elevation") ?? (()=>{const h=new Date().getHours()+new Date().getMinutes()/60; return 40*Math.sin((h-6)/12*Math.PI);})();
+  // paletten: nacht, schemer, dag
+  const night=[[12,22,44],[34,50,86],[16,24,32]], dusk=[[40,52,98],[230,140,96],[40,34,40]], day=[[70,130,200],[176,210,236],[60,80,60]];
+  let top,hor,land;
+  if(elev<-8){ [top,hor,land]=night; }
+  else if(elev<4){ const t=(elev+8)/12; top=mix(night[0],dusk[0],t); hor=mix(night[1],dusk[1],t); land=mix(night[2],dusk[2],t); }
+  else if(elev<16){ const t=(elev-4)/12; top=mix(dusk[0],day[0],t); hor=mix(dusk[1],day[1],t); land=mix(dusk[2],day[2],t); }
+  else { [top,hor,land]=day; }
+  const g=cx.createLinearGradient(0,0,0,760); g.addColorStop(0,rgb(top)); g.addColorStop(1,rgb(hor));
+  cx.fillStyle=g; cx.fillRect(0,0,1920,1080);
+  // sterren 's nachts
+  if(elev<-4){ const r=seeded(7); cx.fillStyle="#fff"; for(let i=0;i<220;i++){ cx.globalAlpha=r()*.7*Math.min(1,(-4-elev)/6); cx.beginPath(); cx.arc(r()*1920,r()*620,r()*1.6+.2,0,7); cx.fill(); } cx.globalAlpha=1; }
+  // zon of maan
+  const az = num(E.sunAzimuth) ?? 180;
+  const sx = 960 + (az-180)/90*800, sy = 720 - elev*14;
+  if(elev>-6){ const rg=cx.createRadialGradient(sx,sy,0,sx,sy,260); rg.addColorStop(0,"rgba(255,230,170,.9)"); rg.addColorStop(.15,"rgba(255,210,140,.45)"); rg.addColorStop(1,"rgba(255,200,120,0)"); cx.fillStyle=rg; cx.fillRect(0,0,1920,1080); }
+  else { cx.fillStyle="rgba(230,238,255,.9)"; cx.beginPath(); cx.arc(1500,180,34,0,7); cx.fill(); cx.fillStyle=rgb(top); cx.beginPath(); cx.arc(1516,170,30,0,7); cx.fill(); }
+  // polder: verre bomenrij, molen, sloten
+  const hz=760, r=seeded(42);
+  cx.fillStyle=rgb(mix(land,hor,.45));
+  cx.beginPath(); cx.moveTo(0,hz);
+  for(let x=0;x<=1920;x+=14){ const tree = (x>200&&x<620)||(x>1180&&x<1500)||(x>1700); cx.lineTo(x, hz - (tree? 18+r()*26 : 3+r()*4)); }
+  cx.lineTo(1920,hz+10); cx.lineTo(0,hz+10); cx.fill();
+  // molen (generiek silhouet)
+  const mx=1010, my=hz-4; cx.fillStyle=rgb(mix(land,[0,0,0],.35));
+  cx.beginPath(); cx.moveTo(mx-26,my); cx.lineTo(mx-14,my-120); cx.lineTo(mx+14,my-120); cx.lineTo(mx+26,my); cx.fill();
+  cx.beginPath(); cx.moveTo(mx-18,my-120); cx.lineTo(mx,my-142); cx.lineTo(mx+18,my-120); cx.fill();
+  // wieken: los SVG-element dat met CSS draait, snelheid volgens de wind
+  const rot=$("#rotor"); if(rot){ rot.setAttribute("fill",cx.fillStyle); rot.setAttribute("stroke",cx.fillStyle);
+    const wms=num(E.wind); const per = wms===null ? 14 : Math.max(3, Math.min(40, 36/Math.max(wms,0.9)));
+    const cur=parseFloat(rot.style.animationDuration)||0; if(Math.abs(cur-per)/per>0.15) rot.style.animationDuration=per.toFixed(1)+"s"; }
+  // land met sloten
+  const lg=cx.createLinearGradient(0,hz,0,1080); lg.addColorStop(0,rgb(land)); lg.addColorStop(1,rgb(mix(land,[0,0,0],.5)));
+  cx.fillStyle=lg; cx.fillRect(0,hz+8,1920,1080-hz);
+  cx.strokeStyle=`rgba(${hor.join(",")},.35)`; cx.lineWidth=2;
+  for(let i=1;i<9;i++){ const yy=hz+8+i*i*4.2; cx.globalAlpha=.6-i*.05; cx.beginPath(); cx.moveTo(0,yy); cx.lineTo(1920,yy); cx.stroke(); }
+  for(let i=-12;i<=12;i++){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(960+i*30,hz+8); cx.lineTo(960+i*330,1080); cx.stroke(); }
+  cx.globalAlpha=1;
+  // wolken dichtheid volgens bewolking
+  const cover = num(E.cloudCover) ?? 40;
+  const cl=$("#clouds"); const want=Math.round(2+cover/12);
+  if(cl.children.length!==want){ cl.innerHTML=""; const rr=seeded(3);
+    for(let i=0;i<want;i++){ const c=document.createElement("div"); c.className="cloud"; const w=260+rr()*420;
+      Object.assign(c.style,{width:w+"px",height:w*.28+"px",top:(40+rr()*420)+"px",animationDuration:(220+rr()*240)+"s",animationDelay:(-rr()*400)+"s"}); cl.appendChild(c);} }
+  const cloudA = elev<-6 ? .10 : elev<4 ? .28 : .5; [...cl.children].forEach(c=>c.style.background=`rgba(255,255,255,${cloudA})`);
+}
+every(drawSky,60000);
+
+/* ===================== ticker ===================== */
+let tickX=0, tickW=0;
+function buildTicker(){
+  const items=[];
+  const p=num(E.priceNow); if(p!==null) items.push(["STROOM", eur(p,3)+"/kWh nu" + (prices?(()=>{const f=prices.filter(d=>d.t+36e5>Date.now()); const lo=f.reduce((a,b)=>b.p<a.p?b:a,f[0]); return lo?" · goedkoopst om "+pad(new Date(lo.t).getHours())+":00 ("+eur(lo.p,3)+")":"";})():"")]);
+  const soc=num(E.soc); if(soc!==null) items.push(["BATTERIJ", soc+"% · vandaag "+eur(num(E.battValDay))+" bespaard"]);
+  (news||[]).slice(0,5).forEach(n=>items.push(["NOS", n.title]));
+  if(ok(st(E.knmiText))) items.push(["KNMI", (ok(st(E.knmiCode))?"code "+st(E.knmiCode)+" — ":"")+st(E.knmiText)]);
+  const tom=st(E.wasteTomorrow); if(ok(tom)&&tom!=="Geen") items.push(["AFVAL","morgen "+tom+" — container buiten zetten"]); else if(ok(st(E.wasteNext))) items.push(["AFVAL",st(E.wasteNext)]);
+  const tin=num(E.tempIn); if(tin!==null) items.push(["BINNEN", nl(tin,1)+"° · buiten "+nl(num(E.tempOut),1)+"°"]);
+  const adv=st(E.heatAdvice); if(ok(adv)) items.push(["WARMTE","advies: "+(adv==="Air Conditioning"?"airco":adv)]);
+  const co2=num(E.co2); if(co2!==null) items.push(["NET", Math.round(co2)+" g CO₂/kWh · "+Math.round(num(E.fossil)||0)+"% fossiel"]);
+  const fc=sum(E.fcTomorrow); if(fc!==null) items.push(["ZON MORGEN", nl(fc,1)+" kWh verwacht"]);
+  if(ok(st(E.stook))&&st(E.stook)!=="code_green") items.push(["STOOKWIJZER", {code_yellow:"geel",code_orange:"oranje — liever niet stoken",code_red:"rood — niet stoken"}[st(E.stook)]||st(E.stook)]);
+  if(st(E.lock)==="unlocked") items.push(["VOORDEUR","niet op slot"]);
+  const html=items.map(([k,v])=>`<span><b>${esc(k)}</b>${esc(v)}</span><span class="sep">◆</span>`).join("");
+  const t=$("#tick"); t.innerHTML=html+html; tickW=t.scrollWidth/2;
+}
+let lastT=performance.now();
+function tickAnim(now){ const dt=(now-lastT)/1000; lastT=now; if(tickW){ tickX-=dt*90; if(-tickX>=tickW) tickX+=tickW; $("#tick").style.transform=`translate3d(${tickX}px,0,0)`; } raf(tickAnim); }
+
+
+/* ===================== demo-data (voorbeeld als er geen token is) ===================== */
+function loadDemo(){
+  demo=true;
+  const now=new Date(), iso=d=>d.toISOString();
+  const set=(id,s,a={})=>S[id]={s:String(s),a};
+  set(E.lock,"locked"); set(E.lockBatt,66); set(E.alarm,"armed_home"); set(E.doorsOpen,0); set(E.lightsOn,14);
+  E.persons=["person.demo_a","person.demo_b"]; set("person.demo_a","home",{friendly_name:"Sam"}); set("person.demo_b","home",{friendly_name:"Robin"});
+  set(E.tempIn,21.5); set(E.tempOut,8.3); set(E.target,22); set(E.pellet,"heat",{current_temperature:21.5}); set(E.pelletStatus,"WORK"); set(E.pelletPower,3);
+  set(E.airco,"off"); E.radiators.forEach((r,i)=>set(r,i<2?"heat":"off"));
+  set(E.heatAdvice,"Air Conditioning"); set(E.heatPellet,0.1003); set(E.heatAirco,0.0681); set(E.cop,4.59);
+  set(E.weather,"partlycloudy",{temperature:8.3}); set(E.knmiText,"Vanavond enkele buien, later droog en opklaringen. Morgen wisselend bewolkt, 7 tot 9 graden."); set(E.knmiCode,"groen"); set(E.knmiWarn,"off");
+  set(E.humidity,87); set(E.wind,3.2); set(E.windDir,123); set(E.feels,6.9); set(E.pressure,987); set(E.rainChance,100); set(E.rainToday,50); set(E.rain2h,0.4);
+  set(E.soc,66); set(E.battIn,0); set(E.battOut,420); set(E.battMode,"smart_mode"); set(E.battStatus,"discharging"); set(E.battEmpty,"3 u 40 min");
+  set(E.battValDay,0.86); set(E.battValMonth,78.87); set(E.battValTotal,103.23);
+  set(E.load,1689); set(E.gridImport,1269); set(E.gridExport,0); set(E.solarNow,0);
+  set(E.priceNow,0.3129); set(E.priceBase,0.1489); set(E.priceFeed,0.2703); set(E.gasPrice,1.6879); set(E.co2,313); set(E.fossil,45.9);
+  set(E.powerToday,16.5); set(E.gasToday,1.32); set(E.waterToday,420); set(E.feedToday,0.05); set(E.selfUse,82);
+  set(E.fcToday[0],0.475); set(E.fcToday[1],0.629); set(E.fcTomorrow[0],0.476); set(E.fcTomorrow[1],0.66);
+  const t0=new Date(now); t0.setHours(8,46,0,0); const t1=new Date(now); t1.setHours(16,25,0,0);
+  set(E.sunRise,iso(new Date(t0.getTime()+(now>t0?864e5:0)))); set(E.sunSet,iso(new Date(t1.getTime()+(now>t1?864e5:0))));
+  const h=now.getHours()+now.getMinutes()/60, el=h>8.7&&h<16.4? 14*Math.sin((h-8.7)/7.7*Math.PI) : -10-Math.min(Math.abs(h-8.7),Math.abs(h-16.4))*5;
+  set(E.sunElev,new URLSearchParams(location.search).get("elev")??el.toFixed(1)); set(E.sunAzimuth,130+(h-8)*12); set(E.cloudCover,45);
+  const dd=n=>{const d=new Date(now.getTime()+n*864e5); return d.getDate()+"-"+(d.getMonth()+1)+"-"+d.getFullYear();};
+  set(E.wasteNext,dd(2)+": PMD"); set(E.wasteTomorrow,"Geen"); set(E.waste.GFT,dd(9)); set(E.waste.PMD,dd(2)); set(E.waste.Papier,dd(11));
+  set(E.vacuum,"docked"); set(E.vacuumLast,iso(new Date(now-10*864e5))); set(E.vacuumBatt,88); set(E.stook,"code_yellow");
+  const conds=["partlycloudy","rainy","cloudy","sunny","partlycloudy","rainy","cloudy"];
+  news=[1,2,3,4,5,6].map(i=>({title:"Voorbeeldkop "+i+" — hier komen de laatste NOS-koppen te staan",t:Date.now()-i*17*6e4}));
+  forecast=conds.map((c,i)=>({datetime:iso(new Date(now.getTime()+i*864e5)),condition:c,temperature:[9,8,7,6,8,10,9][i],templow:[4,5,3,1,2,6,5][i],precipitation_probability:[30,80,40,5,20,70,40][i],precipitation:[0.4,3.2,0.6,0,0.2,4.1,0.8][i]}));
+  const base=new Date(now); base.setHours(0,0,0,0);
+  const curve=[.10,.095,.09,.088,.09,.10,.13,.17,.19,.16,.13,.11,.10,.105,.12,.15,.19,.22,.21,.18,.15,.13,.12,.11];
+  prices=[]; for(let d=0;d<2;d++) curve.forEach((v,i)=>prices.push({t:base.getTime()+(d*24+i)*36e5,p:v*(d?1.05:1)+0.164}));
+  hourly=Array.from({length:24},(_,i)=>{ if(i>now.getHours()) return {load:0,solar:0,exp:0,fromGrid:0,fromBatt:0,fromSun:0};
+    const solar=i>=9&&i<=15?Math.sin((i-8.5)/7*Math.PI)*0.25:0, load=[.35,.3,.28,.27,.28,.3,.45,.7,.6,.45,.4,.42,.5,.45,.4,.5,.8,1.1,1.0,.9,.7,.6,.5,.4][i];
+    const fromSun=Math.min(load,solar), fromBatt=i>=17&&i<=21?Math.min(load-fromSun,.35):0, exp=Math.max(0,solar-load);
+    return {load,solar,exp,fromSun,fromBatt,fromGrid:load-fromSun-fromBatt}; });
+}
+
+
+/* ===================== data uit Home Assistant ===================== */
+const call = (domain, service, data, target) => hass.callWS({type:"call_service",domain,service,service_data:data,target,return_response:true}).then(r=>r&&r.response!==undefined?r.response:r);
+async function refreshData(){
+  if(demo||!hass) return;
+  try{ const r=await hass.callWS({type:"thuis_tv/news"}); news=(r&&r.items)||[]; }catch(e){ news=[]; }
+  for(const w of [E.weather,E.weatherAlt].filter(Boolean)){
+    try{ const r=await call("weather","get_forecasts",{type:"daily"},{entity_id:w}); const f=r&&r[w]; if(f&&f.forecast&&f.forecast.length){ forecast=f.forecast; break; } }catch(e){ console.warn("thuis-tv forecast",w,e); }
+  }
+  if(CONFIG.nordpoolEntry){ try{
+    const surcharge = (num(E.priceNow)!==null && num(E.priceBase)!==null) ? num(E.priceNow)-num(E.priceBase) : CONFIG.fallbackSurcharge;
+    const out=[];
+    for(const add of [0,1]){
+      const d=new Date(Date.now()+add*864e5), ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+      try{ const r=await call("nordpool","get_prices_for_date",{config_entry:CONFIG.nordpoolEntry,date:ds,areas:CONFIG.nordpoolArea,currency:"EUR"});
+        const arr=(r&&r[CONFIG.nordpoolArea])||[]; const byHour={};
+        arr.forEach(x=>{ const t=new Date(x.start); t.setMinutes(0,0,0); (byHour[t.getTime()] = byHour[t.getTime()]||[]).push(x.price); });
+        Object.entries(byHour).forEach(([t,v])=>out.push({t:+t,p:v.reduce((a,b)=>a+b,0)/v.length/1000+surcharge}));
+      }catch(e){ if(add===0) throw e; }
+    }
+    out.sort((a,b)=>a.t-b.t); if(out.length) prices=out;
+  }catch(e){ console.warn("thuis-tv prijzen",e); } }
+  try{
+    const ids=Object.values(CONFIG.stats).flat();
+    if(ids.length){
+      const start=new Date(); start.setHours(0,0,0,0);
+      const r=await hass.callWS({type:"recorder/statistics_during_period",start_time:start.toISOString(),end_time:new Date().toISOString(),statistic_ids:ids,period:"hour",types:["change"],units:{energy:"kWh"}});
+      const per=(group,h)=>CONFIG.stats[group].reduce((a,id)=>{ const row=(r[id]||[]).find(x=>new Date(x.start).getHours()===h); return a+(row&&row.change>0?row.change:0); },0);
+      hourly=Array.from({length:24},(_,h)=>{ const imp=per("imp",h),exp=per("exp",h),solar=per("solar",h),bIn=per("bIn",h),bOut=per("bOut",h);
+        const load=Math.max(0,imp-exp+solar+bOut-bIn); const fromGrid=Math.min(load,imp), fromBatt=Math.min(load-fromGrid,bOut);
+        return {load,solar,exp,fromGrid,fromBatt,fromSun:Math.max(0,load-fromGrid-fromBatt)}; });
+      if(!hourly.some(h=>h.load>0)) hourly=null;
+    }
+  }catch(e){ console.warn("thuis-tv statistiek",e); }
+  buildTicker();
+}
+
+/* ===================== Bediening: tabbladen met bediening ===================== */
+// Draait binnen thuisBedieningEngine(); helpers (st, at, num, esc, tile, wIcon, ...) en
+// achtergrond/klok/lichtkrant komen uit de gedeelde TV-code.
+
+const ICONS = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+  light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  climate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>',
+  energy:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M12 4v10M8 10l4 4 4-4"/></svg>',
+  power:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>',
+};
+const TABS = [
+  {id:"overzicht", name:"Overzicht", icon:"home"},
+  {id:"licht", name:"Licht", icon:"light"},
+  {id:"klimaat", name:"Klimaat", icon:"climate"},
+  {id:"energie", name:"Energie", icon:"energy"},
+  {id:"beveiliging", name:"Beveiliging", icon:"shield"},
+];
+let tab = "overzicht";
+try { tab = localStorage.getItem("thuisBedieningTab") || "overzicht"; } catch(e) {}
+if (!TABS.some(t=>t.id===tab)) tab = "overzicht";
+
+const fname = id => { const f=at(id,"friendly_name"); return f ? String(f) : (id||"").split(".")[1].replace(/_/g," "); };
+const short = (name, area) => { if(!area) return name; const r=new RegExp("^"+area.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*","i"); const s=name.replace(r,""); return s.length>1?s.charAt(0).toUpperCase()+s.slice(1):name; };
+const isOn = id => ["on","open","heat","cool","heat_cool","auto","dry","fan_only","playing","unlocked","cleaning"].includes(st(id));
+const allStates = () => demo ? Object.keys(S) : Object.keys((hass&&hass.states)||{});
+
+/* ---------- registers: ruimtes, entities ---------- */
+function areaOf(id){
+  if(demo) return (S[id]&&S[id].area)||"";
+  const e=hass.entities&&hass.entities[id]; if(!e) return "";
+  let a=e.area_id; if(!a&&e.device_id&&hass.devices&&hass.devices[e.device_id]) a=hass.devices[e.device_id].area_id;
+  return a&&hass.areas&&hass.areas[a] ? hass.areas[a].name : "";
+}
+function hidden(id){
+  if(demo) return false;
+  const e=hass.entities&&hass.entities[id];
+  return !!(e&&(e.hidden||e.entity_category));
+}
+function lightsByArea(){
+  const excl=new Set(O.lightExclude||[]);
+  const rooms={};
+  for(const id of allStates()){
+    if(!id.startsWith("light.")||hidden(id)||excl.has(id)) continue;
+    const group = at(id,"is_hue_group") || Array.isArray(at(id,"entity_id"));
+    const area = areaOf(id) || "Overig";
+    const r = rooms[area] = rooms[area] || {area, lights:[], groups:[], scenes:[]};
+    (group ? r.groups : r.lights).push(id);
+  }
+  for(const id of allStates()){
+    if(!id.startsWith("scene.")||hidden(id)) continue;
+    const area=areaOf(id); if(area&&rooms[area]) rooms[area].scenes.push(id);
+  }
+  return Object.values(rooms).filter(r=>r.lights.length||r.groups.length)
+    .sort((a,b)=>(b.lights.filter(isOn).length-a.lights.filter(isOn).length)||(a.area==="Overig")-(b.area==="Overig")||a.area.localeCompare(b.area));
+}
+
+/* ---------- acties ---------- */
+function toast(msg, err){ const t=$("#toast"); if(!t) return; t.textContent=msg; t.className="on"+(err?" err":""); clearTimeout(toast._t); toast._t=setTimeout(()=>t.className="",2600); }
+async function svc(domain, service, data={}, target){
+  if(demo){ toast(domain+"."+service+" (demo)"); return; }
+  try { await hass.callService(domain, service, data, target); }
+  catch(e){ toast("Mislukt: "+(e&&e.message||domain+"."+service), true); }
+}
+function toggle(id){
+  const d=id.split(".")[0];
+  if(d==="lock") return svc("lock", st(id)==="locked"?"unlock":"lock", {}, {entity_id:id});
+  if(d==="scene"||d==="script") return svc(d, "turn_on", {}, {entity_id:id});
+  if(d==="button"||d==="input_button") return svc(d, "press", {}, {entity_id:id});
+  if(d==="cover") return svc("cover","toggle",{}, {entity_id:id});
+  return svc("homeassistant", "toggle", {}, {entity_id:id});
+}
+// +/− met vertraging: meerdere tikken worden één aanroep
+const pending = {};
+function stepValue(id, delta, apply){
+  const cur = pending[id] ? pending[id].v : apply.get();
+  if(cur===null||cur===undefined) return;
+  let v = Math.round((cur+delta)*10)/10;
+  if(apply.min!=null) v=Math.max(apply.min,v); if(apply.max!=null) v=Math.min(apply.max,v);
+  clearTimeout(pending[id]&&pending[id].t);
+  pending[id] = {v, t:setTimeout(()=>{ apply.set(v); setTimeout(()=>{ delete pending[id]; render(); },1500); },700)};
+  render();
+}
+const shown = (id, fallback) => pending[id] ? pending[id].v : fallback;
+const confirmState = {};
+function confirmTap(key, fn){
+  if(confirmState[key] && Date.now()-confirmState[key] < 3500){ delete confirmState[key]; fn(); }
+  else { confirmState[key]=Date.now(); toast("Tik nogmaals om te bevestigen"); setTimeout(render,3600); }
+  render();
+}
+
+const ACTIONS = {
+  toggle: el => toggle(el.dataset.id),
+  call: el => { const [d,s]=el.dataset.svc.split("."); svc(d,s, el.dataset.data?JSON.parse(el.dataset.data):{}, el.dataset.id?{entity_id:el.dataset.id}:undefined); },
+  tab: el => setTab(el.dataset.tab),
+  step: el => {
+    const id=el.dataset.id, delta=parseFloat(el.dataset.delta), d=id.split(".")[0];
+    if(d==="climate"){
+      const stepSize = at(id,"target_temp_step") || 0.5;
+      stepValue(id, delta*stepSize, {get:()=>at(id,"temperature"), min:at(id,"min_temp"), max:at(id,"max_temp"), set:v=>svc("climate","set_temperature",{temperature:v},{entity_id:id})});
+    } else {
+      const stp = at(id,"step") || 1;
+      stepValue(id, delta*stp, {get:()=>num(id), min:at(id,"min"), max:at(id,"max"), set:v=>svc(d==="number"?"number":"input_number","set_value",{value:v},{entity_id:id})});
+    }
+  },
+  select: el => svc(el.dataset.id.split(".")[0], "select_option", {option:el.dataset.opt}, {entity_id:el.dataset.id}),
+  hvac: el => svc("climate","set_hvac_mode",{hvac_mode:el.dataset.mode},{entity_id:el.dataset.id}),
+  lock: el => { const id=el.dataset.id; if(st(id)==="locked") confirmTap("lock:"+id, ()=>svc("lock","unlock",{},{entity_id:id})); else svc("lock","lock",{},{entity_id:id}); },
+  alloff: el => confirmTap("alloff", ()=>svc("light","turn_off",{},{entity_id:"all"})),
+  cam: el => openCam(el.dataset.id),
+  closecam: () => closeCam(),
+};
+
+/* ---------- licht dimmen door te slepen ---------- */
+let drag=null;
+function onPointerDown(e){
+  const lt=e.target.closest("[data-dim]");
+  if(!lt) return;
+  drag={el:lt, id:lt.dataset.dim, x:e.clientX, y:e.clientY, moved:false, rect:lt.getBoundingClientRect(), pid:e.pointerId};
+}
+function onPointerMove(e){
+  if(!drag||e.pointerId!==drag.pid) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(!drag.moved && Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)){ drag.moved=true; try{drag.el.setPointerCapture(drag.pid);}catch(_){} }
+  if(drag.moved){ e.preventDefault(); const pct=Math.max(1,Math.min(100,Math.round((e.clientX-drag.rect.left)/drag.rect.width*100)));
+    drag.pct=pct; const f=drag.el.querySelector(".fill"); if(f) f.style.width=pct+"%"; const p=drag.el.querySelector(".pc"); if(p) p.textContent=pct+"%"; }
+}
+function onPointerUp(e){
+  if(!drag) return; const d=drag; drag=null;
+  if(d.moved){ if(d.pct) svc("light","turn_on",{brightness_pct:d.pct},{entity_id:d.id}); }
+  else if(Math.abs(e.clientY-d.y)<12) toggle(d.id);
+}
+function onClickB(e){
+  if(e.target.closest("[data-dim]")) return; // afgehandeld via pointer
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const fn=ACTIONS[el.dataset.act]; if(fn) fn(el);
+}
+
+/* ---------- camera-overlay ---------- */
+let camTimer=null, camId=null;
+const camUrl = id => { const p=at(id,"entity_picture"); return p ? (hass&&hass.hassUrl?hass.hassUrl(p):p)+(p.includes("?")?"&":"?")+"t="+Date.now() : ""; };
+function openCam(id){ camId=id; const o=$("#overlay"); o.classList.add("on"); const upd=()=>{ const img=o.querySelector("img"); const u=camUrl(id); if(img&&u) img.src=u; }; o.innerHTML=`<img alt=""><button class="btn close" data-act="closecam">Sluiten</button>`; upd(); clearInterval(camTimer); camTimer=setInterval(upd,2000); }
+function closeCam(){ camId=null; clearInterval(camTimer); $("#overlay").classList.remove("on"); }
+
+/* ---------- pagina's ---------- */
+const card = (title, body, extra="", style="") => `<div class="card" style="${style}"><h3>${title}<span class="spacer"></span>${extra}</h3>${body}</div>`;
+const sw = (id, on) => `<button class="switch ${on?"on":""}" data-act="toggle" data-id="${esc(id)}" aria-label="schakel"></button>`;
+const toggleRows = ids => ids.filter(id=>st(id)!==undefined).map(id=>`<div class="toggle-row"><div class="t">${esc(fname(id))}</div>${["script","scene","button"].includes(id.split(".")[0])?`<button class="btn small" data-act="toggle" data-id="${esc(id)}">Start</button>`:sw(id,isOn(id))}</div>`).join("") || `<div class="empty">Geen schakelaars ingesteld</div>`;
+const ago=t=>{ const m=Math.max(0,Math.round((Date.now()-t)/6e4)); return m<1?"nu":m<60?m+" min":Math.floor(m/60)+" uur"; };
+
+function pageOverzicht(){
+  const lock=st(E.lock), alarm=st(E.alarm), doors=num(E.doorsOpen)||0;
+  const issues=[]; if(lock==="unlocked") issues.push("voordeur niet op slot"); if(doors>0) issues.push(doors===1?"1 deur open":doors+" deuren open");
+  if(st(E.pelletStatus)==="ALARM") issues.push("pelletkachel in storing");
+  const home=E.persons.filter(p=>st(p)==="home").map(fname);
+  const wE=ok(st(E.weather))?E.weather:E.weatherAlt, wc=st(wE), wt=at(wE,"temperature")??num(E.tempOut);
+  const lightsOn=allStates().filter(id=>id.startsWith("light.")&&!hidden(id)&&st(id)==="on"&&!at(id,"is_hue_group")&&!Array.isArray(at(id,"entity_id"))).length;
+  const quick=(O.quickActions||[]).filter(id=>st(id)!==undefined);
+  const items=(news||[]).slice(0,5);
+  const soc=num(E.soc), tin=num(E.tempIn), price=num(E.priceNow);
+  return `<div class="cols" style="grid-template-columns:1.15fr 1fr">
+    <div>
+      <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
+      <div class="h" style="font-size:58px">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
+      <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues.join(", "))+".":"Alles veilig en rustig."}</div>
+      <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:22px">
+        ${wIcon(wc,74)}<div style="font-size:52px;font-weight:300">${nl(wt,0)}°</div>
+        <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
+      </div>
+      ${quick.length?`<div class="card" style="margin-top:18px"><h3>Snelle acties</h3><div class="chips" style="flex-wrap:wrap">${quick.map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}" style="${isOn(id)?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(id))}</button>`).join("")}</div></div>`:""}
+    </div>
+    ${items.length?card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<div class="news-item"><div class="ago">${ago(n.t)}</div><div class="tt">${esc(n.title)}</div></div>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`):"<div></div>"}
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(6,1fr);margin-top:18px">
+    <div class="tile tap" data-act="lock" data-id="${esc(E.lock)}"><div class="l">Voordeur</div><div class="v ${lock==="locked"?"ok":"warn"}">${lock==="locked"?"Op slot":lock==="unlocked"?"Open":"–"}</div><div class="n">${confirmState["lock:"+E.lock]?"Tik nogmaals":"Tik om te wisselen"}</div></div>
+    <div class="tile tap" data-act="tab" data-tab="beveiliging"><div class="l">Beveiliging</div><div class="v ok">${({armed_home:"Thuis",armed_away:"Afwezig",armed_night:"Nacht",disarmed:"Uit",triggered:"ALARM"})[alarm]||"–"}</div><div class="n">${doors?doors+" deur(en) open":"Deuren dicht"}</div></div>
+    <div class="tile tap" data-act="tab" data-tab="licht"><div class="l">Licht</div><div class="v">${lightsOn}<small>aan</small></div><div class="n">Naar verlichting</div></div>
+    <div class="tile tap" data-act="tab" data-tab="klimaat"><div class="l">Binnen</div><div class="v">${nl(tin,1)}°</div><div class="n">Buiten ${nl(num(E.tempOut),1)}°</div></div>
+    <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Batterij</div><div class="v cool">${soc!==null?soc+"%":"–"}</div><div class="n">${eur(num(E.battValDay))} vandaag</div></div>
+    <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Stroom nu</div><div class="v">${eur(price,2)}</div><div class="n">${watt(num(E.load)).replace(/<small>(.*?)<\/small>/," $1")} verbruik</div></div>
+  </div>`;
+}
+
+function pageLicht(){
+  const rooms=lightsByArea();
+  const totalOn=rooms.reduce((a,r)=>a+r.lights.filter(isOn).length,0);
+  const head=`<div class="row" style="margin-bottom:18px"><div class="h" style="font-size:44px">Licht <em>${totalOn} aan</em></div><span style="flex:1"></span>
+    <button class="btn ${confirmState.alloff?"bad":""}" data-act="alloff">${ICONS.power}${confirmState.alloff?"Nogmaals: alles uit":"Alles uit"}</button></div>`;
+  if(!rooms.length) return head+`<div class="card"><div class="empty">Geen lampen gevonden</div></div>`;
+  return head+`<div class="cols" style="grid-template-columns:repeat(auto-fill,minmax(470px,1fr));align-items:start">`+rooms.map(r=>{
+    const on=r.lights.filter(isOn).length;
+    const master=r.groups[0];
+    const masterOn = master ? isOn(master) : on>0;
+    const masterBtn = master ? sw(master, masterOn) : `<button class="switch ${masterOn?"on":""}" data-act="call" data-svc="light.${masterOn?"turn_off":"turn_on"}" data-data='${esc(JSON.stringify({entity_id:r.lights}))}'></button>`;
+    const lights=r.lights.map(id=>{
+      const s=st(id), b=at(id,"brightness"), pct=s==="on"?(b!=null?Math.max(1,Math.round(b/2.55)):100):0;
+      return `<div class="light ${s==="on"?"on":s==="off"?"off":"na"}" data-dim="${esc(id)}"><div class="fill" style="width:${pct}%"></div><div class="ic"></div>
+        <div class="nm">${esc(short(fname(id),r.area))}</div><div class="pc">${s==="on"?pct+"%":s==="off"?"Uit":"Niet bereikbaar"}</div></div>`;
+    }).join("");
+    const scenes=r.scenes.slice(0,12).map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}">${esc(short(fname(id),r.area))}</button>`).join("");
+    return `<div class="card"><h3>${esc(r.area)} <span style="color:${on?"var(--sun)":"var(--faint)"};letter-spacing:.06em">${on?on+" aan":"uit"}</span><span class="spacer"></span>${masterBtn}</h3>
+      ${lights?`<div class="grid" style="grid-template-columns:repeat(2,1fr);gap:10px">${lights}</div>`:""}
+      ${scenes?`<div class="chips" style="margin-top:14px">${scenes}</div>`:""}</div>`;
+  }).join("")+`</div><div style="text-align:center;color:var(--faint);font-size:14px;margin-top:14px">Tik = aan/uit · veeg links/rechts over een lamp = dimmen</div>`;
+}
+
+function climateCard(id, title){
+  if(st(id)===undefined) return "";
+  const modes=at(id,"hvac_modes")||[], cur=st(id), tgt=shown(id, at(id,"temperature")), now=at(id,"current_temperature");
+  const MODE={off:"Uit",heat:"Warmen",cool:"Koelen",auto:"Auto",dry:"Drogen",fan_only:"Ventilator",heat_cool:"Auto"};
+  return card(esc(title||fname(id)), `
+    <div class="row" style="justify-content:space-between;margin-bottom:16px">
+      <div><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700">NU</div><div style="font-size:40px;font-weight:300">${nl(now,1)}°</div></div>
+      ${tgt!=null?`<div class="stepper"><button class="btn round" data-act="step" data-id="${esc(id)}" data-delta="-1">−</button><div class="val">${nl(tgt,1)}<small>°</small></div><button class="btn round" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div>`:""}
+    </div>
+    <div class="seg">${modes.map(m=>`<button class="btn ${cur===m?"on":""}" data-act="hvac" data-id="${esc(id)}" data-mode="${esc(m)}">${MODE[m]||m}</button>`).join("")}</div>`, `<span style="color:${cur==="off"?"var(--faint)":"var(--amber)"};letter-spacing:.06em">${MODE[cur]||esc(cur||"–")}</span>`);
+}
+
+function pageKlimaat(){
+  const tin=num(E.tempIn), tout=num(E.tempOut);
+  const target=E.target, tv=shown(target, num(target));
+  const pp=num(E.heatPellet), pa=num(E.heatAirco), adv=st(E.heatAdvice), max=Math.max(pp||0,pa||0,.01);
+  const pStat=st(E.pelletStatus), pw=E.pelletPower, pwv=shown(pw, num(pw));
+  const rads=E.radiators.filter(r=>st(r)!==undefined);
+  const scripts=(O.climateScripts||[]).filter(id=>st(id)!==undefined);
+  return `<div class="cols" style="grid-template-columns:1fr 1fr 1fr;align-items:start">
+    ${card("Woonkamer", `
+      <div class="row" style="align-items:flex-end;gap:30px"><div><div style="font-size:96px;font-weight:300;line-height:1">${nl(tin,1)}°</div><div style="color:var(--dim);font-size:17px;margin-top:6px">buiten ${nl(tout,1)}°</div></div></div>
+      ${st(target)!==undefined?`<div style="margin-top:22px"><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700;margin-bottom:8px">GEWENST</div>
+      <div class="stepper"><button class="btn round" data-act="step" data-id="${esc(target)}" data-delta="-1">−</button><div class="val">${nl(tv,1)}<small>°</small></div><button class="btn round" data-act="step" data-id="${esc(target)}" data-delta="1">+</button></div></div>`:""}
+      <div style="margin-top:22px;display:grid;gap:10px">${[["Airco",pa,"var(--blue)"],["Pellet",pp,"var(--amber)"]].map(([n,v,c])=>`<div class="row" style="gap:12px"><div style="width:70px;font-size:15px;font-weight:600">${n}</div><div style="flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.08)"><div style="height:100%;border-radius:5px;width:${v?Math.max(4,v/max*100):0}%;background:${c}"></div></div><div style="width:76px;text-align:right;font-weight:700">${v!=null?eur(v,3):"–"}</div></div>`).join("")}
+      <div style="font-size:15px;color:var(--green);margin-top:4px">Advies: ${esc(adv==="Air Conditioning"?"airco":adv||"–")}</div></div>`)}
+    <div style="display:grid;gap:18px">
+      ${st(E.pellet)!==undefined?card("Pelletkachel", `
+        <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700">STATUS</div><div style="font-size:30px;font-weight:650;color:${pStat==="ALARM"?"var(--red)":/WORK/i.test(pStat||"")?"var(--amber)":"#fff"}">${esc(pStat||"–")}</div></div>
+        ${st(pw)!==undefined?`<div class="stepper" style="gap:12px"><button class="btn round" data-act="step" data-id="${esc(pw)}" data-delta="-1">−</button><div class="val" style="min-width:90px;font-size:44px">${nl(pwv,0)}<small> stand</small></div><button class="btn round" data-act="step" data-id="${esc(pw)}" data-delta="1">+</button></div>`:""}</div>
+        <div class="seg">${(at(E.pellet,"hvac_modes")||["off","heat"]).map(m=>`<button class="btn ${st(E.pellet)===m?"on":""}" data-act="hvac" data-id="${esc(E.pellet)}" data-mode="${m}">${m==="off"?"Uit":m==="heat"?"Aan":m}</button>`).join("")}</div>`):""}
+      ${climateCard(E.airco,"Airco")}
+    </div>
+    <div style="display:grid;gap:18px">
+      ${card("Automatisering", toggleRows(O.climateToggles||[]) + (scripts.length?`<div class="row" style="margin-top:14px;flex-wrap:wrap">${scripts.map(id=>`<button class="btn" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id))}</button>`).join("")}</div>`:""))}
+    </div>
+  </div>
+  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px">${rads.map(id=>{const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
+    return `<div style="background:rgba(255,255,255,.06);border-radius:16px;padding:14px 16px">
+      <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^radiator\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${sw(id,on)}</div>
+      <div class="row" style="gap:14px;margin-top:10px;justify-content:center">
+      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="-1">−</button>
+      <div style="font-size:32px;font-weight:500;width:92px;text-align:center;color:${on?"#fff":"var(--faint)"}">${t!=null?nl(t,1)+"°":"–"}</div>
+      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div></div>`;}).join("")}</div></div>`:""}`;
+}
+
+function priceChart(h){
+  if(!prices||!prices.length) return `<div class="empty">Prijzen worden geladen…</div>`;
+  const W=1000,H=h,pl=44,pb=28,pt=10, n=prices.length, maxP=Math.max(...prices.map(d=>d.p))*1.08, minP=Math.min(0,...prices.map(d=>d.p));
+  const bw=(W-pl)/n, now=Date.now(), y=v=>pt+(H-pt-pb)*(1-(v-minP)/(maxP-minP));
+  const sorted=prices.map(d=>d.p).sort((a,b)=>a-b), q25=sorted[Math.floor(n*.25)], q75=sorted[Math.floor(n*.75)];
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}">${[0.1,0.2,0.3,0.4].filter(v=>v<maxP).map(v=>`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${pl-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="rgba(255,255,255,.45)">${nl(v,1)}</text>`).join("")}
+    ${prices.map((d,i)=>{const x=pl+i*bw+1.5,c=d.p<=q25?"#7fe0a8":d.p>=q75?"#ff8a6b":"#ffc65c",cur=now>=d.t&&now<d.t+36e5,hr=new Date(d.t).getHours();
+      return `<rect x="${x}" y="${y(d.p)}" width="${bw-3}" height="${Math.max(2,y(minP)-y(d.p))}" rx="2.5" fill="${c}" opacity="${d.t+36e5<now?.3:cur?1:.85}" ${cur?'stroke="#fff" stroke-width="2"':""}/>`+(hr%6===0?`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="rgba(255,255,255,.5)">${hr===0&&i?"morgen":pad(hr)+"u"}</text>`:"");}).join("")}</svg>`;
+}
+
+function pageEnergie(){
+  const load=num(E.load), sol=num(E.solarNow)||0, imp=num(E.gridImport), exp=num(E.gridExport);
+  const k = Math.max(imp||0,exp||0)<50 ? 1000 : 1;
+  const net = imp!=null&&exp!=null ? ((imp||0)-(exp||0))*k : null;
+  const bin=num(E.battIn)||0, bout=num(E.battOut)||0, soc=num(E.soc);
+  const mode=E.battMode, opts=at(mode,"options")||[], curMode=st(mode);
+  const MODE={smart_mode:"Slim",third_party_control:"Extern",self_consumption:"Zelfverbruik",tou_mode:"Tijdtarief",custom_mode:"Aangepast",dynamic_pricing:"Dyn. prijs"};
+  const r=70, C=2*Math.PI*r, col=soc==null?"#888":soc<15?"var(--red)":soc<35?"var(--amber)":"var(--green)";
+  const fut=(prices||[]).filter(d=>d.t+36e5>Date.now()), lo=fut.length?fut.reduce((a,b)=>b.p<a.p?b:a):null;
+  return `<div class="flow">
+    ${tile("Zon", watt(sol), "opwek nu", "warn")}
+    ${tile("Huis", watt(load), "verbruik nu")}
+    ${tile(net!=null&&net<0?"Teruglevering":"Van het net", net!=null?watt(Math.abs(net)):"–", eur(num(E.priceNow),3)+"/kWh", net!=null&&net<0?"ok":"cool")}
+    ${tile("Batterij", bout>5?watt(bout):bin>5?watt(bin):"0<small>W</small>", bout>5?"ontladen":bin>5?"laden":"stand-by", bout>5?"warn":bin>5?"ok":"")}
+  </div>
+  <div class="cols" style="grid-template-columns:1fr 1.6fr;margin-top:18px;align-items:start">
+    ${card("Thuisbatterij", `<div class="row" style="gap:26px">
+      <svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="16"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*Math.max(0,Math.min(1,(soc||0)/100))} ${C}" transform="rotate(-90 85 85)"/><text x="85" y="96" text-anchor="middle" font-size="40" font-weight="700" fill="#fff">${soc??"–"}%</text></svg>
+      <div style="display:grid;gap:6px"><div style="font-size:15px;color:var(--dim)">${soc!=null?nl(soc/100*CONFIG.batteryKwh,1)+" kWh opgeslagen":""}</div><div style="font-size:15px;color:var(--green)">${eur(num(E.battValDay))} vandaag · ${eur(num(E.battValMonth),0)} deze maand</div></div></div>
+      ${opts.length?`<div style="font-size:13px;color:var(--faint);letter-spacing:.16em;font-weight:700;margin:18px 0 8px">MODUS</div><div class="seg">${opts.map(o=>`<button class="btn ${o===curMode?"on":""}" data-act="select" data-id="${esc(mode)}" data-opt="${esc(o)}">${esc(MODE[o]||o)}</button>`).join("")}</div>`:""}
+      <div style="margin-top:14px">${toggleRows(O.energyToggles||[])}</div>`)}
+    ${card(`Stroomprijs vandaag${prices&&prices.length>26?" &amp; morgen":""}`, priceChart(300)+`<div class="row" style="margin-top:12px;gap:22px;font-size:16px;color:var(--dim)"><span>Nu <b style="color:#fff">${eur(num(E.priceNow),3)}</b></span>${lo?`<span>Goedkoopst <b style="color:var(--green)">${pad(new Date(lo.t).getHours())}:00 · ${eur(lo.p,3)}</b></span>`:""}<span>Terug <b style="color:#fff">${eur(num(E.priceFeed),3)}</b></span><span>Gas <b style="color:#fff">${eur(num(E.gasPrice),3)}</b></span></div>`)}
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr);margin-top:18px">
+    ${tile("Stroom vandaag", ok(st(E.powerToday))?nl(num(E.powerToday),1)+"<small>kWh</small>":"–")}
+    ${tile("Teruggeleverd", ok(st(E.feedToday))?nl(num(E.feedToday),1)+"<small>kWh</small>":"–","","ok")}
+    ${tile("Gas vandaag", ok(st(E.gasToday))?nl(num(E.gasToday),2)+"<small>m³</small>":"–")}
+    ${tile("Zon morgen", sum(E.fcTomorrow)!=null?nl(sum(E.fcTomorrow),1)+"<small>kWh</small>":"–","verwachting","warn")}
+    ${tile("CO₂ net", num(E.co2)!=null?Math.round(num(E.co2))+"<small>g</small>":"–", num(E.fossil)!=null?Math.round(num(E.fossil))+"% fossiel":"")}
+  </div>`;
+}
+
+function pageBeveiliging(){
+  const lock=E.lock, ls=st(lock), alarm=E.alarm, as=st(alarm);
+  const cams=(O.cameras&&O.cameras.length?O.cameras:allStates().filter(id=>id.startsWith("camera.")&&id!==E.radar&&!hidden(id)&&ok(st(id)))).filter(id=>st(id)!==undefined);
+  const covers=(O.covers&&O.covers.length?O.covers:allStates().filter(id=>id.startsWith("cover.")&&!hidden(id))).filter(id=>st(id)!==undefined);
+  const doors=allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id));
+  const vac=E.vacuum, vs=st(vac);
+  const VAC={docked:"In het dock",cleaning:"Bezig",returning:"Terug naar dock",idle:"Wacht",paused:"Gepauzeerd",error:"Fout"};
+  const confirmLock=confirmState["lock:"+lock];
+  return `<div class="cols" style="grid-template-columns:1fr 1fr 1.25fr;align-items:start">
+    <div style="display:grid;gap:18px">
+      ${ls!==undefined?card("Voordeur", `<div class="row" style="gap:20px"><div style="width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:${ls==="locked"?"rgba(127,224,168,.18)":"rgba(255,198,92,.18)"};color:${ls==="locked"?"var(--green)":"var(--amber)"}"><div style="width:44px;height:44px">${ls==="locked"?ICONS.lock:ICONS.unlock}</div></div>
+        <div><div style="font-size:34px;font-weight:650">${ls==="locked"?"Op slot":ls==="unlocked"?"Niet op slot":esc(ls)}</div><div style="color:var(--dim);font-size:15px">${ok(st(E.lockBatt))?"batterij "+num(E.lockBatt)+"%":""}</div></div></div>
+        <button class="btn ${ls==="locked"?(confirmLock?"bad":""):"on"}" style="width:100%;margin-top:18px" data-act="lock" data-id="${esc(lock)}">${ls==="locked"?(confirmLock?"Nogmaals tikken: openen":"Ontgrendelen"):"Op slot doen"}</button>`):""}
+      ${as!==undefined?card("Alarm", `<div class="seg">${[["armed_home","alarm_arm_home","Thuis"],["armed_away","alarm_arm_away","Afwezig"],["armed_night","alarm_arm_night","Nacht"],["disarmed","alarm_disarm","Uit"]].filter(([s])=>s==="disarmed"||s==="armed_home"||s==="armed_away"||(at(alarm,"supported_features")||0)&4).map(([s,svc,n])=>`<button class="btn ${as===s?"on":""}" data-act="call" data-svc="alarm_control_panel.${svc}" data-id="${esc(alarm)}">${n}</button>`).join("")}</div>`, `<span style="color:${as==="triggered"?"var(--red)":"var(--green)"};letter-spacing:.06em">${({armed_home:"thuis",armed_away:"afwezig",armed_night:"nacht",disarmed:"uit",triggered:"ALARM"})[as]||esc(as)}</span>`):""}
+      ${card("Deuren & ramen", doors.length?`<div class="chips" style="flex-wrap:wrap">${doors.map(id=>`<span class="chip" style="cursor:default;${st(id)==="on"?"background:rgba(255,198,92,.22);color:var(--amber)":""}">${esc(fname(id))} · ${st(id)==="on"?"open":"dicht"}</span>`).join("")}</div>`:`<div class="empty">${num(E.doorsOpen)?num(E.doorsOpen)+" open":"Alles dicht"}</div>`)}
+    </div>
+    <div style="display:grid;gap:18px">
+      ${covers.length?card("Screens & rolluik", covers.map(id=>{const p=at(id,"current_position"); return `<div class="toggle-row"><div class="t">${esc(fname(id))}<div class="s">${p!=null?p+"% open":({open:"open",closed:"dicht",opening:"gaat open",closing:"gaat dicht"})[st(id)]||esc(st(id))}</div></div>
+        <button class="btn small" data-act="call" data-svc="cover.open_cover" data-id="${esc(id)}">${ICONS.up}</button><button class="btn small" data-act="call" data-svc="cover.stop_cover" data-id="${esc(id)}">${ICONS.stop}</button><button class="btn small" data-act="call" data-svc="cover.close_cover" data-id="${esc(id)}">${ICONS.down}</button></div>`;}).join("")):""}
+      ${vs!==undefined?card("Robotstofzuiger", `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div style="font-size:28px;font-weight:650;color:${vs==="error"?"var(--red)":vs==="cleaning"?"var(--green)":"#fff"}">${esc(VAC[vs]||vs)}</div><div style="color:var(--dim)">${ok(st(E.vacuumBatt))?num(E.vacuumBatt)+"%":""}</div></div>
+        <div class="row" style="gap:10px"><button class="btn" style="flex:1" data-act="call" data-svc="vacuum.start" data-id="${esc(vac)}">${ICONS.play}Start</button><button class="btn" style="flex:1" data-act="call" data-svc="vacuum.pause" data-id="${esc(vac)}">${ICONS.pause}Pauze</button><button class="btn" style="flex:1" data-act="call" data-svc="vacuum.return_to_base" data-id="${esc(vac)}">${ICONS.dock}Dock</button></div>`):""}
+      ${st(E.vacation)!==undefined?card("Afwezig", toggleRows([E.vacation])):""}
+    </div>
+    ${card("Camera's", cams.length?`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">${cams.map(id=>{const u=camUrl(id); return `<div class="cam" data-act="cam" data-id="${esc(id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<div class="na">geen beeld</div>`}<div class="lbl">${esc(fname(id))}</div></div>`;}).join("")}</div><div style="font-size:13px;color:var(--faint);margin-top:10px">Tik voor groot beeld</div>`:`<div class="empty">Geen camera's</div>`)}
+  </div>`;
+}
+
+const PAGES = {overzicht:pageOverzicht, licht:pageLicht, klimaat:pageKlimaat, energie:pageEnergie, beveiliging:pageBeveiliging};
+function renderTabs(){ $("#tabs").innerHTML = TABS.map(t=>`<button class="${t.id===tab?"on":""}" data-act="tab" data-tab="${t.id}">${ICONS[t.icon]}${t.name}</button>`).join(""); }
+let lastPage = "";
+function render(force){
+  if(drag && drag.moved) return;               // niet herbouwen tijdens dimmen
+  const c=$("#content"); if(!c) return;
+  let html; try { html = `<div class="page${force?"":" still"}">`+PAGES[tab]()+`</div>`; } catch(e){ console.error(e); html=`<div class="card">Fout: ${esc(e.message)}</div>`; }
+  if(html===lastPage) return; lastPage=html;
+  const top=c.scrollTop; c.innerHTML=html; c.scrollTop=top;
+  if(!force) { const p=c.firstElementChild; if(p) p.style.animation="none"; }
+}
+function setTab(t){ tab=t; try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
+
+function fitB(){
+  const host=root.host; const w=host.clientWidth||1600; const top=host.getBoundingClientRect().top;
+  const avail=Math.max(320, innerHeight-Math.max(0,top));
+  host.style.height=avail+"px";
+  const s=w/1600, H=Math.max(700, avail/s);
+  const stg=$("#stage"); stg.style.width="1600px"; stg.style.height=H+"px"; stg.style.transform=`translate(-50%,-50%) scale(${s})`;
+  const mill=$("#mill"); if(mill){ mill.setAttribute("preserveAspectRatio","xMidYMid slice"); mill.setAttribute("width","1600"); mill.setAttribute("height",String(Math.round(H))); }
+}
+let renderQueuedB=false;
+function onHassB(h){
+  hass=h; const live=$("#live"); if(live) live.classList.toggle("off", !(h&&h.connected!==false));
+  if(renderQueuedB) return; renderQueuedB=true; setTimeout(()=>{ renderQueuedB=false; if(alive) render(); },700);
+}
+function startB(){
+  $("#brandName").textContent=CONFIG.houseName;
+  fitB(); tickClock(); renderTabs();
+  if(demoMode){ loadDemo(); $("#live").classList.add("off"); }
+  drawSky(); render(true); buildTicker(); raf(tickAnim);
+  every(()=>{ if(!demo) refreshData().then(()=>render()); },15*60000); every(()=>buildTicker(),5*60000);
+  every(()=>{ if(tab==="beveiliging"&&!camId) { lastPage=""; render(); } }, 20000); // camerabeelden verversen
+  refreshData().then(()=>{ if(alive){ render(); drawSky(); } });
+  root.addEventListener("click",onClickB); root.addEventListener("pointerdown",onPointerDown);
+  root.addEventListener("pointermove",onPointerMove,{passive:false}); root.addEventListener("pointerup",onPointerUp); root.addEventListener("pointercancel",()=>{drag=null;});
+}
+function stopB(){ alive=false; timers.forEach(clearInterval); clearInterval(camTimer); }
+return {start:startB, stop:stopB, onHass:onHassB, fit:fitB};
+
+}
+
+class ThuisBaseCard extends HTMLElement {
   constructor(){ super(); this._config={}; this._ro=null; }
   static getStubConfig(){ return {}; }
   setConfig(c){ this._config=c||{}; if(this._engine) this._restart(); }
@@ -614,16 +1562,29 @@ class ThuisTvCard extends HTMLElement {
     }
     opts={...opts, ...(this._config.options||{})};
     if(!this.shadowRoot) this.attachShadow({mode:"open"});
-    this.shadowRoot.innerHTML=`<style>${THUIS_TV_CSS}</style>${THUIS_TV_MARKUP}`;
-    this._engine=thuisTvEngine(this.shadowRoot, opts, ()=>this._hass, !!this._config.demo);
+    this.shadowRoot.innerHTML=this._html();
+    this._engine=this._factory()(this.shadowRoot, opts, ()=>this._hass, !!this._config.demo);
     this._engine.start();
     this._ro=new ResizeObserver(()=>this._engine&&this._engine.fit()); this._ro.observe(this);
     this._booting=false;
   }
 }
+class ThuisTvCard extends ThuisBaseCard {
+  _html(){ return `<style>${THUIS_TV_CSS}</style>${THUIS_TV_MARKUP}`; }
+  _factory(){ return thuisTvEngine; }
+}
+class ThuisBedieningCard extends ThuisBaseCard {
+  getGridOptions(){ return {columns:"full", rows:10}; }
+  _html(){ return `<style>${THUIS_TV_CSS}${THUIS_BEDIENING_CSS}</style>${THUIS_BEDIENING_MARKUP}`; }
+  _factory(){ return thuisBedieningEngine; }
+}
+window.customCards = window.customCards || [];
 if(!customElements.get("thuis-tv-card")) {
   customElements.define("thuis-tv-card", ThuisTvCard);
-  window.customCards = window.customCards || [];
   window.customCards.push({type:"thuis-tv-card", name:"Thuis TV", description:"Ambient TV-dashboard met scènes voor klimaat, energie, weer en huis.", preview:false});
   console.info("%c THUIS TV %c v"+THUIS_TV_VERSION+" ","background:#1f6fd1;color:#fff;font-weight:700","background:#222;color:#fff");
+}
+if(!customElements.get("thuis-bediening-card")) {
+  customElements.define("thuis-bediening-card", ThuisBedieningCard);
+  window.customCards.push({type:"thuis-bediening-card", name:"Thuis Bediening", description:"Bedieningsdashboard in Thuis TV-stijl: licht, klimaat, energie en beveiliging.", preview:false});
 }

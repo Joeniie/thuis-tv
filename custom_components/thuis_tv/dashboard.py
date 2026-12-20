@@ -8,20 +8,18 @@ from typing import Any
 from homeassistant.components import frontend
 from homeassistant.core import HomeAssistant, callback
 
-from .const import CARD_URL, DASHBOARD_URL_PATH, VIEW_PATH
+from .const import CARD_URL, CONTROL_URL_PATH, CONTROL_VIEW_PATH, DASHBOARD_URL_PATH, VIEW_PATH
 
 _LOGGER = logging.getLogger(__name__)
 
-DASHBOARD_CONFIG: dict[str, Any] = {
-    "title": "Thuis TV",
-    "views": [
-        {
-            "title": "TV",
-            "path": VIEW_PATH,
-            "type": "panel",
-            "cards": [{"type": "custom:thuis-tv-card"}],
-        }
-    ],
+def _panel_config(title: str, path: str, card: str) -> dict[str, Any]:
+    return {"title": title, "views": [{"title": title, "path": path, "type": "panel", "cards": [{"type": card}]}]}
+
+
+DASHBOARDS: dict[str, tuple[str, str, dict[str, Any]]] = {
+    # url_path: (titel-achtervoegsel, icoon, config)
+    DASHBOARD_URL_PATH: ("TV", "mdi:television-ambient-light", _panel_config("Thuis TV", VIEW_PATH, "custom:thuis-tv-card")),
+    CONTROL_URL_PATH: ("Bediening", "mdi:gesture-tap-button", _panel_config("Thuis Bediening", CONTROL_VIEW_PATH, "custom:thuis-bediening-card")),
 }
 
 
@@ -53,58 +51,59 @@ def _make_dashboard_class() -> type | None:
         def mode(self) -> str:
             return "yaml"
 
+        thuis_config: dict[str, Any] = {}
+
         async def async_get_info(self) -> dict[str, Any]:
-            return {"mode": "yaml", "views": len(DASHBOARD_CONFIG["views"])}
+            return {"mode": "yaml", "views": len(self.thuis_config["views"])}
 
         async def async_load(self, force: bool) -> dict[str, Any]:
-            return DASHBOARD_CONFIG
+            return self.thuis_config
 
         async def async_json(self, force: bool) -> Any:
-            return json_fragment(json_bytes(DASHBOARD_CONFIG))
+            return json_fragment(json_bytes(self.thuis_config))
 
     return ThuisTvDashboard
 
 
 @callback
-def async_register_dashboard(hass: HomeAssistant, title: str) -> None:
-    """Zet het dashboard 'thuis-tv' in de zijbalk (castbaar met cast.show_lovelace_view)."""
+def async_register_dashboards(hass: HomeAssistant, house: str) -> None:
+    """Zet 'thuis-tv' en 'thuis-bediening' in de zijbalk (castbaar met cast.show_lovelace_view)."""
     dashboards = _get(_lovelace_data(hass), "dashboards")
     cls = _make_dashboard_class()
     if dashboards is None or cls is None:
-        _LOGGER.warning("Lovelace niet gevonden; dashboard '%s' niet aangemaakt", DASHBOARD_URL_PATH)
+        _LOGGER.warning("Lovelace niet gevonden; dashboards niet aangemaakt")
         return
-    existing = dashboards.get(DASHBOARD_URL_PATH)
-    if existing is not None and existing.__class__.__name__ != "ThuisTvDashboard":
-        _LOGGER.warning(
-            "Er bestaat al een dashboard op /%s; verwijder of hernoem dat om Thuis TV te gebruiken",
-            DASHBOARD_URL_PATH,
+    for url_path, (suffix, icon, config) in DASHBOARDS.items():
+        title = f"{house} {suffix}"
+        existing = dashboards.get(url_path)
+        if existing is not None and existing.__class__.__name__ != "ThuisTvDashboard":
+            _LOGGER.warning("Er bestaat al een dashboard op /%s; verwijder of hernoem dat", url_path)
+            continue
+        dash = cls(hass, url_path, {"mode": "yaml", "title": title, "icon": icon, "show_in_sidebar": True, "require_admin": False})
+        dash.thuis_config = config
+        dashboards[url_path] = dash
+        frontend.async_register_built_in_panel(
+            hass,
+            "lovelace",
+            sidebar_title=title,
+            sidebar_icon=icon,
+            frontend_url_path=url_path,
+            config={"mode": "yaml"},
+            require_admin=False,
+            update=existing is not None,
         )
-        return
-    dashboards[DASHBOARD_URL_PATH] = cls(
-        hass,
-        DASHBOARD_URL_PATH,
-        {"mode": "yaml", "title": title, "icon": "mdi:television-ambient-light", "show_in_sidebar": True, "require_admin": False},
-    )
-    frontend.async_register_built_in_panel(
-        hass,
-        "lovelace",
-        sidebar_title=title,
-        sidebar_icon="mdi:television-ambient-light",
-        frontend_url_path=DASHBOARD_URL_PATH,
-        config={"mode": "yaml"},
-        require_admin=False,
-        update=existing is not None,
-    )
 
 
 @callback
-def async_remove_dashboard(hass: HomeAssistant) -> None:
+def async_remove_dashboards(hass: HomeAssistant) -> None:
     dashboards = _get(_lovelace_data(hass), "dashboards")
-    if dashboards is not None:
-        existing = dashboards.get(DASHBOARD_URL_PATH)
+    if dashboards is None:
+        return
+    for url_path in DASHBOARDS:
+        existing = dashboards.get(url_path)
         if existing is not None and existing.__class__.__name__ == "ThuisTvDashboard":
-            dashboards.pop(DASHBOARD_URL_PATH)
-            frontend.async_remove_panel(hass, DASHBOARD_URL_PATH)
+            dashboards.pop(url_path)
+            frontend.async_remove_panel(hass, url_path)
 
 
 async def async_ensure_resource(hass: HomeAssistant, url: str) -> None:

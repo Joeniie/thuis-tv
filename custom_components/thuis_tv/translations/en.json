@@ -39,6 +39,18 @@
               "news_count": "Headlines on the overview"
             }
           },
+          "bediening": {
+            "name": "Control dashboard",
+            "data": {
+              "quick_actions": "Quick actions on the overview (scenes, scripts, toggles)",
+              "climate_toggles": "Toggles on Climate",
+              "climate_scripts": "Buttons on Climate (scripts)",
+              "energy_toggles": "Toggles on Energy",
+              "cameras": "Cameras (empty = all)",
+              "covers": "Covers (empty = all)",
+              "light_exclude": "Hide lights"
+            }
+          },
           "casten": {
             "name": "Casting",
             "data": {

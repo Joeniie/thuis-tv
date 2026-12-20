@@ -100,7 +100,7 @@ async def test_options_schema_serializes(hass: HomeAssistant):
     from custom_components.thuis_tv.config_flow import _build_schema
     out = voluptuous_serialize.convert(_build_schema(flatten(default_options())), custom_serializer=cv.custom_serializer)
     names = [f["name"] for f in out]
-    assert names[0] == "algemeen" and len(names) == 9
+    assert names[0] == "algemeen" and len(names) == 10
 
 
 def test_parse_rss():
@@ -122,3 +122,13 @@ async def test_news_ws(hass: HomeAssistant, hass_ws_client, aioclient_mock):
     await client.send_json({"id": 1, "type": "thuis_tv/news"})
     msg = await client.receive_json()
     assert msg["success"] and msg["result"]["items"][0]["title"] == "Testkop"
+
+
+async def test_control_dashboard(hass: HomeAssistant, hass_ws_client):
+    from custom_components.thuis_tv.const import CONTROL_URL_PATH
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "lovelace/config", "url_path": CONTROL_URL_PATH})
+    msg = await client.receive_json()
+    assert msg["success"], msg
+    assert msg["result"]["views"][0]["cards"][0]["type"] == "custom:thuis-bediening-card"
