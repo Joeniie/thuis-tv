@@ -237,10 +237,10 @@ function presence(W,H){
   const home=ppl.filter(p=>p.home), away=ppl.filter(p=>!p.home);
   const elev = num(E.sunElev) ?? at(E.sun,"elevation") ?? 10, night = elev<0;
   const since = d => { if(!d) return ""; const t=new Date(); return d.toDateString()===t.toDateString()?hhmm(d):d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3); };
-  const hx=W*0.06, hw=W*0.5, roofY=H*0.08, wallY=H*0.40, ground=H*0.92, chimX=hx+hw*0.78;
+  const hw=away.length?W*0.5:W*0.72, hx=away.length?W*0.06:(W-hw)/2, roofY=H*0.08, wallY=H*0.40, ground=H*0.92, chimX=hx+hw*0.78;
   const av=Math.min(H*0.24, hw/(Math.max(2,Math.min(4,home.length))+0.6));
-  const avImg = p => { const u=p.pic?((typeof hass!=="undefined"&&hass&&hass.hassUrl)?hass.hassUrl(p.pic):p.pic):""; return u?`<img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.remove()">`:""; };
-  const bubble = (p,x,y,size,dim) => `<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.05)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.35);opacity:.9":""}"><span style="position:absolute">${esc(p.ini)}</span>${avImg(p)}</div>`;
+  const avImg = p => { const u=p.pic?((typeof hass!=="undefined"&&hass&&hass.hassUrl)?hass.hassUrl(p.pic):p.pic):""; return u?`<img src="${esc(u)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.previousElementSibling.style.display='';this.remove()">`:""; };
+  const bubble = (p,x,y,size,dim) => `<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.05)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.35);opacity:.9":""}"><span style="position:absolute;${p.pic?"display:none":""}">${esc(p.ini)}</span>${avImg(p)}</div>`;
   const label = (txt,x,y,size,col) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);font-size:${size}px;font-weight:650;white-space:nowrap;color:${col||"#fff"};text-shadow:0 1px 6px rgba(0,0,0,.6)">${txt}</div>`;
   // mensen in het huis: verdeeld over de breedte van de muur
   const inner=[]; const per=Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(ground-wallY)/rows;
@@ -253,8 +253,6 @@ function presence(W,H){
   const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffe6b0",".35","#ffcf80",".18"];
   const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0">
     <defs><linearGradient id="pwin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${glow[1]}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${glow[3]}"/></linearGradient></defs>
-    <radialGradient id="pglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc66b" stop-opacity=".28"/><stop offset="1" stop-color="#ffc66b" stop-opacity="0"/></radialGradient>
-    ${night&&home.length?`<ellipse cx="${hx+hw/2}" cy="${(wallY+ground)/2}" rx="${hw*.85}" ry="${(ground-wallY)*1.1}" fill="url(#pglow)"/>`:""}
     <rect x="${chimX}" y="${roofY+H*.08}" width="${hw*.07}" height="${H*.16}" fill="rgba(255,255,255,.7)"/>
     <path d="M${hx-hw*.08} ${wallY+H*.03} L${hx+hw/2} ${roofY} L${hx+hw*1.08} ${wallY+H*.03}" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.018)}" stroke-linejoin="round" stroke-linecap="round"/>
     <rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="${H*.03}" fill="${home.length?"url(#pwin)":"rgba(255,255,255,.05)"}" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.016)}"/>
@@ -262,7 +260,8 @@ function presence(W,H){
     ${away.length?`<path d="M${hx+hw+6} ${ground} C ${px0} ${ground}, ${px0+pw*.2} ${ground-av*.4}, ${px0+pw*.9} ${ground-av*.55}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`:""}
     ${!home.length?`<text x="${hx+hw/2}" y="${(wallY+ground)/2+6}" text-anchor="middle" font-size="${Math.max(13,H*.06)}" fill="rgba(255,255,255,.5)">niemand thuis</text>`:""}
   </svg>`;
-  return {html:`<div style="position:relative;width:${W}px;height:${H}px">${svg}${inner.join("")}${outer.join("")}</div>`, home:home.length, total:ppl.length};
+  const halo = night&&home.length?`<div style="position:absolute;left:${hx-hw*.25}px;top:${wallY-H*.2}px;width:${hw*1.5}px;height:${ground-wallY+H*.3}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,107,.22),rgba(255,198,107,0));pointer-events:none"></div>`:"";
+  return {html:`<div style="position:relative;width:${W}px;height:${H}px">${halo}${svg}${inner.join("")}${outer.join("")}</div>`, home:home.length, total:ppl.length};
 }
 const presenceTitle = pr => !pr ? "" : pr.home===pr.total ? "Iedereen thuis" : pr.home===0 ? "Niemand thuis" : pr.home+" van "+pr.total+" thuis";
 
