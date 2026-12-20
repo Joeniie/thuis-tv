@@ -1574,7 +1574,7 @@ class ThuisBaseCard extends HTMLElement {
       for(let i=0;i<30&&node;i++){
         const r=node.getRootNode&&node.getRootNode(); if(!r) break;
         const scope = r;                                 // shadowRoot of document
-        const btn = scope.querySelector && scope.querySelector("ha-menu-button, ha-icon-button[slot=navigationIcon], .toolbar ha-menu-button");
+        const btn = scope.querySelector && (scope.querySelector("ha-menu-button, ha-icon-button[slot=navigationIcon]") || (scope.host && scope.host.localName==="hui-root" ? scope.querySelector(".header .toolbar, .header") : null));
         if(btn){
           const bar = [".header","header","ha-top-app-bar-fixed","ha-top-app-bar","mwc-top-app-bar-fixed","app-header",".toolbar"].map(q=>btn.closest(q)).find(Boolean) || btn.parentElement;
           if(bar && !this._hidden.some(([e])=>e===bar)){ this._hidden.push([bar, bar.style.display]); bar.style.setProperty("display","none","important"); }
