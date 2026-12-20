@@ -234,7 +234,7 @@ function pageKlimaat(){
   const pStat=st(E.pelletStatus), pw=E.pelletPower, pwv=shown(pw, num(pw));
   const rads=E.radiators.filter(r=>st(r)!==undefined);
   const scripts=(O.climateScripts||[]).filter(id=>st(id)!==undefined);
-  return `<div class="cols" style="grid-template-columns:${G("1fr 1fr 1fr","1fr")};align-items:start">
+  return `<div class="cols" style="grid-template-columns:${G((O.climateToggles||[]).filter(id=>st(id)!==undefined).length?"1fr 1fr 1fr":"1fr 1fr","1fr")};align-items:start">
     ${card("Woonkamer", `
       <div class="row" style="align-items:flex-end;gap:30px"><div><div style="font-size:${G("96px","80px")};font-weight:300;line-height:1">${nl(tin,1)}°</div><div style="color:var(--dim);font-size:17px;margin-top:6px">buiten ${nl(tout,1)}°</div></div></div>
       ${st(target)!==undefined?`<div style="margin-top:22px"><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700;margin-bottom:8px">GEWENST</div>
@@ -248,11 +248,9 @@ function pageKlimaat(){
         <div class="seg">${(at(E.pellet,"hvac_modes")||["off","heat"]).map(m=>`<button class="btn ${st(E.pellet)===m?"on":""}" data-act="hvac" data-id="${esc(E.pellet)}" data-mode="${m}">${m==="off"?"Uit":m==="heat"?"Aan":m}</button>`).join("")}</div>`):""}
       ${climateCard(E.airco,"Airco")}
     </div>
-    <div style="display:grid;gap:18px">
-      ${card("Automatisering", toggleRows(O.climateToggles||[]) + (scripts.length?`<div class="row" style="margin-top:14px;flex-wrap:wrap">${scripts.map(id=>`<button class="btn" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id))}</button>`).join("")}</div>`:""))}
-    </div>
+    ${(O.climateToggles||[]).filter(id=>st(id)!==undefined).length?`<div style="display:grid;gap:18px">${card("Schakelaars", toggleRows(O.climateToggles||[]))}</div>`:""}
   </div>
-  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(id=>{const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
+  ${rads.length?`<div class="card" style="margin-top:18px"><h3>Radiatoren<span class="spacer"></span>${scripts.map(id=>`<button class="btn small" style="text-transform:none;letter-spacing:0;font-size:15px" data-act="toggle" data-id="${esc(id)}">${ICONS.play}${esc(fname(id).replace(/^(cv\s*)?(radiatoren\s*)?/i,"").replace(/^./,c=>c.toUpperCase())||fname(id))}</button>`).join("")}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px">${rads.map(id=>{const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
     return `<div style="background:rgba(255,255,255,.06);border-radius:16px;padding:14px 16px">
       <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^radiator\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${sw(id,on)}</div>
       <div class="row" style="gap:14px;margin-top:10px;justify-content:center">
