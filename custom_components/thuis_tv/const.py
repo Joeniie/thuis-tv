@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.3.8"
+VERSION = "0.3.9"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -177,18 +177,25 @@ def default_options() -> dict[str, dict[str, object]]:
     return out
 
 
+CLEARABLE = {"entity", "entities", "media_player", "text_opt"}
+
+
 def flatten(options: dict) -> dict[str, object]:
     """Zet opgeslagen (geneste) opties om naar één platte dict.
 
-    Een sectie die ooit is opgeslagen telt als volledig: ontbrekende velden
-    zijn bewust leeggemaakt. Een sectie die nog nooit is opgeslagen krijgt
-    de standaardwaarden.
+    In een opgeslagen sectie betekent een ontbrekend entity-veld "leeggemaakt";
+    een ontbrekende schakelaar/getal/tekst is een nieuwere optie en krijgt de
+    standaardwaarde. Een nooit opgeslagen sectie krijgt de standaardwaarden.
     """
     flat: dict[str, object] = {}
     for section, key, kind, default in OPTIONS:
         saved = options.get(section)
-        if isinstance(saved, dict):
-            flat[key] = saved.get(key, empty_value(kind))
+        if isinstance(saved, dict) and key in saved:
+            flat[key] = saved[key]
+        elif isinstance(saved, dict) and kind in CLEARABLE:
+            # leegmaakbaar veld ontbreekt in een opgeslagen sectie: bewust leeggemaakt
+            flat[key] = empty_value(kind)
         else:
-            flat[key] = default
+            # verplicht veld (getal, schakelaar, tekst) ontbreekt: optie is na het opslaan toegevoegd
+            flat[key] = list(default) if isinstance(default, list) else default
     return flat

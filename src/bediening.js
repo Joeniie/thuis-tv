@@ -354,9 +354,8 @@ function fitB(){
   const stg=$("#stage"); stg.classList.toggle("m",mobile);
   // veilige zone bovenin (iPhone-notch/statusbalk) omgerekend naar virtuele pixels
   let probe=$("#sat-probe"); if(!probe){ probe=document.createElement("div"); probe.id="sat-probe"; probe.style.cssText="position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px)"; root.appendChild(probe); }
-  // In de HA-app staat de webpagina al onder de eigen titelbalk van de app: dan geen extra ruimte bovenin
   const inApp=/Home ?Assistant/i.test(navigator.userAgent)||!!(window.externalApp||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.getExternalAuth));
-  const sat=inApp?0:(parseFloat(getComputedStyle(probe).paddingTop)||0);
+  const sat=parseFloat(getComputedStyle(probe).paddingTop)||0;
   stg.classList.toggle("inapp",inApp);
   stg.style.setProperty("--sat", (sat/(w/VW))+"px");
   stg.style.width=VW+"px"; stg.style.height=H+"px"; stg.style.transform=`translate(-50%,-50%) scale(${s})`;

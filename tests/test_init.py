@@ -141,3 +141,13 @@ async def test_kiosk_header(hass: HomeAssistant, hass_ws_client):
     await client.send_json({"id": 1, "type": "lovelace/config", "url_path": CONTROL_URL_PATH})
     msg = await client.receive_json()
     assert msg["result"]["kiosk_mode"] == {"hide_header": True}
+
+
+def test_flatten_new_option_after_save():
+    """Opties opgeslagen vóór hide_header bestond: die moet standaard aan staan."""
+    opts = default_options()
+    del opts["algemeen"]["hide_header"]
+    del opts["beveiliging"]["lock"]
+    flat = flatten(opts)
+    assert flat["hide_header"] is True
+    assert flat["lock"] == ""
