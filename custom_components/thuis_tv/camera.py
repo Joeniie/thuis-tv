@@ -79,3 +79,18 @@ class RtspCamera(Camera):
             if image:
                 self._image, self._image_at = image, time.monotonic()
             return image or self._image
+
+    async def handle_async_mjpeg_stream(self, request):
+        """Live beeld als MJPEG via ffmpeg (werkt in elke browser, ook op iPhone)."""
+        from haffmpeg.camera import CameraMjpeg
+        from homeassistant.components.ffmpeg import get_ffmpeg_manager
+        from homeassistant.helpers.aiohttp_client import async_aiohttp_proxy_stream
+
+        manager = get_ffmpeg_manager(self.hass)
+        stream = CameraMjpeg(manager.binary)
+        await stream.open_camera(self._ffmpeg_input(), extra_cmd="-q:v 5 -r 10 -vf scale='min(1280,iw)':-2")
+        try:
+            reader = await stream.get_reader()
+            return await async_aiohttp_proxy_stream(self.hass, request, reader, manager.ffmpeg_stream_content_type)
+        finally:
+            await stream.close()

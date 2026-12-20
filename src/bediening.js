@@ -164,9 +164,26 @@ function onClickB(e){
 
 /* ---------- camera-overlay ---------- */
 let camTimer=null, camId=null;
-const camUrl = id => { const p=at(id,"entity_picture"); return p ? (hass&&hass.hassUrl?hass.hassUrl(p):p)+(p.includes("?")?"&":"?")+"t="+Date.now() : ""; };
-function openCam(id){ camId=id; const o=$("#overlay"); o.classList.add("on"); const upd=()=>{ const img=o.querySelector("img"); const u=camUrl(id); if(img&&u) img.src=u; }; o.innerHTML=`<img alt=""><button class="btn close" data-act="closecam">Sluiten</button>`; upd(); clearInterval(camTimer); camTimer=setInterval(upd,2000); }
-function closeCam(){ camId=null; clearInterval(camTimer); $("#overlay").classList.remove("on"); }
+// stilstaand beeld: ververst hooguit elke 10 s (zelfde link tussendoor = geen geknipper)
+const camUrl = (id,fresh) => { const p=at(id,"entity_picture"); return p ? (hass&&hass.hassUrl?hass.hassUrl(p):p)+(p.includes("?")?"&":"?")+"t="+(fresh?Date.now():Math.floor(Date.now()/1e4)) : ""; };
+// live beeld: MJPEG via Home Assistant (werkt overal, ook op iPhone)
+const camLive = id => { const tk=at(id,"access_token"); const u="/api/camera_proxy_stream/"+id+(tk?"?token="+tk:""); return hass&&hass.hassUrl?hass.hassUrl(u):u; };
+function openCam(id){ camId=id; const o=$("#overlay"); o.classList.add("on"); clearInterval(camTimer);
+  const mine=(O.rtspCameraIds||[]).includes(id), Stream=customElements.get("ha-camera-stream");
+  o.innerHTML=`<div class="camwrap"><img class="still" alt="" src="${esc(camUrl(id,true))}"><div class="livebadge">● LIVE</div></div><button class="btn close" data-act="closecam">Sluiten</button>`;
+  const wrap=o.querySelector(".camwrap"), still=o.querySelector(".still");
+  const useMjpeg=()=>{ const live=new Image(); live.alt=""; live.className="live"; live.onload=()=>{ still.remove(); wrap.classList.add("on"); }; live.onerror=()=>{ live.remove(); camTimer=setInterval(()=>{ still.src=camUrl(id,true); },2000); }; live.src=camLive(id); wrap.prepend(live); };
+  if(!mine && Stream && hass && hass.states[id]){ try{
+    const el=document.createElement("ha-camera-stream"); el.hass=hass; el.stateObj=hass.states[id]; el.muted=true; el.controls=false; el.allowExoPlayer=false; el.className="live"; el.style.cssText="position:absolute;inset:0;opacity:0;transition:opacity .3s";
+    wrap.appendChild(el);
+    const find=(n)=>{ if(!n) return null; const r=n.shadowRoot||n; const v=r.querySelector&&r.querySelector("video,img"); if(v) return v; for(const ch of (r.querySelectorAll?r.querySelectorAll("*"):[])) if(ch.shadowRoot){ const f=find(ch); if(f) return f; } return null; };
+    const t0=Date.now(), chk=setInterval(()=>{ if(camId!==id){ clearInterval(chk); return; } const v=find(el);
+      if(v&&((v.tagName==="VIDEO"&&v.readyState>=2)||(v.tagName==="IMG"&&v.naturalWidth))){ clearInterval(chk); el.style.opacity="1"; wrap.classList.add("on"); }
+      else if(Date.now()-t0>8000){ clearInterval(chk); el.remove(); useMjpeg(); } },300);
+    return; }catch(e){} }
+  useMjpeg();
+}
+function closeCam(){ camId=null; clearInterval(camTimer); const o=$("#overlay"); o.innerHTML=""; o.classList.remove("on"); }   // leegmaken = stream stoppen
 
 /* ---------- pagina's ---------- */
 const card = (title, body, extra="", style="") => `<div class="card" style="${style}"><h3>${title}<span class="spacer"></span>${extra}</h3>${body}</div>`;
@@ -362,7 +379,12 @@ function render(force){
   const c=$("#content"); if(!c) return;
   let html; try { html = `<div class="page${force?"":" still"}">`+PAGES[tab]()+`</div>`; } catch(e){ console.error(e); html=`<div class="card">Fout: ${esc(e.message)}</div>`; }
   if(html===lastPage) return; lastPage=html;
+  const keep={}; c.querySelectorAll(".cam[data-id] img").forEach(i=>{ if(i.complete&&i.naturalWidth) keep[i.closest(".cam").dataset.id]=i; });
   const top=c.scrollTop; c.innerHTML=html; c.scrollTop=top; syncAnim(c);
+  // camerabeelden laten staan; een nieuw beeld pas tonen als het binnen is
+  c.querySelectorAll(".cam[data-id]").forEach(el=>{ const old=keep[el.dataset.id], nw=el.querySelector("img"); if(!old) return;
+    const src=nw?nw.getAttribute("src"):null; if(nw) nw.replaceWith(old); else el.appendChild(old);
+    if(src&&old.getAttribute("src")!==src){ const pre=new Image(); pre.onload=()=>{ old.src=src; }; pre.src=src; } });
   if(!force) { const p=c.firstElementChild; if(p) p.style.animation="none"; }
 }
 function setTab(t){ tab=t; try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }

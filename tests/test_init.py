@@ -194,3 +194,23 @@ async def test_rtsp_cameras(hass: HomeAssistant, hass_ws_client):
     assert "rtsp_cameras" not in msg["result"]["options"]
     assert "geheim" not in str(msg["result"])
     assert sorted(msg["result"]["options"]["rtsp_camera_ids"]) == ["camera.ivy", "camera.liam"]
+
+
+async def test_rtsp_mjpeg(hass: HomeAssistant, hass_client):
+    from unittest.mock import AsyncMock, MagicMock
+
+    opts = default_options()
+    opts["bediening"]["rtsp_cameras"] = "Ivy: rtsp://u:p@1.2.3.4/s"
+    await _setup(hass, opts)
+    cam = MagicMock()
+    cam.open_camera = AsyncMock(return_value=True)
+    cam.get_reader = AsyncMock(return_value=MagicMock())
+    cam.close = AsyncMock()
+    with patch("haffmpeg.camera.CameraMjpeg", return_value=cam), patch(
+        "homeassistant.helpers.aiohttp_client.async_aiohttp_proxy_stream", AsyncMock(return_value=None)
+    ) as proxy:
+        client = await hass_client()
+        await client.get("/api/camera_proxy_stream/camera.ivy")
+        assert "-rtsp_transport tcp -i rtsp://u:p@1.2.3.4/s" == cam.open_camera.call_args.args[0]
+        assert proxy.called
+        assert cam.close.called
