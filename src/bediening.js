@@ -218,7 +218,7 @@ function pageLicht(){
 function climateCard(id, title){
   if(st(id)===undefined) return "";
   const modes=at(id,"hvac_modes")||[], cur=st(id), tgt=shown(id, at(id,"temperature")), now=at(id,"current_temperature");
-  const MODE={off:"Uit",heat:"Warmen",cool:"Koelen",auto:"Auto",dry:"Drogen",fan_only:"Ventilator",heat_cool:"Auto"};
+  const MODE={off:"Uit",heat:"Verwarmen",cool:"Koelen",auto:"Auto",dry:"Drogen",fan_only:"Ventilator",heat_cool:"Auto"};
   return card(esc(title||fname(id)), `
     <div class="row" style="justify-content:space-between;margin-bottom:16px">
       <div><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700">NU</div><div style="font-size:40px;font-weight:300">${nl(now,1)}°</div></div>
