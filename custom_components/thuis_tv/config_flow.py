@@ -107,6 +107,6 @@ class ThuisTvOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             # onthoud welke opties er bij het opslaan bestonden (nieuwe opties krijgen later hun standaardwaarde)
-            return self.async_create_entry(data={**user_input, "_keys": [k for _s, k, _k, _d in OPTIONS]})
+            return self.async_create_entry(data={**user_input, "_keys": [k for _s, k, _k, _d in OPTIONS], "_scenes": list(SCENES)})
         values = flatten(dict(self.config_entry.options))
         return self.async_show_form(step_id="init", data_schema=_build_schema(values))

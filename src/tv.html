@@ -223,6 +223,49 @@ const COND = {"sunny":"Zonnig","clear-night":"Helder","partlycloudy":"Half bewol
 const windDir = d => d===null?"":["N","NO","O","ZO","Z","ZW","W","NW"][Math.round(d/45)%8];
 const bft = ms => ms===null?null:[0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x) === -1 ? 12 : [0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].findIndex(x=>ms<x);
 
+
+/* ===================== wie is er thuis (huisje) ===================== */
+const personIds = () => { let ids=(E.persons&&E.persons.length)?E.persons:(demo?Object.keys(S):Object.keys((typeof hass!=="undefined"&&hass&&hass.states)||{})).filter(i=>i.startsWith("person."));
+  return ids.filter(i=>st(i)!==undefined); };
+const lcOf = id => { const e=(typeof ent==="function")?ent(id):S[id]; return e&&e.lc?new Date(e.lc):null; };
+const AV_COLORS=[["#3b8ee8","#55d0c4"],["#e86b9a","#f3a96b"],["#8a6be8","#6bb8e8"],["#e8a23b","#e8d055"],["#4fbf7f","#3b8ee8"],["#d65a5a","#e88a6b"]];
+function presence(W,H){
+  const ids=personIds(); if(!ids.length) return null;
+  const ppl=ids.map((id,i)=>{ const n=String(at(id,"friendly_name")||id.split(".")[1]).trim(); const s=st(id);
+    let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0;
+    return {id,name:n.split(" ")[0],ini:n.charAt(0).toUpperCase(),home:s==="home",zone:s==="not_home"?"Weg":String(s).replace(/_/g," ").replace(/^./,c=>c.toUpperCase()),pic:at(id,"entity_picture"),col:AV_COLORS[h%AV_COLORS.length],lc:lcOf(id)}; });
+  const home=ppl.filter(p=>p.home), away=ppl.filter(p=>!p.home);
+  const elev = num(E.sunElev) ?? at(E.sun,"elevation") ?? 10, night = elev<0;
+  const since = d => { if(!d) return ""; const t=new Date(); return d.toDateString()===t.toDateString()?hhmm(d):d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3); };
+  const hx=W*0.06, hw=W*0.5, roofY=H*0.08, wallY=H*0.40, ground=H*0.92, chimX=hx+hw*0.78;
+  const av=Math.min(H*0.24, hw/(Math.max(2,Math.min(4,home.length))+0.6));
+  const avImg = p => { const u=p.pic?((typeof hass!=="undefined"&&hass&&hass.hassUrl)?hass.hassUrl(p.pic):p.pic):""; return u?`<img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.remove()">`:""; };
+  const bubble = (p,x,y,size,dim) => `<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.05)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.35);opacity:.9":""}"><span style="position:absolute">${esc(p.ini)}</span>${avImg(p)}</div>`;
+  const label = (txt,x,y,size,col) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);font-size:${size}px;font-weight:650;white-space:nowrap;color:${col||"#fff"};text-shadow:0 1px 6px rgba(0,0,0,.6)">${txt}</div>`;
+  // mensen in het huis: verdeeld over de breedte van de muur
+  const inner=[]; const per=Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(ground-wallY)/rows;
+  home.forEach((p,i)=>{ const r=Math.floor(i/per), c=i%per, cnt=Math.min(per,home.length-r*per); const x=hx+hw*(c+1)/(cnt+1), y=wallY+rowH*(r+.42);
+    inner.push(bubble(p,x,y,Math.min(av,rowH*.62),false)+label(esc(p.name),x,y+Math.min(av,rowH*.62)/2+4,Math.max(11,av*.2))); });
+  // mensen buiten: op het pad rechts van het huis
+  const outer=[]; const px0=hx+hw+W*0.08, pw=W-px0-W*0.04;
+  away.forEach((p,i)=>{ const n=away.length, x=n===1?px0+pw*.62:px0+pw*(i+.5)/n, y=ground-av*.95-(i%2)*av*.25, sz=av*.82;
+    outer.push(bubble(p,x,y,sz,true)+label(esc(p.name),x,y+sz/2+4,Math.max(11,av*.19))+label(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+sz/2+4+Math.max(13,av*.23),Math.max(10,av*.16),"var(--amber)")); });
+  const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffe6b0",".35","#ffcf80",".18"];
+  const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0">
+    <defs><linearGradient id="pwin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${glow[1]}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${glow[3]}"/></linearGradient></defs>
+    <radialGradient id="pglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc66b" stop-opacity=".28"/><stop offset="1" stop-color="#ffc66b" stop-opacity="0"/></radialGradient>
+    ${night&&home.length?`<ellipse cx="${hx+hw/2}" cy="${(wallY+ground)/2}" rx="${hw*.85}" ry="${(ground-wallY)*1.1}" fill="url(#pglow)"/>`:""}
+    <rect x="${chimX}" y="${roofY+H*.08}" width="${hw*.07}" height="${H*.16}" fill="rgba(255,255,255,.7)"/>
+    <path d="M${hx-hw*.08} ${wallY+H*.03} L${hx+hw/2} ${roofY} L${hx+hw*1.08} ${wallY+H*.03}" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.018)}" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="${H*.03}" fill="${home.length?"url(#pwin)":"rgba(255,255,255,.05)"}" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.016)}"/>
+    <path d="M0 ${ground} H${W}" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+    ${away.length?`<path d="M${hx+hw+6} ${ground} C ${px0} ${ground}, ${px0+pw*.2} ${ground-av*.4}, ${px0+pw*.9} ${ground-av*.55}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`:""}
+    ${!home.length?`<text x="${hx+hw/2}" y="${(wallY+ground)/2+6}" text-anchor="middle" font-size="${Math.max(13,H*.06)}" fill="rgba(255,255,255,.5)">niemand thuis</text>`:""}
+  </svg>`;
+  return {html:`<div style="position:relative;width:${W}px;height:${H}px">${svg}${inner.join("")}${outer.join("")}</div>`, home:home.length, total:ppl.length};
+}
+const presenceTitle = pr => !pr ? "" : pr.home===pr.total ? "Iedereen thuis" : pr.home===0 ? "Niemand thuis" : pr.home+" van "+pr.total+" thuis";
+
 /* ===================== scenes ===================== */
 const E = CONFIG.e;
 const SCENES = [
@@ -271,6 +314,13 @@ const SCENES = [
         ${tile("Thuisbatterij", soc!==null?soc+"%":"–", soc!==null?nl(soc/100*CONFIG.batteryKwh,1)+" kWh opgeslagen":"", soc!==null&&soc<15?"warn":"cool")}
         ${tile("Stroom nu", price!==null?eur(price):"–", ok(pst)?"Kachel: "+esc(pst.toLowerCase()):"per kWh all-in")}
       </div>`;
+ }},
+ { id:"thuis", accent:"var(--green)", skip:()=>!personIds().length, render(){
+    const pr=presence(1792,600);
+    return `<div class="kicker">Aanwezigheid</div>
+      <div class="h">Wie is er <em>thuis?</em></div>
+      <div class="sub" style="font-size:26px;font-weight:600;color:var(--green)">${esc(presenceTitle(pr))}.</div>
+      <div style="position:absolute;left:0;right:0;bottom:0">${pr?pr.html:""}</div>`;
  }},
  { id:"comfort", accent:"var(--green)", render(){
     const tin=num(E.tempIn)??at(E.pellet,"current_temperature"), tout=num(E.tempOut), target=num(E.target);
@@ -821,7 +871,7 @@ function loadDemo(){
   const now=new Date(), iso=d=>d.toISOString();
   const set=(id,s,a={})=>S[id]={s:String(s),a};
   set(E.lock,"locked"); set(E.lockBatt,66); set(E.alarm,"armed_home"); set(E.doorsOpen,0); set(E.lightsOn,14);
-  E.persons=["person.demo_a","person.demo_b"]; set("person.demo_a","home",{friendly_name:"Sam"}); set("person.demo_b","home",{friendly_name:"Robin"});
+  E.persons=["person.demo_a","person.demo_b","person.demo_c"]; S["person.demo_c"]={s:"Werk",a:{friendly_name:"Kim"},lc:new Date(Date.now()-3*36e5).toISOString()}; set("person.demo_a","home",{friendly_name:"Sam"}); set("person.demo_b","home",{friendly_name:"Robin"});
   set(E.tempIn,21.5); set(E.tempOut,8.3); set(E.target,22); set(E.pellet,"heat",{current_temperature:21.5}); set(E.pelletStatus,"WORK"); set(E.pelletPower,3);
   set(E.airco,"off"); E.radiators.forEach((r,i)=>set(r,i<2?"heat":"off"));
   set(E.heatAdvice,"Air Conditioning"); set(E.heatPellet,0.1003); set(E.heatAirco,0.0681); set(E.cop,4.59);

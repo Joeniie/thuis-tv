@@ -183,6 +183,7 @@
     "scenes": {
       "options": {
         "welkom": "Overview",
+        "thuis": "Who is home",
         "comfort": "Comfort",
         "weer": "Weather",
         "radar": "Rain radar",

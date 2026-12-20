@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.4.8"
+VERSION = "0.5.0"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -19,6 +19,7 @@ CAST_APP_BACKDROP = "E8C28D3C"  # Ambient/fotolijst-modus
 
 SCENES = [
     "welkom",
+    "thuis",
     "comfort",
     "weer",
     "radar",
@@ -162,6 +163,8 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("zon_huis", "vacuum_batt", "entity", "sensor.roborock_s6_maxv_batterij"),
 ]
 
+LEGACY_SCENES = ["welkom", "comfort", "weer", "radar", "batterij", "stroom", "prijzen", "zonverbruik", "zon", "huis"]
+
 SECTIONS: list[str] = list(dict.fromkeys(s for s, *_ in OPTIONS))
 
 
@@ -207,4 +210,6 @@ def flatten(options: dict) -> dict[str, object]:
         else:
             # verplicht veld (getal, schakelaar, tekst) ontbreekt: optie is na het opslaan toegevoegd
             flat[key] = list(default) if isinstance(default, list) else default
+    # scènes die bestonden toen de opties werden opgeslagen; nieuwere scènes staan standaard aan
+    flat["scenes_known"] = options.get("_scenes", LEGACY_SCENES)
     return flat

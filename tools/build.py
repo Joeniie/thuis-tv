@@ -31,7 +31,7 @@ A = between("/* ===================== helpers", "/* ===================== Home A
 B = between("/* ===================== demo-data", "/* ===================== start")
 reps = [
     ('const $ = s => document.querySelector(s);', 'const $ = s => root.querySelector(s);'),
-    ('const st = id => S[id] ? S[id].s : undefined;', 'const ent = id => { if(!id) return undefined; if(demo) return S[id]; const o=hass&&hass.states[id]; return o?{s:o.state,a:o.attributes}:undefined; };\nconst st = id => { const e=ent(id); return e?e.s:undefined; };'),
+    ('const st = id => S[id] ? S[id].s : undefined;', 'const ent = id => { if(!id) return undefined; if(demo) return S[id]; const o=hass&&hass.states[id]; return o?{s:o.state,a:o.attributes,lc:o.last_changed}:undefined; };\nconst st = id => { const e=ent(id); return e?e.s:undefined; };'),
     ('const at = (id,k) => S[id] && S[id].a ? S[id].a[k] : undefined;', 'const at = (id,k) => { const e=ent(id); return e&&e.a?e.a[k]:undefined; };'),
     ('const E = CONFIG.e;', ''),
     ('CONFIG.base + pic + (pic.includes("?")?"&":"?") + "t=" + Date.now()', '(hass&&hass.hassUrl?hass.hassUrl(pic):pic) + (pic.includes("?")?"&":"?") + "t=" + Math.floor(Date.now()/60000)'),
@@ -44,7 +44,7 @@ reps = [
     ('set("sensor.sun_solar_azimuth",', 'set(E.sunAzimuth,'),
     ('set("sensor.openweathermap_cloud_coverage",45)', 'set(E.cloudCover,45)'),
     ('const active = () => SCENES.map((s,i)=>i).filter(i=>!SCENES[i].skip||!SCENES[i].skip());',
-     'const active = () => { const l=SCENES.map((s,i)=>i).filter(i=>(!CONFIG.scenes||!CONFIG.scenes.length||CONFIG.scenes.includes(SCENES[i].id)) && (!SCENES[i].skip||!SCENES[i].skip())); return l.length?l:[0]; };'),
+     'const active = () => { const known=O.scenesKnown||[]; const l=SCENES.map((s,i)=>i).filter(i=>(!CONFIG.scenes||!CONFIG.scenes.length||CONFIG.scenes.includes(SCENES[i].id)||(known.length&&!known.includes(SCENES[i].id))) && (!SCENES[i].skip||!SCENES[i].skip())); return l.length?l:[0]; };'),
     ('demo=true; CONFIG.base="";', 'demo=true;'),
 ]
 for a, b in reps:
