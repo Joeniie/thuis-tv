@@ -1,5 +1,5 @@
 /* ---------- Bediening: extra stijlen bovenop de TV-stijl ---------- */
-#sky{object-fit:cover}
+#sky,#fx{object-fit:cover}
 #topbar{position:absolute;left:40px;right:40px;top:calc(26px + var(--sat,0px));height:78px;display:flex;align-items:center;gap:24px}
 #topbar #brand{position:static}
 #topbar #clock{position:static;margin-left:auto;text-align:right}

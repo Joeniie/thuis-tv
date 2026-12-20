@@ -16,6 +16,9 @@ body{font-family:Inter,Roboto,"Segoe UI",system-ui,sans-serif;color:var(--ink);-
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:#0b1622}
 #sky{position:absolute;inset:0;width:100%;height:100%}
 #mill{position:absolute;left:0;top:0;pointer-events:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rotor .xl{animation:twinkle 1.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
 #rotor{animation:spin 12s linear infinite;will-change:transform}
 @keyframes spin{to{transform:rotate(360deg)}}
 .clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -81,6 +84,7 @@ svg text{font-family:inherit}
   <canvas id="sky" width="1920" height="1080"></canvas>
   <svg id="mill" viewBox="0 0 1920 1080" width="1920" height="1080"><g transform="translate(1010 628)"><g id="rotor"><g transform="rotate(0)"><line x1="0" y1="0" x2="0" y2="-110" stroke-width="5"/><rect x="-2" y="-108" width="16" height="80"/></g><g transform="rotate(90)"><line x1="0" y1="0" x2="0" y2="-110" stroke-width="5"/><rect x="-2" y="-108" width="16" height="80"/></g><g transform="rotate(180)"><line x1="0" y1="0" x2="0" y2="-110" stroke-width="5"/><rect x="-2" y="-108" width="16" height="80"/></g><g transform="rotate(270)"><line x1="0" y1="0" x2="0" y2="-110" stroke-width="5"/><rect x="-2" y="-108" width="16" height="80"/></g><circle r="6"/></g></g></svg>
   <div class="clouds" id="clouds"></div>
+  <canvas id="fx" width="960" height="540"></canvas>
   <div id="shade"></div>
   <div id="ui">
     <div id="brand">
@@ -587,15 +591,19 @@ function drawSky(){
   else if(elev<4){ const t=(elev+8)/12; top=mix(night[0],dusk[0],t); hor=mix(night[1],dusk[1],t); land=mix(night[2],dusk[2],t); }
   else if(elev<16){ const t=(elev-4)/12; top=mix(dusk[0],day[0],t); hor=mix(dusk[1],day[1],t); land=mix(dusk[2],day[2],t); }
   else { [top,hor,land]=day; }
+  const FX=fxState=fxMode();
+  const grim = FX.storm?.55 : FX.rain>1?.45 : (FX.rain||FX.fog)?.35 : FX.snow>1?.3 : 0;   // somber weer: grijzere lucht
+  if(grim){ const grey=[108,116,128]; top=mix(top,mix(grey,top,.5),grim); hor=mix(hor,grey,grim); }
+  if(FX.snow>1) land=mix(land,[220,228,240],.78);                                               // sneeuwdek
   const g=cx.createLinearGradient(0,0,0,760); g.addColorStop(0,rgb(top)); g.addColorStop(1,rgb(hor));
   cx.fillStyle=g; cx.fillRect(0,0,1920,1080);
-  // sterren 's nachts
-  if(elev<-4){ const r=seeded(7); cx.fillStyle="#fff"; for(let i=0;i<220;i++){ cx.globalAlpha=r()*.7*Math.min(1,(-4-elev)/6); cx.beginPath(); cx.arc(r()*1920,r()*620,r()*1.6+.2,0,7); cx.fill(); } cx.globalAlpha=1; }
+  // sterren 's nachts (niet bij regen/mist)
+  if(elev<-4 && !grim){ const r=seeded(7); cx.fillStyle="#fff"; for(let i=0;i<220;i++){ cx.globalAlpha=r()*.7*Math.min(1,(-4-elev)/6); cx.beginPath(); cx.arc(r()*1920,r()*620,r()*1.6+.2,0,7); cx.fill(); } cx.globalAlpha=1; }
   // zon of maan
   const az = num("sensor.sun_solar_azimuth") ?? 180;
   const sx = 960 + (az-180)/90*800, sy = 720 - elev*14;
-  if(elev>-6){ const rg=cx.createRadialGradient(sx,sy,0,sx,sy,260); rg.addColorStop(0,"rgba(255,230,170,.9)"); rg.addColorStop(.15,"rgba(255,210,140,.45)"); rg.addColorStop(1,"rgba(255,200,120,0)"); cx.fillStyle=rg; cx.fillRect(0,0,1920,1080); }
-  else { cx.fillStyle="rgba(230,238,255,.9)"; cx.beginPath(); cx.arc(1500,180,34,0,7); cx.fill(); cx.fillStyle=rgb(top); cx.beginPath(); cx.arc(1516,170,30,0,7); cx.fill(); }
+  if(elev>-6 && grim<.4){ const rg=cx.createRadialGradient(sx,sy,0,sx,sy,260); rg.addColorStop(0,"rgba(255,230,170,.9)"); rg.addColorStop(.15,"rgba(255,210,140,.45)"); rg.addColorStop(1,"rgba(255,200,120,0)"); cx.fillStyle=rg; cx.fillRect(0,0,1920,1080); }
+  else if(!grim) { cx.fillStyle="rgba(230,238,255,.9)"; cx.beginPath(); cx.arc(1500,180,34,0,7); cx.fill(); cx.fillStyle=rgb(top); cx.beginPath(); cx.arc(1516,170,30,0,7); cx.fill(); }
   // polder: verre bomenrij, molen, sloten
   const hz=760, r=seeded(42);
   cx.fillStyle=rgb(mix(land,hor,.45));
@@ -606,8 +614,21 @@ function drawSky(){
   const mx=1010, my=hz-4; cx.fillStyle=rgb(mix(land,[0,0,0],.35));
   cx.beginPath(); cx.moveTo(mx-26,my); cx.lineTo(mx-14,my-120); cx.lineTo(mx+14,my-120); cx.lineTo(mx+26,my); cx.fill();
   cx.beginPath(); cx.moveTo(mx-18,my-120); cx.lineTo(mx,my-142); cx.lineTo(mx+18,my-120); cx.fill();
+  // kerst: kerstboom naast de molen (lichtjes twinkelen in de fx-laag)
+  if(FX.xmas){ const tx=1230, ty=hz+2; cx.fillStyle=rgb(mix(land,[0,0,0],.45));
+    for(let k=0;k<4;k++){ const w=70-k*14, y0=ty-k*34; cx.beginPath(); cx.moveTo(tx-w,y0); cx.lineTo(tx,y0-62); cx.lineTo(tx+w,y0); cx.fill(); }
+    cx.fillRect(tx-7,ty-2,14,10); }
+  // koningsdag: vlaggetjeslijn
+  if(FX.kd){ const cols=["#e8202a","#ffffff","#1e4ba8","#ff7b00"]; cx.strokeStyle="rgba(255,255,255,.6)"; cx.lineWidth=2; cx.beginPath();
+    for(let x=0;x<=1920;x+=8){ const yy=70+Math.sin(x/1920*Math.PI*3)**2*40; x?cx.lineTo(x,yy):cx.moveTo(x,yy); } cx.stroke();
+    for(let i=0,x=20;x<1920;x+=46,i++){ const yy=70+Math.sin(x/1920*Math.PI*3)**2*40; cx.fillStyle=cols[i%4]; cx.beginPath(); cx.moveTo(x-14,yy); cx.lineTo(x+14,yy); cx.lineTo(x,yy+34); cx.fill(); } }
   // wieken: los SVG-element dat met CSS draait, snelheid volgens de wind
   const rot=$("#rotor"); if(rot){ rot.setAttribute("fill",cx.fillStyle); rot.setAttribute("stroke",cx.fillStyle);
+    // kerstmolen: lichtjes langs de wieken
+    const wantXl=FX.xmas?1:0; if((rot.dataset.xl||"0")!==String(wantXl)){ rot.dataset.xl=wantXl; rot.querySelectorAll(".xl").forEach(n=>n.remove());
+      if(wantXl){ const ns="http://www.w3.org/2000/svg"; for(let k=0;k<4;k++) for(let j=1;j<=7;j++){ const c=document.createElementNS(ns,"circle");
+        const a=k*Math.PI/2, rr=j*15; c.setAttribute("cx",String(Math.sin(a)*rr+Math.cos(a)*16)); c.setAttribute("cy",String(-Math.cos(a)*rr+Math.sin(a)*16)); c.setAttribute("r","3.2");
+        c.setAttribute("class","xl"); c.style.fill=["#ffd35c","#ff6b5e","#7fe0a8","#7cc4ff"][(k+j)%4]; c.style.stroke="none"; c.style.animationDelay=(-(j*0.37+k*0.21))+"s"; c.style.filter="drop-shadow(0 0 4px currentColor)"; rot.appendChild(c);} } }
     const wms=num(E.wind); const per = wms===null ? 14 : Math.max(3, Math.min(40, 36/Math.max(wms,0.9)));
     const cur=parseFloat(rot.style.animationDuration)||0; if(Math.abs(cur-per)/per>0.15) rot.style.animationDuration=per.toFixed(1)+"s"; }
   // land met sloten
@@ -623,7 +644,74 @@ function drawSky(){
   if(cl.children.length!==want){ cl.innerHTML=""; const rr=seeded(3);
     for(let i=0;i<want;i++){ const c=document.createElement("div"); c.className="cloud"; const w=260+rr()*420;
       Object.assign(c.style,{width:w+"px",height:w*.28+"px",top:(40+rr()*420)+"px",animationDuration:(220+rr()*240)+"s",animationDelay:(-rr()*400)+"s"}); cl.appendChild(c);} }
-  const cloudA = elev<-6 ? .10 : elev<4 ? .28 : .5; [...cl.children].forEach(c=>c.style.background=`rgba(255,255,255,${cloudA})`);
+  const cloudA = (elev<-6 ? .10 : elev<4 ? .28 : .5) + grim*.25; const cc = grim ? "150,158,170" : "255,255,255";
+  [...cl.children].forEach(c=>{ c.style.background=`rgba(${cc},${Math.min(.75,cloudA)})`; c.style.animationPlayState="running"; });
+  if(!fxStarted){ fxStarted=true; requestAnimationFrame(fxLoop); }
+}
+
+/* ===================== weer- en feestdag-effecten (eigen canvas, halve resolutie) ===================== */
+let fxState={rain:0,snow:0,fog:0,storm:false,xmas:false,nye:false,kd:false}, fxStarted=false, fxParts=[], fxRockets=[], fxSparks=[], fxFlash=0, fxNextFlash=0, fxNextRocket=0, fxLast=0, fxClear=false;
+function fxMode(){
+  const s={rain:0,snow:0,fog:0,storm:false,xmas:false,nye:false,kd:false};
+  const w=ok(st(E.weather))?E.weather:E.weatherAlt, c=String(st(w)||"");
+  if(/pouring|hail/.test(c)) s.rain=2; else if(/rainy/.test(c)) s.rain=1;
+  if(c==="snowy") s.snow=2; if(c==="snowy-rainy"){ s.snow=1; s.rain=1; }
+  if(c==="fog") s.fog=1;
+  if(/lightning/.test(c)){ s.storm=true; s.rain=Math.max(s.rain,c==="lightning-rainy"?2:0); }
+  const now=new Date(), m=now.getMonth()+1, d=now.getDate(), h=now.getHours();
+  if(m===12&&d>=20&&d<=26) s.xmas=true;
+  if((m===12&&d===31&&h>=17)||(m===1&&d===1&&h<3)) s.nye=true;
+  if(m===4&&d===27) s.kd=true;
+  // testen/voorvertonen: ?fx=rain,pouring,snow,fog,storm,kerst,oudnieuw,koningsdag
+  let q=""; try{ q=new URLSearchParams(location.search).get("fx")||""; }catch(e){}
+  q.split(",").forEach(k=>{ if(k==="rain")s.rain=1; if(k==="pouring")s.rain=2; if(k==="snow")s.snow=2; if(k==="fog")s.fog=1; if(k==="storm"){s.storm=true;s.rain=2;} if(k==="kerst")s.xmas=true; if(k==="oudnieuw")s.nye=true; if(k==="koningsdag")s.kd=true; });
+  if(s.xmas && !s.rain && !s.snow) s.snow=0.5;   // een beetje kerstsneeuw
+  return s;
+}
+function fxLoop(t){
+  requestAnimationFrame(fxLoop);
+  if(t-fxLast<33) return; const dt=Math.min(.1,(t-fxLast)/1000); fxLast=t;   // ±30 fps
+  const c=$("#fx"); if(!c) return; const g=c.getContext("2d"), W=960, H=540, S=fxState;
+  const active = S.rain||S.snow||S.fog||S.storm||S.xmas||S.nye;
+  if(!active){ if(!fxClear){ g.clearRect(0,0,W,H); fxClear=true; } return; } fxClear=false;
+  g.clearRect(0,0,W,H);
+  const wind = Math.min(6, num(E.wind)||2);
+  // mist: zachte banken die langzaam schuiven
+  if(S.fog){ for(let i=0;i<6;i++){ const y=200+i*48, x=((t/90)*(i%2?1:-1)+i*300)%(W*2)-W/2;
+      const gr=g.createLinearGradient(0,y-40,0,y+40); gr.addColorStop(0,"rgba(220,225,232,0)"); gr.addColorStop(.5,"rgba(220,225,232,.22)"); gr.addColorStop(1,"rgba(220,225,232,0)");
+      g.fillStyle=gr; g.fillRect(x-W,y-40,W*3,80); } }
+  // regen en sneeuw
+  const wantRain=Math.round((S.rain||0)*110), wantSnow=Math.round((S.snow||0)*70);
+  let nr=0, ns=0; for(const p of fxParts){ if(p.k==="r") nr++; else ns++; }
+  while(nr<wantRain){ fxParts.push({k:"r",x:Math.random()*W*1.2-W*.1,y:Math.random()*H,v:420+Math.random()*220}); nr++; }
+  while(ns<wantSnow){ fxParts.push({k:"s",x:Math.random()*W,y:Math.random()*H,v:18+Math.random()*28,r:.8+Math.random()*1.8,ph:Math.random()*6}); ns++; }
+  if(nr>wantRain||ns>wantSnow) fxParts=fxParts.filter(p=>p.k==="r"?(nr-->wantRain?false:true):(ns-->wantSnow?false:true));
+  g.lineWidth=1.1; g.strokeStyle="rgba(190,208,232,.42)"; g.beginPath();
+  for(const p of fxParts){ if(p.k!=="r") continue; p.y+=p.v*dt; p.x+=wind*12*dt; if(p.y>H){ p.y=-12; p.x=Math.random()*W*1.2-W*.1; } g.moveTo(p.x,p.y); g.lineTo(p.x-wind*.9,p.y-11); }
+  g.stroke();
+  g.fillStyle="rgba(255,255,255,.85)";
+  for(const p of fxParts){ if(p.k!=="s") continue; p.y+=p.v*dt; p.ph+=dt; p.x+=Math.sin(p.ph)*10*dt+wind*4*dt; if(p.y>H){ p.y=-4; p.x=Math.random()*W; } if(p.x>W) p.x-=W; g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.fill(); }
+  // onweer: af en toe een flits
+  if(S.storm){ if(t>fxNextFlash){ fxFlash=1; fxNextFlash=t+5000+Math.random()*9000; } if(fxFlash>0){ g.fillStyle=`rgba(235,240,255,${fxFlash*.55})`; g.fillRect(0,0,W,H); fxFlash-=dt*(fxFlash>.6?2.5:5); } }
+  // kerst: lichtjes in de boom en een ster
+  if(S.xmas){ const tx=615, ty=381, cols=["#ffd35c","#ff6b5e","#7fe0a8","#7cc4ff"];
+    for(let i=0;i<26;i++){ const lvl=i%4, row=Math.floor(i/4); const y=ty-8-row*11-(lvl*2); const half=Math.max(4,33-(ty-y)*.3); const x=tx+((i*37)%(half*2))-half;
+      const a=.45+.55*Math.abs(Math.sin(t/600+i*1.7)); g.globalAlpha=a; g.fillStyle=cols[i%4]; g.shadowColor=cols[i%4]; g.shadowBlur=6; g.beginPath(); g.arc(x,y,1.7,0,7); g.fill(); }
+    g.globalAlpha=.8+.2*Math.sin(t/400); g.fillStyle="#ffe58a"; g.shadowColor="#ffe58a"; g.shadowBlur=12; g.beginPath();
+    for(let k=0;k<10;k++){ const r=k%2?2.6:6.2, a=k*Math.PI/5-Math.PI/2; g.lineTo(tx+Math.cos(a)*r, ty-124+Math.sin(a)*r); } g.fill(); g.shadowBlur=0; g.globalAlpha=1; }
+  // oud & nieuw: vuurwerk (rond middernacht veel meer)
+  if(S.nye){ const now=new Date(), mm=now.getHours()*60+now.getMinutes(), mins=Math.min(mm,1440-mm);
+    const rate = mins<20 ? 260 : mins<90 ? 700 : 1600;
+    if(t>fxNextRocket){ fxRockets.push({x:80+Math.random()*800,y:H*.7,vx:(Math.random()-.5)*50,vy:-(330+Math.random()*110),fuse:.8+Math.random()*.5,col:`hsl(${Math.floor(Math.random()*360)},95%,65%)`}); fxNextRocket=t+rate*(.5+Math.random()); }
+    for(const r of fxRockets){ r.x+=r.vx*dt; r.y+=r.vy*dt; r.vy+=60*dt; r.fuse-=dt; g.fillStyle="rgba(255,230,180,.9)"; g.fillRect(r.x,r.y,1.6,4);
+      if(r.fuse<=0){ const n=70+Math.floor(Math.random()*40); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+Math.random()*.1, sp=70+Math.random()*90; fxSparks.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.1+Math.random()*.6,col:r.col}); } } }
+    fxRockets=fxRockets.filter(r=>r.fuse>0);
+    g.globalCompositeOperation="lighter";
+    g.lineWidth=2.2; g.lineCap="round";
+    for(const p of fxSparks){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=45*dt; p.vx*=.985; p.vy*=.985; p.life-=dt; g.globalAlpha=Math.max(0,Math.min(1,p.life));
+      g.strokeStyle=p.col; g.shadowColor=p.col; g.shadowBlur=8; g.beginPath(); g.moveTo(p.x-p.vx*.06,p.y-p.vy*.06); g.lineTo(p.x,p.y); g.stroke(); }
+    g.shadowBlur=0;
+    g.globalAlpha=1; g.globalCompositeOperation="source-over"; fxSparks=fxSparks.filter(p=>p.life>0); }
 }
 setInterval(drawSky,60000);
 
@@ -631,6 +719,12 @@ setInterval(drawSky,60000);
 let tickX=0, tickW=0;
 function buildTicker(){
   const items=[];
+  { const n=new Date(), m=n.getMonth()+1, d=n.getDate();
+    if(m===12&&d>=24&&d<=26) items.push(["KERST","Fijne kerstdagen!"]);
+    else if(m===12&&d>=20&&d<24) items.push(["KERST","Nog "+(24-d)+(24-d===1?" nacht":" nachten")+" tot kerstavond"]);
+    if(m===12&&d===31){ const ny=new Date(n.getFullYear()+1,0,1), mins=Math.max(0,Math.round((ny-n)/6e4)); items.push(["OUD & NIEUW", mins<60?"Nog "+mins+" minuten tot "+ny.getFullYear()+"!":"Nog "+Math.floor(mins/60)+" uur en "+(mins%60)+" min tot "+ny.getFullYear()]); }
+    if(m===1&&d===1) items.push(["NIEUWJAAR","Gelukkig nieuwjaar!"]);
+    if(m===4&&d===27) items.push(["KONINGSDAG","Fijne Koningsdag!"]); }
   const p=num(E.priceNow); if(p!==null) items.push(["STROOM", eur(p,3)+"/kWh nu" + (prices?(()=>{const f=prices.filter(d=>d.t+36e5>Date.now()); const lo=f.reduce((a,b)=>b.p<a.p?b:a,f[0]); return lo?" · goedkoopst om "+pad(new Date(lo.t).getHours())+":00 ("+eur(lo.p,3)+")":"";})():"")]);
   const soc=num(E.soc); if(soc!==null) items.push(["BATTERIJ", soc+"% · vandaag "+eur(num(E.battValDay))+" bespaard"]);
   (news||[]).slice(0,5).forEach(n=>items.push(["NOS", n.title]));

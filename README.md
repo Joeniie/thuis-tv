@@ -50,6 +50,17 @@ Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudf
 
 Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Algemeen. Alleen de koppen en de tijd worden getoond, met bronvermelding. Dat is volgens de NOS-voorwaarden toegestaan voor particulier, niet-commercieel gebruik. Een andere feed of geen nieuws stel je in onder **Nieuws**.
 
+## Weer en feestdagen op de achtergrond
+
+De polder volgt de zon (dag, schemering, nacht met sterren) en de bewolking. Daarnaast toont de achtergrond:
+
+- **Weer:** regen, harde regen, sneeuw (met een sneeuwdek op het land), mist en onweer met flitsen, op basis van je weer-entity.
+- **Kerst (20–26 dec):** een verlichte kerstmolen, een kerstboom met twinkelende lichtjes, wat sneeuw en een aftelling in de lichtkrant.
+- **Oud & Nieuw (31 dec vanaf 17:00 tot 1 jan 03:00):** vuurwerk, rond middernacht veel meer, plus een aftelling.
+- **Koningsdag:** vlaggetjes.
+
+Vooraf bekijken kan door `?fx=` achter de URL te zetten, bijvoorbeeld `?fx=oudnieuw`. Mogelijke waarden: `rain`, `pouring`, `snow`, `fog`, `storm`, `kerst`, `oudnieuw` en `koningsdag`, ook gecombineerd met komma's.
+
 ## Kopregel verbergen
 
 Beide dashboards verbergen zelf de kopregel van HA. Je hebt daar geen plugin voor nodig, en als je Kiosk Mode hebt, werkt dat ook. Het dashboard ligt dan als volledig scherm over HA heen. Tik op het huisje linksboven voor een menu met je dashboards en Instellingen. Wil je de kopregel even terug, zet dan `?disable_km` achter de URL. Je kunt dit uitzetten onder *Algemeen*.
