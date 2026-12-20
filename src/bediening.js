@@ -77,7 +77,8 @@ function lightsByArea(){
   const rest=Object.values(auto).filter(r=>!claimed.has(r.area)).map(r=>({...r, lights:r.lights.filter(id=>!used.has(id)), groups:r.groups.filter(id=>!used.has(id)), scenes:scenesOf([r.area])}));
   const visible=r=>r.lights.some(id=>ok(st(id)));   // alleen ruimtes met minstens één bereikbare lamp
   const autoRooms=rest.filter(visible).sort((a,b)=>(b.lights.filter(isOn).length-a.lights.filter(isOn).length)||(a.area==="Overig")-(b.area==="Overig")||a.area.localeCompare(b.area));
-  return [...curated.filter(r=>r.lights.some(id=>st(id)!==undefined)), ...autoRooms];
+  const cur=curated.filter(r=>r.lights.some(id=>st(id)!==undefined));
+  return (O.lightAutoRest || !cur.length) ? [...cur, ...autoRooms] : cur;   // zonder eigen indeling altijd automatisch
 }
 
 /* ---------- acties ---------- */
@@ -329,7 +330,7 @@ function pageBeveiliging(){
   const lock=E.lock, ls=st(lock), alarm=E.alarm, as=st(alarm);
   const cams=(O.cameras&&O.cameras.length?O.cameras:allStates().filter(id=>id.startsWith("camera.")&&id!==E.radar&&!hidden(id)&&ok(st(id)))).filter(id=>st(id)!==undefined);
   const covers=(O.covers&&O.covers.length?O.covers:allStates().filter(id=>id.startsWith("cover.")&&!hidden(id))).filter(id=>st(id)!==undefined);
-  const doors=allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id));
+  const doors=(O.doors&&O.doors.length?O.doors.filter(id=>st(id)!==undefined):allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id)));
   const vac=E.vacuum, vs=st(vac);
   const VAC={docked:"In het dock",cleaning:"Bezig",returning:"Terug naar dock",idle:"Wacht",paused:"Gepauzeerd",error:"Fout"};
   const confirmLock=confirmState["lock:"+lock];
@@ -394,6 +395,10 @@ function onHassB(h){
   if(renderQueuedB) return; renderQueuedB=true; setTimeout(()=>{ renderQueuedB=false; if(alive) render(); },700);
 }
 function startB(){
+  // tik op de klok: naar de instellingen van Thuis TV
+  const clk=root.querySelector("#clock"); if(clk){ clk.style.cursor="pointer"; clk.title="Instellingen"; clk.addEventListener("click",ev=>{ ev.stopPropagation();
+    if(demo){ toast("Instellingen (demo)"); return; }
+    history.pushState(null,"","/config/integrations/integration/thuis_tv"); window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:false}})); }); }
   const t2=root.querySelector("#brand .t2"); if(t2) t2.innerHTML="<span class=hn>HOME ASSISTANT · </span>v"+THUIS_TV_VERSION;
   const logo=root.querySelector("#brand .logo"); if(logo){ logo.style.cursor="pointer"; logo.title="Menu"; logo.addEventListener("click",ev=>{ ev.stopPropagation(); root.host.dispatchEvent(new CustomEvent("thuis-menu")); root.host.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true})); }); }
   $("#brandName").textContent=CONFIG.houseName;

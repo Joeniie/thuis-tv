@@ -51,7 +51,9 @@
               "covers": "Covers (empty = all)",
               "light_exclude": "Hide lights",
               "light_layout": "Rooms on Light (one per line: Name: light.a, input_boolean.b — empty = automatic by HA area)",
-              "light_scenes": "Scenes on Light (one per line: scene.x: Own name — empty = scenes per room)"
+              "light_scenes": "Scenes on Light (one per line: scene.x: Own name — empty = scenes per room)",
+              "light_auto_rest": "Add other rooms automatically (off = only Rooms on Light)",
+              "doors": "Doors & windows (empty = all door/window sensors)"
             }
           },
           "casten": {

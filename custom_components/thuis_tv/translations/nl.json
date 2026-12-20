@@ -51,7 +51,9 @@
               "covers": "Screens/rolluiken (leeg = alle)",
               "light_exclude": "Lampen verbergen",
               "light_layout": "Ruimtes op Licht (per regel: Naam: light.a, input_boolean.b — leeg = automatisch per HA-ruimte)",
-              "light_scenes": "Scènes op Licht (per regel: scene.x: Eigen naam — leeg = scènes per ruimte)"
+              "light_scenes": "Scènes op Licht (per regel: scene.x: Eigen naam — leeg = scènes per ruimte)",
+              "light_auto_rest": "Overige ruimtes automatisch toevoegen (uit = alleen Ruimtes op Licht)",
+              "doors": "Deuren & ramen (leeg = alle deur/raam-sensoren)"
             }
           },
           "casten": {
