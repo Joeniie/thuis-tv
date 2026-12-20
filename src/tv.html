@@ -229,6 +229,69 @@ const personIds = () => { let ids=(E.persons&&E.persons.length)?E.persons:(demo?
   return ids.filter(i=>st(i)!==undefined); };
 const lcOf = id => { const e=(typeof ent==="function")?ent(id):S[id]; return e&&e.lc?new Date(e.lc):null; };
 const AV_COLORS=[["#3b8ee8","#55d0c4"],["#e86b9a","#f3a96b"],["#8a6be8","#6bb8e8"],["#e8a23b","#e8d055"],["#4fbf7f","#3b8ee8"],["#d65a5a","#e88a6b"]];
+/* huisje in de sfeer van seizoen en feestdagen; ?house=kerst|oudnieuw|koningsdag|pasen|halloween|lente|zomer|herfst|winter */
+function houseTheme(){
+  let q=""; try{ const u=new URLSearchParams(location.search); q=u.get("house")||""; if(!q){ const f=u.get("fx")||""; q=/kerst/.test(f)?"kerst":/oudnieuw/.test(f)?"oudnieuw":/koningsdag/.test(f)?"koningsdag":""; } }catch(e){}
+  if(q) return q;
+  const n=new Date(), y=n.getFullYear(), m=n.getMonth()+1, d=n.getDate(), md=m*100+d;
+  const a=y%19,b=Math.floor(y/100),c=y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451);
+  const easter=new Date(y,Math.floor((h+l-7*mm+114)/31)-1,((h+l-7*mm+114)%31)+1), dE=Math.round((new Date(y,m-1,d)-easter)/864e5);
+  const kd=new Date(y,3,27).getDay()===0?26:27;
+  if(md===1231||md===101) return "oudnieuw";
+  if(md>=1201||md<=106) return "kerst";
+  if(m===4&&d===kd) return "koningsdag";
+  if(dE>=-2&&dE<=1) return "pasen";
+  if(m===10&&d>=24) return "halloween";
+  return m<=2||m===12?"winter":m<=5?"lente":m<=8?"zomer":"herfst";
+}
+function houseDeco(t,G,night){
+  const {W,H,hx,hw,roofY,wallY,ground,chimX,chimW,chimY}=G, L=[hx-hw*.08,wallY+H*.03], A=[hx+hw/2,roofY], R=[hx+hw*1.08,wallY+H*.03];
+  const on=(p,q,s)=>[p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s], back=[], front=[], fh=ground-wallY;
+  const roofPts=(n)=>{ const o=[]; for(let i=1;i<n;i++) o.push(on(L,A,i/n)); o.push(A); for(let i=1;i<n;i++) o.push(on(A,R,i/n)); return o; };
+  const snowCap=()=>{ front.push(`<path d="M${L[0]} ${L[1]-H*.012} L${A[0]} ${A[1]-H*.014} L${R[0]} ${R[1]-H*.012}" fill="none" stroke="#f4f8ff" stroke-width="${H*.032}" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/><rect x="${chimX-chimW*.12}" y="${chimY-H*.022}" width="${chimW*1.24}" height="${H*.03}" rx="${H*.012}" fill="#f4f8ff"/>`); };
+  const snowGround=()=>back.push(`<rect x="${hx-hw*.12}" y="${ground-H*.014}" width="${hw*1.24}" height="${H*.024}" rx="${H*.012}" fill="#eef4ff" opacity=".8"/>`);
+  const smoke=()=>{ for(let i=0;i<3;i++) back.push(`<circle class="pt-sm" cx="${chimX+chimW/2}" cy="${chimY-H*.03}" r="${H*.035}" fill="rgba(220,228,240,.55)" style="--dx:${H*.12}px;--dy:${-H*.3}px;animation-delay:${-i*2}s"/>`); };
+  const lights=()=>{ const cols=["#ff5a5a","#ffd35c","#5ad1ff","#7fe08a","#ff8ad8"]; const pts=roofPts(Math.max(6,Math.round(hw/H*9)));
+    front.push(`<path d="M${pts.map(p=>p[0]+" "+(p[1]+H*.02)).join(" L")}" fill="none" stroke="rgba(30,40,30,.8)" stroke-width="${Math.max(1,H*.004)}"/>`);
+    pts.forEach((p,i)=>front.push(`<circle class="pt-tw" cx="${p[0]}" cy="${p[1]+H*.028}" r="${Math.max(2.5,H*.014)}" fill="${cols[i%cols.length]}" style="animation-delay:${-(i*.37)%1.6}s;filter:drop-shadow(0 0 ${Math.max(2,H*.012)}px ${cols[i%cols.length]})"/>`)); };
+  const corners=(fn,xs)=>xs.forEach((s,i)=>front.push(fn(hx+hw*s,i)));
+  const tulip=(x,i)=>{ const c=["#ff4d5e","#ffd35c","#ff8ad8","#ff9a3c"][i%4], h=fh*(.2+(i%3)*.035), r=Math.max(4,H*.034);
+    return `<path d="M${x} ${ground} Q${x+r*.4} ${ground-h*.5} ${x} ${ground-h}" stroke="#4caf50" stroke-width="${Math.max(1.5,H*.007)}" fill="none"/><path d="M${x-r} ${ground-h-r*.2} L${x-r*.9} ${ground-h-r*1.7} L${x-r*.3} ${ground-h-r*1.1} L${x} ${ground-h-r*1.9} L${x+r*.3} ${ground-h-r*1.1} L${x+r*.9} ${ground-h-r*1.7} L${x+r} ${ground-h-r*.2} Q${x} ${ground-h+r*.9} ${x-r} ${ground-h-r*.2}Z" fill="${c}"/>`; };
+  const sunflower=(x,i)=>{ const h=fh*(i%2?.28:.36), r=Math.max(5,H*.05);
+    return `<path d="M${x} ${ground} L${x} ${ground-h}" stroke="#4caf50" stroke-width="${Math.max(2,H*.009)}"/><ellipse cx="${x+r*.6}" cy="${ground-h*.45}" rx="${r*.6}" ry="${r*.25}" fill="#4caf50" transform="rotate(-30 ${x+r*.6} ${ground-h*.45})"/><circle cx="${x}" cy="${ground-h}" r="${r}" fill="none" stroke="#ffcf33" stroke-width="${r*.9}" stroke-dasharray="${r*.42} ${r*.18}"/><circle cx="${x}" cy="${ground-h}" r="${r*.55}" fill="#6b3d1f"/>`; };
+  const pumpkin=(x,i)=>{ const r=Math.max(8,H*.07)*(i?0.8:1), y=ground-r*.8, eye=night?"#ffd35c":"#5a2a00";
+    return `<ellipse cx="${x-r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x+r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x}" cy="${y}" rx="${r*.6}" ry="${r*.82}" fill="#f28a2a"/><rect x="${x-r*.08}" y="${y-r*1.05}" width="${r*.16}" height="${r*.3}" fill="#3d7a2a"/><path d="M${x-r*.5} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x+r*.14} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x-r*.45} ${y+r*.25} Q${x} ${y+r*.6} ${x+r*.45} ${y+r*.25}Z" fill="${eye}" ${night?`style="filter:drop-shadow(0 0 ${r*.3}px #ffb33c)"`:""}/>`; };
+  const egg=(x,i)=>{ const c=["#ffb3c7","#b3e0ff","#fff0a0","#c7f0b3","#d9c2ff"][i%5], r=Math.max(5,H*.04), y=ground-r*1.25;
+    return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.3}" fill="${c}"/><path d="M${x-r} ${y} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3}" stroke="#fff" stroke-width="${Math.max(1,r*.18)}" fill="none"/>`; };
+  const leaves=(n,area)=>{ const cols=["#e8781e","#c8432b","#e8b62a","#9c5a2a"]; for(let i=0;i<n;i++){ const x=area[0]+((i*0.618)%1)*(area[1]-area[0]), s=Math.max(4,H*.024);
+    back.push(`<ellipse class="pt-lf" cx="${x}" cy="${-s*2}" rx="${s}" ry="${s*.55}" fill="${cols[i%4]}" style="--dx:${(i%2?1:-1)*H*.12}px;--dy:${ground+s*2}px;animation-duration:${7+(i%4)*1.5}s;animation-delay:${-i*1.9}s"/>`); } };
+  const pile=()=>{ const cols=["#e8781e","#c8432b","#e8b62a","#9c5a2a"]; [.04,.08,.12,.88,.92,.96].forEach((s,i)=>front.push(`<ellipse cx="${hx+hw*s}" cy="${ground-H*.01}" rx="${Math.max(4,H*.03)}" ry="${Math.max(2,H*.014)}" fill="${cols[i%4]}" transform="rotate(${(i*37)%60-30} ${hx+hw*s} ${ground-H*.01})"/>`)); };
+  const bunting=()=>{ const cols=["#ff7a00","#ae1c28","#ffffff","#21468b"]; const pts=roofPts(Math.max(5,Math.round(hw/H*6))); const all=[L,...pts,R];
+    for(let i=0;i<all.length-1;i++){ const p=all[i], q=all[i+1], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2; front.push(`<path d="M${p[0]} ${p[1]+H*.015} L${q[0]} ${q[1]+H*.015} L${mx} ${my+H*.075}Z" fill="${cols[i%4]}" opacity=".95"/>`); }
+    const fx=chimX+chimW/2, fy=chimY-H*.17, fw=hw*.11, fhh=H*.075;
+    front.push(`<path d="M${fx} ${chimY} L${fx} ${fy}" stroke="#ddd" stroke-width="${Math.max(1.5,H*.006)}"/><g class="pt-fl" style="transform-origin:${fx}px ${fy}px"><rect x="${fx}" y="${fy}" width="${fw}" height="${fhh/3}" fill="#ae1c28"/><rect x="${fx}" y="${fy+fhh/3}" width="${fw}" height="${fhh/3}" fill="#fff"/><rect x="${fx}" y="${fy+fhh*2/3}" width="${fw}" height="${fhh/3}" fill="#21468b"/><rect x="${fx+fw}" y="${fy}" width="${fw*.35}" height="${fhh*.25}" fill="#ff7a00"/></g>`); };
+  const fireworks=()=>{ const spots=[[hx+hw*.12,H*.16],[hx+hw*.88,H*.12],[hx+hw*.5+hw*.32,H*.32],[hx+hw*.2,H*.36]], cols=["#ffd35c","#ff5a8a","#5ad1ff","#9dff8a"];
+    spots.forEach(([x,y],j)=>{ const r=H*.09, c=cols[j%4]; let rays=""; for(let k=0;k<12;k++){ const a=k*Math.PI/6; rays+=`<line x1="${x+Math.cos(a)*r*.35}" y1="${y+Math.sin(a)*r*.35}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}"/><circle cx="${x+Math.cos(a)*r*1.12}" cy="${y+Math.sin(a)*r*1.12}" r="${Math.max(1.5,H*.007)}" fill="${c}" stroke="none"/>`; }
+      back.push(`<g class="pt-fw" stroke="${c}" stroke-width="${Math.max(1.5,H*.006)}" stroke-linecap="round" style="transform-origin:${x}px ${y}px;animation-delay:${-j*0.7}s;filter:drop-shadow(0 0 ${H*.015}px ${c})">${rays}</g>`); }); };
+  switch(t){
+    case "kerst": snowCap(); snowGround(); smoke(); lights(); break;
+    case "oudnieuw": smoke(); lights(); fireworks(); break;
+    case "koningsdag": bunting(); corners(tulip,[.05,.09,.91,.95]); break;
+    case "pasen": corners(tulip,[.05,.95]); corners(egg,[.11,.17,.83,.89]); break;
+    case "halloween": smoke(); corners(pumpkin,[.08,.92]); leaves(4,[hx-hw*.1,hx+hw*1.1]); break;
+    case "winter": snowCap(); snowGround(); smoke(); break;
+    case "lente": corners(tulip,[.04,.07,.10,.13,.87,.90,.93,.96]); break;
+    case "zomer": corners(sunflower,[.06,.12,.88,.94]); break;
+    case "herfst": smoke(); leaves(7,[0,W]); pile(); break;
+  }
+  const css=`<style>.pt-tw{animation:ptTw 1.6s ease-in-out infinite alternate}@keyframes ptTw{to{opacity:.3}}
+.pt-sm{transform-box:fill-box;transform-origin:center;animation:ptSm 6s linear infinite}@keyframes ptSm{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.6}100%{transform:translate(var(--dx),var(--dy)) scale(1.8);opacity:0}}
+.pt-lf{animation:ptLf 9s linear infinite}@keyframes ptLf{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}50%{transform:translate(var(--dx),calc(var(--dy)*.5)) rotate(200deg)}92%{opacity:1}100%{transform:translate(0,var(--dy)) rotate(400deg);opacity:0}}
+.pt-fl{animation:ptFl 2.4s ease-in-out infinite alternate}@keyframes ptFl{from{transform:skewY(-4deg)}to{transform:skewY(5deg)}}
+.pt-fw{animation:ptFw 2.8s ease-out infinite}@keyframes ptFw{0%{transform:scale(.15);opacity:0}10%{opacity:1}70%{opacity:.9}100%{transform:scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pt-tw,.pt-sm,.pt-lf,.pt-fl,.pt-fw{animation:none}}</style>`;
+  return {back:back.join(""),front:front.join(""),css};
+}
 function presence(W,H){
   const ids=personIds(); if(!ids.length) return null;
   const ppl=ids.map((id,i)=>{ const n=String(at(id,"friendly_name")||id.split(".")[1]).trim(); const s=st(id);
@@ -251,12 +314,15 @@ function presence(W,H){
   away.forEach((p,i)=>{ const n=away.length, x=n===1?px0+pw*.62:px0+pw*(i+.5)/n, y=ground-av*.95-(i%2)*av*.25, sz=av*.82;
     outer.push(bubble(p,x,y,sz,true)+label(esc(p.name),x,y+sz/2+4,Math.max(11,av*.19))+label(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+sz/2+4+Math.max(13,av*.23),Math.max(10,av*.16),"var(--amber)")); });
   const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffe6b0",".35","#ffcf80",".18"];
-  const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0">
+  const DC=houseDeco(houseTheme(),{W,H,hx,hw,roofY,wallY,ground,chimX,chimW:hw*.07,chimY:roofY+H*.08},night);
+  const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;overflow:visible">${DC.css}
     <defs><linearGradient id="pwin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${glow[1]}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${glow[3]}"/></linearGradient></defs>
+    ${DC.back}
     <rect x="${chimX}" y="${roofY+H*.08}" width="${hw*.07}" height="${H*.16}" fill="rgba(255,255,255,.7)"/>
     <path d="M${hx-hw*.08} ${wallY+H*.03} L${hx+hw/2} ${roofY} L${hx+hw*1.08} ${wallY+H*.03}" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.018)}" stroke-linejoin="round" stroke-linecap="round"/>
     <rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="${H*.03}" fill="${home.length?"url(#pwin)":"rgba(255,255,255,.05)"}" stroke="rgba(255,255,255,.78)" stroke-width="${Math.max(3,H*.016)}"/>
     <path d="M0 ${ground} H${W}" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+    ${DC.front}
     ${away.length?`<path d="M${hx+hw+6} ${ground} C ${px0} ${ground}, ${px0+pw*.2} ${ground-av*.4}, ${px0+pw*.9} ${ground-av*.55}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`:""}
     ${!home.length?`<text x="${hx+hw/2}" y="${(wallY+ground)/2+6}" text-anchor="middle" font-size="${Math.max(13,H*.06)}" fill="rgba(255,255,255,.5)">niemand thuis</text>`:""}
   </svg>`;
