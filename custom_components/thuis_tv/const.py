@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.6.8"
+VERSION = "0.6.9"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"

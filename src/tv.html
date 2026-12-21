@@ -29,7 +29,11 @@ body{font-family:Inter,Roboto,"Segoe UI",system-ui,sans-serif;color:var(--ink);-
 
 /* top bar */
 #brand{position:absolute;left:64px;top:48px;display:flex;align-items:center;gap:16px}
-#brand .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#3b8ee8,#55d0c4);display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#brand .logo{position:relative;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#3b8ee8,#55d0c4);display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#brand .kb{position:absolute;right:-7px;bottom:-7px;width:22px;height:22px;border-radius:50%;border:2.5px solid #fff;display:none;place-items:center;font:900 13px/1 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#brand .kb.on{display:grid}
+#brand .kb.pulse{animation:kbp 1.8s ease-in-out infinite}
+@keyframes kbp{0%,100%{box-shadow:0 0 0 0 var(--kc)}60%{box-shadow:0 0 0 8px transparent}}
 #brand .t1{font-size:17px;letter-spacing:.22em;font-weight:700}
 #brand .t2{font-size:12px;letter-spacing:.24em;color:var(--dim);margin-top:3px}
 #live{margin-left:10px;font-size:12px;font-weight:800;letter-spacing:.16em;padding:4px 10px;border-radius:6px;background:#e0413b;display:flex;gap:7px;align-items:center}
@@ -88,7 +92,7 @@ svg text{font-family:inherit}
   <div id="shade"></div>
   <div id="ui">
     <div id="brand">
-      <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div>
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="kb"></span></div>
       <div><div class="t1" id="brandName">THUIS</div><div class="t2">HOME ASSISTANT</div></div>
       <div id="live"><i></i>LIVE</div>
     </div>
@@ -288,6 +292,11 @@ function knmiWarnInfo(){
   const name=["","geel","oranje","rood"][lvl];
   return {level:lvl,name,title,text,until,col:WCOL[name],key:name+"|"+title,line:lvl>=3?"blijf binnen":lvl===2?"blijf liefst binnen":"let op "+title.toLowerCase()};
 }
+function logoBadge(){ const b=$("#brand .kb"); if(!b) return; let w=null; try{ w=knmiWarnInfo(); }catch(e){}
+  if(!w||!w.level){ b.className="kb"; b.removeAttribute("title"); return; }
+  const [c,ink]=w.col; b.className="kb on"+(w.level>=2?" pulse":""); b.style.background=c; b.style.color=ink; b.style.setProperty("--kc",c); b.textContent="!";
+  b.title="KNMI code "+w.name+": "+w.title; }
+setInterval(logoBadge,5000); setTimeout(logoBadge,1500);
 function presence(W,H,opt={}){
   const ids=personIds(); if(!ids.length) return null;
   const uid="p"+(++PRES_N);
