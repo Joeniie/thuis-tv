@@ -296,7 +296,7 @@ async def test_knmi_test_message(hass: HomeAssistant):
     assert len(j) == 1 and len(n) == 1
     assert j[0].data["title"].startswith("🧪 TEST · 🔴 KNMI code rood")
     assert "testmelding" in j[0].data["message"]
-    assert j[0].data["data"]["image"] == "/thuis_tv/knmi-rood.png"
+    assert "image" not in j[0].data["data"]
     btn = [s for s in hass.states.async_entity_ids("button")]
     assert btn
     await hass.services.async_call("button", "press", {"entity_id": btn[0]}, blocking=True)

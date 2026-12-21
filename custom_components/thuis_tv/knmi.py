@@ -176,8 +176,6 @@ class KnmiNotifier:
             "clickAction": f"/{CONTROL_URL_PATH}/{CONTROL_VIEW_PATH}",
             "group": "knmi",
             "tag": "knmi",
-            # Thuis TV-plaatje met de kleur van de code (rechts in de melding, groot bij openklappen)
-            "image": f"/thuis_tv/knmi-{NAMES[max(0, min(3, level))]}.png",
         }
         if level >= 2:
             data["push"] = {"interruption-level": "time-sensitive"}
