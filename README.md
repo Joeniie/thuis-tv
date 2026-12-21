@@ -61,6 +61,12 @@ De polder volgt de zon (dag, schemering, nacht met sterren) en de bewolking. Daa
 
 Vooraf bekijken kan door `?fx=` achter de URL te zetten, bijvoorbeeld `?fx=oudnieuw`. Mogelijke waarden: `rain`, `pouring`, `snow`, `fog`, `storm`, `kerst`, `oudnieuw` en `koningsdag`, ook gecombineerd met komma's.
 
+## KNMI-meldingen
+
+Bij een nieuwe KNMI-waarschuwing (code geel, oranje of rood) stuurt Thuis TV een melding met de code, waar het om gaat, de uitleg en hoe lang het geldt; bij oranje en rood als *tijdgevoelige* melding. Wordt de code hoger of lager, dan komt er een nieuwe melding; is het weer groen, dan ook. Dezelfde waarschuwing wordt niet herhaald, ook niet na een herstart. Tik op de melding om Thuis Bediening te openen.
+
+Instellen onder **Instellingen → Weer**: aan/uit, naar wie (`notify.`-diensten, meerdere mogelijk) en welke KNMI-entiteiten gebruikt worden (weercode, waarschuwing, weersverwachting). Heb je al een eigen KNMI-automatisering, zet die dan uit om dubbele meldingen te voorkomen.
+
 ## RTSP-camera's
 
 Camera's die alleen een RTSP-link hebben, voeg je toe onder **Instellingen → Bediening → RTSP-camera's**, één per regel:

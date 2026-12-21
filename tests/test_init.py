@@ -214,3 +214,74 @@ async def test_rtsp_mjpeg(hass: HomeAssistant, hass_client):
         assert "-rtsp_transport tcp -i rtsp://u:p@1.2.3.4/s" == cam.open_camera.call_args.args[0]
         assert proxy.called
         assert cam.close.called
+
+
+async def test_knmi_notify(hass: HomeAssistant, hass_storage):
+    from datetime import timedelta
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    n = async_mock_service(hass, "notify", "mobile_app_iphone_van_natalia")
+    hass.states.async_set("sensor.knmi_weercode", "groen")
+    hass.states.async_set("binary_sensor.knmi_waarschuwing", "off")
+    hass.states.async_set("sensor.knmi_weersverwachting", "Veel wind vandaag.")
+    await _setup(hass)
+    await hass.async_block_till_done(); async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=10)); await hass.async_block_till_done()
+    assert not j and not n   # groen bij start: geen melding
+
+    hass.states.async_set("sensor.knmi_weercode", "oranje")
+    hass.states.async_set("binary_sensor.knmi_waarschuwing", "on", {"friendly_name": "Thuis Waarschuwing", "title": "Zware windstoten", "description": "Windstoten tot 100 km/u."})
+    await hass.async_block_till_done(); async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=40)); await hass.async_block_till_done()
+    assert len(j) == 1 and len(n) == 1
+    d = j[0].data
+    assert d["title"] == "🟠 KNMI code oranje: Zware windstoten"
+    assert "Windstoten tot 100 km/u." in d["message"]
+    assert d["data"]["push"]["interruption-level"] == "time-sensitive"
+
+    # zelfde waarschuwing: geen herhaling
+    hass.states.async_set("binary_sensor.knmi_waarschuwing", "on", {"title": "Zware windstoten", "description": "Windstoten tot 100 km/u.", "x": 1})
+    await hass.async_block_till_done(); async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=80)); await hass.async_block_till_done()
+    assert len(j) == 1
+
+    # naar rood
+    hass.states.async_set("sensor.knmi_weercode", "rood")
+    await hass.async_block_till_done(); async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=120)); await hass.async_block_till_done()
+    assert len(j) == 2 and "verhoogd van oranje naar rood" in j[1].data["message"]
+
+    # weer groen
+    hass.states.async_set("sensor.knmi_weercode", "groen")
+    hass.states.async_set("binary_sensor.knmi_waarschuwing", "off")
+    await hass.async_block_till_done(); async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=160)); await hass.async_block_till_done()
+    assert len(j) == 3 and j[2].data["title"] == "🟢 KNMI code groen: weer veilig"
+    assert "zware windstoten" in j[2].data["message"]
+    assert "push" not in j[2].data["data"]
+
+    # uit (unavailable) zegt niets
+    hass.states.async_set("sensor.knmi_weercode", "unavailable")
+    hass.states.async_set("binary_sensor.knmi_waarschuwing", "unavailable")
+    await hass.async_block_till_done(); async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=200)); await hass.async_block_till_done()
+    assert len(j) == 3
+
+
+async def test_knmi_notify_off(hass: HomeAssistant):
+    from datetime import timedelta
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    hass.states.async_set("sensor.knmi_weercode", "geel")
+    opts = default_options(); opts["weer"]["knmi_notify"] = False
+    await _setup(hass, opts)
+    await hass.async_block_till_done(); async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=60)); await hass.async_block_till_done()
+    assert not j
+
+
+def test_knmi_details():
+    from custom_components.thuis_tv.knmi import build_message, warn_details, warn_level
+
+    assert warn_level("Code Geel", False) == 1 and warn_level("groen", True) == 1 and warn_level("groen", False) == 0
+    d = warn_details({"warnings": [{"phenomenon": "Gladheid", "omschrijving": "Glad."}]})
+    assert d["title"] == "Gladheid" and d["text"] == "Glad."
+    t, m = build_message(1, 0, d, "")
+    assert t == "🟡 KNMI code geel: Gladheid" and m == "Glad."

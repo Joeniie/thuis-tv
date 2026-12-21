@@ -104,6 +104,8 @@
               "knmi_text": "KNMI forecast text",
               "knmi_code": "KNMI warning code",
               "knmi_warn": "KNMI warning",
+              "knmi_notify": "Send a notification on KNMI warnings (and when it is green again)",
+              "knmi_notify_targets": "Notify",
               "humidity": "Humidity",
               "wind": "Wind speed (m/s)",
               "wind_dir": "Wind bearing (degrees)",

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.6.4"
+VERSION = "0.6.5"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -104,6 +104,8 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("weer", "knmi_text", "entity", "sensor.knmi_weersverwachting"),
     ("weer", "knmi_code", "entity", "sensor.knmi_weercode"),
     ("weer", "knmi_warn", "entity", "binary_sensor.knmi_waarschuwing"),
+    ("weer", "knmi_notify", "bool", True),
+    ("weer", "knmi_notify_targets", "notify", ["notify.mobile_app_iphone_van_jeroen", "notify.mobile_app_iphone_van_natalia"]),
     ("weer", "humidity", "entity", "sensor.knmi_luchtvochtigheid"),
     ("weer", "wind", "entity", "sensor.openweathermap_wind_speed"),
     ("weer", "wind_dir", "entity", "sensor.openweathermap_wind_bearing"),
@@ -172,7 +174,7 @@ SECTIONS: list[str] = list(dict.fromkeys(s for s, *_ in OPTIONS))
 
 def empty_value(kind: str) -> object:
     """Waarde voor een leeggemaakt veld."""
-    if kind in ("entities", "scenes"):
+    if kind in ("entities", "scenes", "notify"):
         return []
     if kind == "bool":
         return False
@@ -187,7 +189,7 @@ def default_options() -> dict[str, dict[str, object]]:
     return out
 
 
-CLEARABLE = {"entity", "entities", "media_player", "text_opt", "textarea"}
+CLEARABLE = {"entity", "entities", "media_player", "text_opt", "textarea", "notify"}
 
 
 def flatten(options: dict) -> dict[str, object]:

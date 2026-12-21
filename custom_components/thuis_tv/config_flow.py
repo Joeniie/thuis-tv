@@ -17,7 +17,11 @@ from homeassistant.helpers import selector
 from .const import DOMAIN, OPTIONS, SCENES, SECTIONS, default_options, flatten
 
 
-def _selector(kind: str) -> Any:
+def _selector(kind: str, notify: list[str] | None = None) -> Any:
+    if kind == "notify":
+        return selector.SelectSelector(
+            selector.SelectSelectorConfig(options=notify or [], multiple=True, custom_value=True, mode=selector.SelectSelectorMode.DROPDOWN)
+        )
     if kind == "entity":
         return selector.EntitySelector(selector.EntitySelectorConfig())
     if kind == "entities":
@@ -51,7 +55,7 @@ def _required(kind: str) -> bool:
     return kind.startswith("number") or kind in ("bool", "scenes") or kind == "text"
 
 
-def _build_schema(values: dict[str, Any]) -> vol.Schema:
+def _build_schema(values: dict[str, Any], notify: list[str] | None = None) -> vol.Schema:
     """Opties-formulier met inklapbare secties, gevuld met de huidige waarden."""
     fields: dict[Any, Any] = {}
     for sec in SECTIONS:
@@ -61,10 +65,10 @@ def _build_schema(values: dict[str, Any]) -> vol.Schema:
                 continue
             current = values.get(key)
             if _required(kind):
-                inner[vol.Required(key, default=current)] = _selector(kind)
+                inner[vol.Required(key, default=current)] = _selector(kind, notify)
             else:
                 # Optional + suggested_value: het veld kan worden leeggemaakt
-                inner[vol.Optional(key, description={"suggested_value": current or None})] = _selector(kind)
+                inner[vol.Optional(key, description={"suggested_value": current or None})] = _selector(kind, notify)
         fields[vol.Required(sec)] = section(vol.Schema(inner), {"collapsed": sec != "algemeen"})
     return vol.Schema(fields)
 
@@ -109,4 +113,8 @@ class ThuisTvOptionsFlow(OptionsFlow):
             # onthoud welke opties er bij het opslaan bestonden (nieuwe opties krijgen later hun standaardwaarde)
             return self.async_create_entry(data={**user_input, "_keys": [k for _s, k, _k, _d in OPTIONS], "_scenes": list(SCENES)})
         values = flatten(dict(self.config_entry.options))
-        return self.async_show_form(step_id="init", data_schema=_build_schema(values))
+        notify = sorted(f"notify.{s}" for s in self.hass.services.async_services().get("notify", {}) if s not in ("send_message", "persistent_notification"))
+        for t in values.get("knmi_notify_targets") or []:
+            if t not in notify:
+                notify.append(t)
+        return self.async_show_form(step_id="init", data_schema=_build_schema(values, notify))

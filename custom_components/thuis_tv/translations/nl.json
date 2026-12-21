@@ -104,6 +104,8 @@
               "knmi_text": "KNMI-verwachting tekst",
               "knmi_code": "KNMI-weercode",
               "knmi_warn": "KNMI-waarschuwing",
+              "knmi_notify": "Melding sturen bij een KNMI-waarschuwing (en als het weer groen is)",
+              "knmi_notify_targets": "Melding sturen naar",
               "humidity": "Luchtvochtigheid",
               "wind": "Windsnelheid (m/s)",
               "wind_dir": "Windrichting (graden)",
