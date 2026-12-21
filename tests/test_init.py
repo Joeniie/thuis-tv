@@ -296,9 +296,18 @@ async def test_knmi_test_message(hass: HomeAssistant):
     assert len(j) == 1 and len(n) == 1
     assert j[0].data["title"].startswith("🧪 TEST · 🔴 KNMI code rood")
     assert "testmelding" in j[0].data["message"]
+    assert j[0].data["data"]["image"] == "/thuis_tv/knmi-rood.png"
     btn = [s for s in hass.states.async_entity_ids("button")]
     assert btn
     await hass.services.async_call("button", "press", {"entity_id": btn[0]}, blocking=True)
     assert len(j) == 2 and "oranje" in j[1].data["title"]
     await hass.services.async_call(DOMAIN, "knmi_test", {"code": "groen"}, blocking=True)
     assert "groen" in j[2].data["title"]
+
+
+async def test_knmi_images_public(hass: HomeAssistant, hass_client_no_auth):
+    await _setup(hass)
+    client = await hass_client_no_auth()
+    for n in ("groen", "geel", "oranje", "rood"):
+        r = await client.get(f"/thuis_tv/knmi-{n}.png")
+        assert r.status == 200 and r.headers["Content-Type"] == "image/png"
