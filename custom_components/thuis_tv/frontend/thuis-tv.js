@@ -1,6 +1,6 @@
-/*! Thuis TV kaarten v0.6.3 — https://github.com/Joeniie/thuis-tv
+/*! Thuis TV kaarten v0.6.4 — https://github.com/Joeniie/thuis-tv
  *  GEGENEREERD door tools/build.py uit src/ — niet met de hand bewerken. */
-const THUIS_TV_VERSION = "0.6.3";
+const THUIS_TV_VERSION = "0.6.4";
 const THUIS_TV_DEFAULTS = {"houseName": "THUIS", "sceneSeconds": 16, "scenes": ["welkom", "thuis", "comfort", "weer", "radar", "batterij", "stroom", "prijzen", "zonverbruik", "zon", "huis"], "batteryKwh": 7.0, "nordpoolEntry": "01KVB0E8BTRC2WXTD23Y4DX27B", "nordpoolArea": "NL", "fallbackSurcharge": 0.164, "hideHeader": true, "newsFeed": "https://feeds.nos.nl/nosnieuwsalgemeen", "newsCount": 6, "quickActions": ["scene.verlichting_normaal", "scene.verlichting_helder", "scene.duidelijk", "script.verlichting_veranda_aan", "input_boolean.slaap_mode", "script.skyradio"], "climateToggles": [], "climateScripts": ["script.cv_radiatoren_maximaal_1_uur"], "energyToggles": [], "cameras": [], "rtspCameras": "", "covers": [], "lightLayout": "Woonkamer: light.woonkamer_lightener, light.plafond_lamp_licht\nEethoek: light.eethoek_eethoek\nKeuken: light.keuken\nGang beneden: light.gang_all, input_boolean.gang_kerstsfeer_gang", "lightScenes": "scene.verlichting_normaal: Relax\nscene.verlichting_helder: Normaal\nscene.duidelijk: Duidelijk", "lightAutoRest": false, "showPresence": true, "lightExclude": [], "doors": [], "castTarget": "", "keepAlive": true, "activeEntity": "", "lock": "lock.voordeur", "lockBatt": "sensor.voordeur_batterij", "alarm": "alarm_control_panel.thuis_security_mode", "doorsOpen": "sensor.deuren_open", "lightsOn": "sensor.verlichting_status", "vacation": "input_boolean.vakantie_modus", "persons": [], "tempIn": "sensor.pelletkachel_air_temperature", "tempOut": "sensor.knmi_temperatuur", "target": "input_number.gewenste_kamertemperatuur", "pellet": "climate.pelletkachel", "pelletStatus": "sensor.pelletkachel_status", "pelletPower": "number.pelletkachel_power", "airco": "climate.air_conditioning_huiskamer", "radiators": ["climate.radiator_huiskamer", "climate.radiator_gang", "climate.radiator_badkamer", "climate.radiator_slaapkamer", "climate.radiator_slaapkamer_gasten", "climate.radiator_zolder"], "heaters": ["climate.readywarm_thermal_2", "climate.verwarming_liam"], "heatAdvice": "sensor.meterkast_smart_house_heating_pellet_recommended_source", "heatPellet": "sensor.meterkast_smart_house_heating_pellet_boiler_heat_price", "heatAirco": "sensor.meterkast_smart_house_heating_pellet_heat_pump_airco_heat_price", "cop": "sensor.meterkast_smart_house_heating_pellet_estimated_cop", "weather": "weather.knmi_thuis", "weatherAlt": "weather.openweathermap", "knmiText": "sensor.knmi_weersverwachting", "knmiCode": "sensor.knmi_weercode", "knmiWarn": "binary_sensor.knmi_waarschuwing", "humidity": "sensor.knmi_luchtvochtigheid", "wind": "sensor.openweathermap_wind_speed", "windDir": "sensor.openweathermap_wind_bearing", "feels": "sensor.openweathermap_feels_like_temperature", "pressure": "sensor.openweathermap_pressure", "cloudCover": "sensor.openweathermap_cloud_coverage", "rainChance": "sensor.regenkans_1d", "rainToday": "sensor.knmi_neerslag_vandaag", "rain2h": "sensor.neerslagverwachting_totaal", "radar": "camera.buienradar", "stook": "sensor.stookwijzer_advies_code", "soc": "sensor.anker_solix_solarbank_max_ac_526_soc", "battIn": "sensor.anker_solix_solarbank_max_ac_526_laadvermogen_van_de_batterij", "battOut": "sensor.anker_solix_solarbank_max_ac_526_ontlaadvermogen_van_de_batterij", "battMode": "select.anker_solix_solarbank_max_ac_526_bedrijfsmodus_apparaat_werkt_in_externe_modus", "battStatus": "sensor.anker_solix_solarbank_max_ac_526_apparaatstatus", "battFull": "sensor.batterij_batterij_vol_over", "battEmpty": "sensor.batterij_batterij_leeg_over", "battValDay": "sensor.batterij_waarde_vandaag", "battValMonth": "sensor.batterij_waarde_deze_maand", "battValTotal": "sensor.batterij_waarde_totaal", "load": "sensor.werkelijk_huisverbruik", "gridImport": "sensor.power_consumed", "gridExport": "sensor.power_produced", "solarNow": "sensor.solaredge_zolder_ac_power", "priceNow": "sensor.nextenergy_huidige_prijs", "priceBase": "sensor.nord_pool_nl_huidige_prijs", "priceFeed": "sensor.nextenergy_terugleverprijs", "gasPrice": "sensor.nextenergy_gasprijs", "co2": "sensor.electricity_maps_co2_intensiteit", "fossil": "sensor.electricity_maps_elektriciteitsnet_percentage_fossiele_brandstoffen", "powerToday": "sensor.stroom_vandaag", "gasToday": "sensor.gas_vandaag", "waterToday": "sensor.water_vandaag", "feedToday": "sensor.teruglevering_vandaag_tot", "selfUse": "sensor.zelfconsumptie_percentage", "fcToday": ["sensor.energy_production_today_2", "sensor.energy_production_today_3"], "fcTomorrow": ["sensor.energy_production_tomorrow_2", "sensor.energy_production_tomorrow_3"], "statsImport": ["sensor.energy_consumed_tariff_1", "sensor.energy_consumed_tariff_2"], "statsExport": ["sensor.energy_produced_tariff_1", "sensor.energy_produced_tariff_2"], "statsSolar": ["sensor.solaredge_zolder_ac_energy_kwh"], "statsBattIn": ["sensor.anker_solix_solarbank_max_ac_526_laadenergie_van_de_batterij"], "statsBattOut": ["sensor.anker_solix_solarbank_max_ac_526_ontlaadenergie_van_de_batterij"], "sun": "sun.sun", "sunRise": "sensor.sun_next_rising", "sunSet": "sensor.sun_next_setting", "sunElev": "sensor.sun_solar_elevation", "sunAzimuth": "sensor.sun_solar_azimuth", "wasteNext": "sensor.hvc_eerstvolgende", "wasteTomorrow": "sensor.hvc_morgen", "wasteGft": "sensor.hvc_gft", "wastePmd": "sensor.hvc_pmd", "wastePapier": "sensor.hvc_papier", "vacuum": "vacuum.roborock_s6_maxv", "vacuumLast": "sensor.roborock_s6_maxv_einde_laatste_schoonmaak", "vacuumBatt": "sensor.roborock_s6_maxv_batterij"};
 const THUIS_TV_CSS = "\n:host{\n  --ink:#f4f6f8; --dim:rgba(235,242,248,.62); --faint:rgba(235,242,248,.38);\n  --glass:rgba(10,20,32,.46); --glass2:rgba(14,28,44,.62); --line:rgba(255,255,255,.12);\n  --green:#7fe0a8; --amber:#ffc65c; --red:#ff7a6b; --blue:#7cc4ff; --violet:#b9a2ff; --sun:#ffd35c;\n}\n*{box-sizing:border-box;margin:0;padding:0}\n:host{display:block;position:relative;width:100%;overflow:hidden;background:#000;font-family:Inter,Roboto,\"Segoe UI\",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none}\n#wrap{position:absolute;inset:0;overflow:hidden}\n#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:#0b1622}\n#sky{position:absolute;inset:0;width:100%;height:100%}\n#mill{position:absolute;left:0;top:0;pointer-events:none}\n#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#rotor .xl{animation:twinkle 1.4s ease-in-out infinite alternate}\n@keyframes twinkle{from{opacity:.35}to{opacity:1}}\n#rotor{animation:spin 12s linear infinite;will-change:transform}\n@keyframes spin{to{transform:rotate(360deg)}}\n.clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n.cloud{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(28px);animation:drift linear infinite}\n@keyframes drift{from{transform:translateX(-600px)}to{transform:translateX(2600px)}}\n#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.25) 62%,rgba(0,0,0,.62) 100%),radial-gradient(120% 90% at 30% 60%,rgba(0,0,0,.25),transparent 70%)}\n#ui{position:absolute;inset:0;transition:transform 4s ease}\n\n/* top bar */\n#brand{position:absolute;left:64px;top:48px;display:flex;align-items:center;gap:16px}\n#brand .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#3b8ee8,#55d0c4);display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}\n#brand .t1{font-size:17px;letter-spacing:.22em;font-weight:700}\n#brand .t2{font-size:12px;letter-spacing:.24em;color:var(--dim);margin-top:3px}\n#live{margin-left:10px;font-size:12px;font-weight:800;letter-spacing:.16em;padding:4px 10px;border-radius:6px;background:#e0413b;display:flex;gap:7px;align-items:center}\n#live.off{background:#6b7480}\n#live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s infinite}\n@keyframes blink{50%{opacity:.25}}\n#clock{position:absolute;right:64px;top:40px;text-align:right}\n#clock .time{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1}\n#clock .date{font-size:17px;letter-spacing:.2em;color:var(--dim);margin-top:8px;text-transform:uppercase}\n\n/* scenes */\n.scene{position:absolute;left:64px;right:64px;top:150px;bottom:120px;opacity:0;transform:translateY(18px) scale(.995);transition:opacity 1.4s ease,transform 1.4s ease;pointer-events:none}\n.scene.on{opacity:1;transform:none}\n.kicker{font-size:14px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase;font-weight:600;margin-bottom:10px}\n.h{font-size:66px;font-weight:700;letter-spacing:-.02em;line-height:1.05;text-shadow:0 2px 24px rgba(0,0,0,.35)}\n.h em{font-style:normal;color:var(--accent,var(--green))}\n.sub{font-size:22px;color:var(--dim);margin-top:12px;max-width:900px;line-height:1.4}\n.grid{display:grid;gap:16px}\n.tile{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:20px 22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n.tile .l{font-size:12.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;font-weight:700}\n.tile .v{font-size:38px;font-weight:700;margin-top:8px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.tile .v small{font-size:20px;color:var(--dim);font-weight:600;margin-left:4px}\n.tile .n{font-size:15px;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)} .cool{color:var(--blue)}\n.big{font-size:190px;font-weight:300;letter-spacing:-.05em;line-height:.9}\n.big sup{font-size:90px;vertical-align:top;margin-left:4px}\n.bar{position:absolute;left:0;right:0;bottom:0;background:var(--glass2);border:1px solid var(--line);border-radius:18px;padding:18px 24px;display:flex;align-items:center;gap:28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n.bar .l{font-size:12.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;font-weight:700}\n.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:16px;font-weight:600}\n.dot{width:10px;height:10px;border-radius:50%;display:inline-block}\nsvg text{font-family:inherit}\n\n/* ticker */\n#ticker{position:absolute;left:0;right:0;bottom:0;height:56px;background:rgba(6,12,20,.78);border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden}\n#ticker .tag{flex:none;height:100%;display:flex;align-items:center;padding:0 22px;background:#1f6fd1;font-weight:800;letter-spacing:.18em;font-size:15px;z-index:2}\n#tickwrap{flex:1;overflow:hidden;height:100%;position:relative}\n#tick{position:absolute;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;font-size:19px;will-change:transform}\n#tick span{padding:0 22px}\n#tick b{color:var(--blue);font-weight:700;margin-right:8px;letter-spacing:.06em}\n#tick .sep{color:var(--faint);padding:0}\n#progress{position:absolute;left:0;bottom:56px;height:3px;background:var(--blue);opacity:.75;width:0}\n#dots{position:absolute;right:64px;bottom:76px;display:flex;gap:8px}\n#dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .4s}\n#dots i.on{background:#fff;width:22px;border-radius:4px}\n#paused{position:absolute;left:64px;bottom:76px;font-size:14px;letter-spacing:.2em;color:var(--amber);display:none}\n#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass2);border:1px solid var(--line);border-radius:20px;padding:36px 44px;max-width:1100px;font-size:22px;line-height:1.5;display:none;z-index:10}\n#msg code{background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:19px}\n";
 const THUIS_TV_MARKUP = "<div id=\"wrap\"><div id=\"stage\">\n  <canvas id=\"sky\" width=\"1920\" height=\"1080\"></canvas>\n  <svg id=\"mill\" viewBox=\"0 0 1920 1080\" width=\"1920\" height=\"1080\"><g transform=\"translate(1010 628)\"><g id=\"rotor\"><g transform=\"rotate(0)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(90)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(180)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><g transform=\"rotate(270)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-110\" stroke-width=\"5\"/><rect x=\"-2\" y=\"-108\" width=\"16\" height=\"80\"/></g><circle r=\"6\"/></g></g></svg>\n  <div class=\"clouds\" id=\"clouds\"></div>\n  <canvas id=\"fx\" width=\"960\" height=\"540\"></canvas>\n  <div id=\"shade\"></div>\n  <div id=\"ui\">\n    <div id=\"brand\">\n      <div class=\"logo\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/></svg></div>\n      <div><div class=\"t1\" id=\"brandName\">THUIS</div><div class=\"t2\">HOME ASSISTANT</div></div>\n      <div id=\"live\"><i></i>LIVE</div>\n    </div>\n    <div id=\"clock\"><div class=\"time\" id=\"time\">--:--</div><div class=\"date\" id=\"date\"></div></div>\n    <div id=\"scenes\"></div>\n    <div id=\"dots\"></div>\n    <div id=\"paused\">\u23f8 GEPAUZEERD</div>\n    <div id=\"progress\"></div>\n  </div>\n  <div id=\"ticker\"><div class=\"tag\">THUIS</div><div id=\"tickwrap\"><div id=\"tick\"></div></div></div>\n  <div id=\"msg\"></div>\n</div>\n</div>";
@@ -117,7 +117,31 @@ let PRES_N=0;
 // SMIL-animaties lopen op de klok: na opnieuw tekenen gaan ze naadloos verder
 function syncAnim(el){ if(!el) return; el.querySelectorAll("svg.pres-svg").forEach(s=>{ try{ s.setCurrentTime((performance.now()/1000)%3600); }catch(e){} }); }
 const fmtW = w => w===null||w===undefined?"–":Math.abs(w)<1000?Math.round(Math.abs(w))+" W":nl(Math.abs(w)/1000,1)+" kW";
-function presence(W,H){
+/* KNMI-waarschuwing: kleur uit de weercode, details uit de waarschuwing zelf (als die er zijn) */
+const WCOL={geel:["#ffd21f","#3a2c00"],oranje:["#ff8a1e","#2a1400"],rood:["#ff3b3b","#ffffff"]};
+function knmiWarnInfo(){
+  let code=String(st(E.knmiCode)||"").toLowerCase(); try{ const q=new URLSearchParams(location.search).get("knmi"); if(q) code=q; }catch(e){}
+  const on=st(E.knmiWarn)==="on";
+  let lvl=/rood|red/.test(code)?3:/oranje|orange/.test(code)?2:/geel|yellow/.test(code)?1:0;
+  if(!lvl&&on) lvl=1;
+  const green = !lvl && ok(st(E.knmiCode));
+  if(!lvl) return green?{level:0}:null;
+  let a=(E.knmiWarn&&(typeof ent==="function"?(ent(E.knmiWarn)||{}).a:(S[E.knmiWarn]||{}).attributes))||{};
+  for(const v of Object.values(a)) if(Array.isArray(v)&&v.length&&typeof v[0]==="object"){ a={...a,...v[0]}; break; }
+  const pick=(re)=>{ for(const [k,v] of Object.entries(a)) if(re.test(k)&&v!==null&&v!==""&&typeof v!=="object") return String(v); return ""; };
+  const when=v=>{ if(!v) return ""; const d=new Date(v); if(isNaN(d)) return v; const t=new Date(), tm=new Date(t); tm.setDate(t.getDate()+1);
+    const day=d.toDateString()===t.toDateString()?"vandaag":d.toDateString()===tm.toDateString()?"morgen":DAYS[d.getDay()].toLowerCase(); return day+" "+hhmm(d); };
+  let title=pick(/^(title|titel|onderwerp|phenomenon|event|headline|name|naam|type)$/i)||pick(/title|titel|phenomenon|event|headline/i);
+  let text=pick(/^(description|omschrijving|beschrijving|text|tekst|message|bericht|waarschuwing|details?)$/i)||pick(/descr|omschr|tekst|text|message/i);
+  const from=pick(/^(start|from|van|begin|valid_from|onset|effective)/i), till=pick(/^(end|eind|until|tot|valid_until|valid_to|expires|vervalt)/i);
+  if(!text&&ok(st(E.knmiText))) text=st(E.knmiText);
+  if(!title) title="Weerwaarschuwing";
+  if(text.length>170) text=text.slice(0,167).replace(/\s+\S*$/,"")+"…";
+  const until = from&&till?"geldig "+when(from)+" – "+(when(till).split(" ").pop()):till?"geldig tot "+when(till):"";
+  const name=["","geel","oranje","rood"][lvl];
+  return {level:lvl,name,title,text,until,col:WCOL[name],key:name+"|"+title,line:lvl>=3?"blijf binnen":lvl===2?"blijf liefst binnen":"let op "+title.toLowerCase()};
+}
+function presence(W,H,opt={}){
   const ids=personIds(); if(!ids.length) return null;
   const uid="p"+(++PRES_N);
   const ppl=ids.map((id,i)=>{ const n=String(at(id,"friendly_name")||id.split(".")[1]).trim(); const s=st(id);
@@ -141,9 +165,11 @@ function presence(W,H){
     const parts=[["zon",fS],["batterij",fB],["net",fN]].map(([k,v])=>[k,Math.round(v/tot*100)]).filter(p=>p[1]>=5).sort((a,b)=>b[1]-a[1]);
     mix=parts.length===1||parts[0][1]>=95?"100% "+parts[0][0]:parts.slice(0,2).map(p=>p[1]+"% "+p[0]).join(" · "); }
   // ---- opbouw (virtueel canvas, daarna geschaald) ----
-  const compact = W/H < 1.6;
-  const VH = compact?700:540, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
+  const compact = W/H < 1.6, KW=knmiWarnInfo();
+  const warnH=0;
+  const VH = (compact?700:540)+warnH, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
   const s = Math.min(W/VW,H/VH), k=1/s, ox=(W-VW*s)/2;
+  const VH0=VH-warnH;
   const ground=compact?648:495, wallY=compact?335:240, roofY=compact?205:128;
   const hw=compact?460:410, hx=compact?150:Math.round(VW*.344), cx=hx+hw/2;
   const mastX=compact?62:Math.max(80,hx-300), treeX=hx-125, batX=compact?hx+hw+40:hx+hw+110, batW=compact?52:62, batH=compact?84:96;
@@ -242,12 +268,23 @@ function presence(W,H){
       away.forEach((p,i)=>{ const n=away.length, x=n===1?x0+wA*.6:x0+wA*(i+.5)/n, y=ground-avA*.95-(i%2)*avA*.3; over.push(bubble(p,x,y,avA,true)+name(esc(p.name),x,y+avA/2+3,fName)+name(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+avA/2+3+fName*1.2,fName*.85,"#ffc65c")); }); } }
   if(energyChip) over.push(`<div style="position:absolute;left:${cx}px;top:${ground-(compact?48:38)}px;transform:translate(-50%,-50%);background:rgba(255,248,235,.86);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:#3a2408"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#7a5420;font-weight:700">VERBRUIK NU</div><b style="font-size:${fVal}px;font-weight:800">${fmtW(load)}</b>${mix?` <span style="font-size:${fLab*1.15}px;color:#7a5420;font-weight:600">· ${esc(mix)}</span>`:""}</div>`);
   if(compact){ chipsC.forEach((c,i)=>over.push(c.replace(/left:[\d.]+px;top:[\d.]+px;/,`left:${VW*(2*i+1)/(2*chipsC.length)}px;top:${away.length?160:120}px;`)));
-    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${ACC[th]||"#fff"};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(themeLine(th).replace(/^./,c=>c.toUpperCase()))}</div>`); }
+    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${(KW&&KW.level)?KW.col[0]:(ACC[th]||"#fff")};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(((KW&&KW.level)?KW.line:themeLine(th)).replace(/^./,c=>c.toUpperCase()))}</div>`); }
   function chip(x,y,lab,val,col,anchor){ const tr=anchor==="left"?"translate(0,-50%)":anchor==="right"?"translate(-100%,-50%)":"translate(-50%,-50%)";
     return `<div style="position:absolute;left:${x}px;top:${y}px;transform:${tr};background:rgba(12,20,40,.62);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:${col}"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#9fb0c8;font-weight:700;text-transform:uppercase">${esc(lab)}</div><b style="font-size:${fVal}px;font-weight:800">${esc(val)}</b></div>`; }
-  const html=`<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
-    <svg class="pres-svg" width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div>`;
-  return {html, home:home.length, total:ppl.length, theme:th, line:themeLine(th), acc:ACC[th]||"var(--green)"};
+  let warnBox="", warnEdge="";
+  if(KW&&KW.level){ const [c,ink]=KW.col, fT=compact?20:Math.max(26,19*k), fX=compact?14:Math.max(16,12.5*k), fK=compact?11:Math.max(13,10*k), ic=compact?38:Math.max(54,40*k);
+    const tri=`<svg width="${ic}" height="${ic*.89}" viewBox="0 0 54 48" style="flex:none"><path d="M27 3 L51 45 H3Z" fill="${ink}" opacity=".18"/><path d="M27 3 L51 45 H3Z" fill="none" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><rect x="24.5" y="16" width="5" height="16" rx="2.5" fill="${ink}"/><circle cx="27" cy="38" r="3" fill="${ink}"/></svg>`;
+    const pos=compact?`position:relative;margin:10px 10px 0;`:`position:absolute;right:30px;top:${opt.edge===false?120:24}px;width:${Math.max(470,330*k)}px;`;
+    warnBox=`<div style="${pos}z-index:3;border-radius:20px;background:${c};color:${ink};padding:${fX}px ${fX*1.25}px;display:flex;gap:${fX}px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.35)">${tri}<div style="min-width:0">
+      <div style="font-size:${fK}px;font-weight:800;letter-spacing:.2em;opacity:.8">KNMI · CODE ${KW.name.toUpperCase()}</div>
+      <div style="font-size:${fT}px;font-weight:850;line-height:1.1;margin-top:2px">${esc(KW.title)}</div>
+      ${KW.text?`<div style="font-size:${fX}px;font-weight:600;margin-top:6px;opacity:.9;line-height:1.3;">${esc(KW.text)}</div>`:""}
+      ${KW.until?`<div style="font-size:${fK}px;font-weight:800;margin-top:8px;opacity:.75;letter-spacing:.06em;text-transform:uppercase">${esc(KW.until)}</div>`:""}</div></div>`;
+    if(opt.edge!==false) warnEdge=`<div style="position:absolute;inset:0;border:${KW.level>1?4:3}px solid ${c};border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 ${KW.level>1?50:30}px ${c}66">${KW.level>1?`<div style="position:absolute;inset:0;box-shadow:inset 0 0 40px ${c};animation:knmiPulse 2s ease-in-out infinite"></div>`:""}</div><style>@keyframes knmiPulse{0%,100%{opacity:0}50%{opacity:.7}}</style>`; }
+  else if(KW&&!compact) over.push(`<div style="position:absolute;right:40px;top:40px;padding:${fLab*.55}px ${fLab*1.2}px;border-radius:999px;background:rgba(30,60,40,.7);border:1px solid rgba(120,220,150,.5);color:#8ae69a;font-size:${fLab*1.2}px;font-weight:700;letter-spacing:.08em;white-space:nowrap">● KNMI CODE GROEN</div>`);
+  const html=`<div style="position:relative;width:${W}px">${compact?warnBox:""}<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
+    ${compact?"":warnBox}<div style="position:absolute;left:0;top:${warnH}px;width:${VW}px;height:${VH0}px"><svg class="pres-svg" width="${VW}" height="${VH0}" viewBox="0 0 ${VW} ${VH0}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div></div>${warnEdge}</div>`;
+  return {html, home:home.length, total:ppl.length, theme:th, line:(KW&&KW.level)?KW.line:themeLine(th), acc:(KW&&KW.level)?KW.col[0]:(ACC[th]||"var(--green)"), warn:KW};
 }
 const presenceTitle = pr => !pr ? "" : pr.home===pr.total ? "Iedereen thuis" : pr.home===0 ? "Niemand thuis" : pr.home+" van "+pr.total+" thuis";
 
@@ -301,7 +338,7 @@ const SCENES = [
       </div>`;
  }},
  { id:"thuis", accent:"var(--green)", skip:()=>!personIds().length, render(){
-    const pr=presence(1792,780);
+    const pr=presence(1792,780,{edge:false});
     return `<div class="kicker">Thuis${pr?" · "+esc(THEME_NAME[pr.theme]||""):""}</div>
       <div class="h">${pr?esc(presenceTitle(pr)):"Wie is er thuis?"}${pr?`, <em style="color:${pr.acc}">${esc(pr.line)}</em>`:""}</div>
       <div style="position:absolute;left:0;right:0;bottom:0">${pr?pr.html:""}</div>`;
@@ -575,7 +612,7 @@ const SCENES = [
 function fmtDur(min){ if(!isFinite(min)) return "–"; min=Math.max(0,Math.round(min)); const h=Math.floor(min/60), m=min%60; return h?h+" u "+m+" min":m+" min"; }
 
 /* ===================== scene engine ===================== */
-let idx=0, paused=false, timer=null, startedAt=0, els=[];
+let idx=0, paused=false, timer=null, startedAt=0, els=[], lastWarnKey=null, lastWarnChk=0;
 function buildScenes(){
   const box=$("#scenes"); box.innerHTML="";
   els=SCENES.map(s=>{const d=document.createElement("div"); d.className="scene"; d.style.setProperty("--accent",s.accent); box.appendChild(d); return d;});
@@ -595,6 +632,8 @@ function loop(){
   const dur=CONFIG.sceneSeconds*1000, el=(Date.now()-startedAt);
   $("#progress").style.width = paused?"0":Math.min(100,el/dur*100)+"%";
   if(!paused && el>=dur) step(1);
+  if(Date.now()-lastWarnChk>5000){ lastWarnChk=Date.now(); try{ const w=knmiWarnInfo();
+    if(w&&w.level>=2){ if(w.key!==lastWarnKey){ lastWarnKey=w.key; const t=SCENES.findIndex(x=>x.id==="thuis"); if(t>=0&&active().includes(t)&&idx!==t) show(t); } } else lastWarnKey=null; }catch(e){} }
   raf(loop);
 }
 const onKey = (e=>{
@@ -980,7 +1019,31 @@ let PRES_N=0;
 // SMIL-animaties lopen op de klok: na opnieuw tekenen gaan ze naadloos verder
 function syncAnim(el){ if(!el) return; el.querySelectorAll("svg.pres-svg").forEach(s=>{ try{ s.setCurrentTime((performance.now()/1000)%3600); }catch(e){} }); }
 const fmtW = w => w===null||w===undefined?"–":Math.abs(w)<1000?Math.round(Math.abs(w))+" W":nl(Math.abs(w)/1000,1)+" kW";
-function presence(W,H){
+/* KNMI-waarschuwing: kleur uit de weercode, details uit de waarschuwing zelf (als die er zijn) */
+const WCOL={geel:["#ffd21f","#3a2c00"],oranje:["#ff8a1e","#2a1400"],rood:["#ff3b3b","#ffffff"]};
+function knmiWarnInfo(){
+  let code=String(st(E.knmiCode)||"").toLowerCase(); try{ const q=new URLSearchParams(location.search).get("knmi"); if(q) code=q; }catch(e){}
+  const on=st(E.knmiWarn)==="on";
+  let lvl=/rood|red/.test(code)?3:/oranje|orange/.test(code)?2:/geel|yellow/.test(code)?1:0;
+  if(!lvl&&on) lvl=1;
+  const green = !lvl && ok(st(E.knmiCode));
+  if(!lvl) return green?{level:0}:null;
+  let a=(E.knmiWarn&&(typeof ent==="function"?(ent(E.knmiWarn)||{}).a:(S[E.knmiWarn]||{}).attributes))||{};
+  for(const v of Object.values(a)) if(Array.isArray(v)&&v.length&&typeof v[0]==="object"){ a={...a,...v[0]}; break; }
+  const pick=(re)=>{ for(const [k,v] of Object.entries(a)) if(re.test(k)&&v!==null&&v!==""&&typeof v!=="object") return String(v); return ""; };
+  const when=v=>{ if(!v) return ""; const d=new Date(v); if(isNaN(d)) return v; const t=new Date(), tm=new Date(t); tm.setDate(t.getDate()+1);
+    const day=d.toDateString()===t.toDateString()?"vandaag":d.toDateString()===tm.toDateString()?"morgen":DAYS[d.getDay()].toLowerCase(); return day+" "+hhmm(d); };
+  let title=pick(/^(title|titel|onderwerp|phenomenon|event|headline|name|naam|type)$/i)||pick(/title|titel|phenomenon|event|headline/i);
+  let text=pick(/^(description|omschrijving|beschrijving|text|tekst|message|bericht|waarschuwing|details?)$/i)||pick(/descr|omschr|tekst|text|message/i);
+  const from=pick(/^(start|from|van|begin|valid_from|onset|effective)/i), till=pick(/^(end|eind|until|tot|valid_until|valid_to|expires|vervalt)/i);
+  if(!text&&ok(st(E.knmiText))) text=st(E.knmiText);
+  if(!title) title="Weerwaarschuwing";
+  if(text.length>170) text=text.slice(0,167).replace(/\s+\S*$/,"")+"…";
+  const until = from&&till?"geldig "+when(from)+" – "+(when(till).split(" ").pop()):till?"geldig tot "+when(till):"";
+  const name=["","geel","oranje","rood"][lvl];
+  return {level:lvl,name,title,text,until,col:WCOL[name],key:name+"|"+title,line:lvl>=3?"blijf binnen":lvl===2?"blijf liefst binnen":"let op "+title.toLowerCase()};
+}
+function presence(W,H,opt={}){
   const ids=personIds(); if(!ids.length) return null;
   const uid="p"+(++PRES_N);
   const ppl=ids.map((id,i)=>{ const n=String(at(id,"friendly_name")||id.split(".")[1]).trim(); const s=st(id);
@@ -1004,9 +1067,11 @@ function presence(W,H){
     const parts=[["zon",fS],["batterij",fB],["net",fN]].map(([k,v])=>[k,Math.round(v/tot*100)]).filter(p=>p[1]>=5).sort((a,b)=>b[1]-a[1]);
     mix=parts.length===1||parts[0][1]>=95?"100% "+parts[0][0]:parts.slice(0,2).map(p=>p[1]+"% "+p[0]).join(" · "); }
   // ---- opbouw (virtueel canvas, daarna geschaald) ----
-  const compact = W/H < 1.6;
-  const VH = compact?700:540, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
+  const compact = W/H < 1.6, KW=knmiWarnInfo();
+  const warnH=0;
+  const VH = (compact?700:540)+warnH, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
   const s = Math.min(W/VW,H/VH), k=1/s, ox=(W-VW*s)/2;
+  const VH0=VH-warnH;
   const ground=compact?648:495, wallY=compact?335:240, roofY=compact?205:128;
   const hw=compact?460:410, hx=compact?150:Math.round(VW*.344), cx=hx+hw/2;
   const mastX=compact?62:Math.max(80,hx-300), treeX=hx-125, batX=compact?hx+hw+40:hx+hw+110, batW=compact?52:62, batH=compact?84:96;
@@ -1105,12 +1170,23 @@ function presence(W,H){
       away.forEach((p,i)=>{ const n=away.length, x=n===1?x0+wA*.6:x0+wA*(i+.5)/n, y=ground-avA*.95-(i%2)*avA*.3; over.push(bubble(p,x,y,avA,true)+name(esc(p.name),x,y+avA/2+3,fName)+name(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+avA/2+3+fName*1.2,fName*.85,"#ffc65c")); }); } }
   if(energyChip) over.push(`<div style="position:absolute;left:${cx}px;top:${ground-(compact?48:38)}px;transform:translate(-50%,-50%);background:rgba(255,248,235,.86);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:#3a2408"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#7a5420;font-weight:700">VERBRUIK NU</div><b style="font-size:${fVal}px;font-weight:800">${fmtW(load)}</b>${mix?` <span style="font-size:${fLab*1.15}px;color:#7a5420;font-weight:600">· ${esc(mix)}</span>`:""}</div>`);
   if(compact){ chipsC.forEach((c,i)=>over.push(c.replace(/left:[\d.]+px;top:[\d.]+px;/,`left:${VW*(2*i+1)/(2*chipsC.length)}px;top:${away.length?160:120}px;`)));
-    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${ACC[th]||"#fff"};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(themeLine(th).replace(/^./,c=>c.toUpperCase()))}</div>`); }
+    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${(KW&&KW.level)?KW.col[0]:(ACC[th]||"#fff")};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(((KW&&KW.level)?KW.line:themeLine(th)).replace(/^./,c=>c.toUpperCase()))}</div>`); }
   function chip(x,y,lab,val,col,anchor){ const tr=anchor==="left"?"translate(0,-50%)":anchor==="right"?"translate(-100%,-50%)":"translate(-50%,-50%)";
     return `<div style="position:absolute;left:${x}px;top:${y}px;transform:${tr};background:rgba(12,20,40,.62);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:${col}"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#9fb0c8;font-weight:700;text-transform:uppercase">${esc(lab)}</div><b style="font-size:${fVal}px;font-weight:800">${esc(val)}</b></div>`; }
-  const html=`<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
-    <svg class="pres-svg" width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div>`;
-  return {html, home:home.length, total:ppl.length, theme:th, line:themeLine(th), acc:ACC[th]||"var(--green)"};
+  let warnBox="", warnEdge="";
+  if(KW&&KW.level){ const [c,ink]=KW.col, fT=compact?20:Math.max(26,19*k), fX=compact?14:Math.max(16,12.5*k), fK=compact?11:Math.max(13,10*k), ic=compact?38:Math.max(54,40*k);
+    const tri=`<svg width="${ic}" height="${ic*.89}" viewBox="0 0 54 48" style="flex:none"><path d="M27 3 L51 45 H3Z" fill="${ink}" opacity=".18"/><path d="M27 3 L51 45 H3Z" fill="none" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><rect x="24.5" y="16" width="5" height="16" rx="2.5" fill="${ink}"/><circle cx="27" cy="38" r="3" fill="${ink}"/></svg>`;
+    const pos=compact?`position:relative;margin:10px 10px 0;`:`position:absolute;right:30px;top:${opt.edge===false?120:24}px;width:${Math.max(470,330*k)}px;`;
+    warnBox=`<div style="${pos}z-index:3;border-radius:20px;background:${c};color:${ink};padding:${fX}px ${fX*1.25}px;display:flex;gap:${fX}px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.35)">${tri}<div style="min-width:0">
+      <div style="font-size:${fK}px;font-weight:800;letter-spacing:.2em;opacity:.8">KNMI · CODE ${KW.name.toUpperCase()}</div>
+      <div style="font-size:${fT}px;font-weight:850;line-height:1.1;margin-top:2px">${esc(KW.title)}</div>
+      ${KW.text?`<div style="font-size:${fX}px;font-weight:600;margin-top:6px;opacity:.9;line-height:1.3;">${esc(KW.text)}</div>`:""}
+      ${KW.until?`<div style="font-size:${fK}px;font-weight:800;margin-top:8px;opacity:.75;letter-spacing:.06em;text-transform:uppercase">${esc(KW.until)}</div>`:""}</div></div>`;
+    if(opt.edge!==false) warnEdge=`<div style="position:absolute;inset:0;border:${KW.level>1?4:3}px solid ${c};border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 ${KW.level>1?50:30}px ${c}66">${KW.level>1?`<div style="position:absolute;inset:0;box-shadow:inset 0 0 40px ${c};animation:knmiPulse 2s ease-in-out infinite"></div>`:""}</div><style>@keyframes knmiPulse{0%,100%{opacity:0}50%{opacity:.7}}</style>`; }
+  else if(KW&&!compact) over.push(`<div style="position:absolute;right:40px;top:40px;padding:${fLab*.55}px ${fLab*1.2}px;border-radius:999px;background:rgba(30,60,40,.7);border:1px solid rgba(120,220,150,.5);color:#8ae69a;font-size:${fLab*1.2}px;font-weight:700;letter-spacing:.08em;white-space:nowrap">● KNMI CODE GROEN</div>`);
+  const html=`<div style="position:relative;width:${W}px">${compact?warnBox:""}<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
+    ${compact?"":warnBox}<div style="position:absolute;left:0;top:${warnH}px;width:${VW}px;height:${VH0}px"><svg class="pres-svg" width="${VW}" height="${VH0}" viewBox="0 0 ${VW} ${VH0}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div></div>${warnEdge}</div>`;
+  return {html, home:home.length, total:ppl.length, theme:th, line:(KW&&KW.level)?KW.line:themeLine(th), acc:(KW&&KW.level)?KW.col[0]:(ACC[th]||"var(--green)"), warn:KW};
 }
 const presenceTitle = pr => !pr ? "" : pr.home===pr.total ? "Iedereen thuis" : pr.home===0 ? "Niemand thuis" : pr.home+" van "+pr.total+" thuis";
 
@@ -1164,7 +1240,7 @@ const SCENES = [
       </div>`;
  }},
  { id:"thuis", accent:"var(--green)", skip:()=>!personIds().length, render(){
-    const pr=presence(1792,780);
+    const pr=presence(1792,780,{edge:false});
     return `<div class="kicker">Thuis${pr?" · "+esc(THEME_NAME[pr.theme]||""):""}</div>
       <div class="h">${pr?esc(presenceTitle(pr)):"Wie is er thuis?"}${pr?`, <em style="color:${pr.acc}">${esc(pr.line)}</em>`:""}</div>
       <div style="position:absolute;left:0;right:0;bottom:0">${pr?pr.html:""}</div>`;
@@ -1438,7 +1514,7 @@ const SCENES = [
 function fmtDur(min){ if(!isFinite(min)) return "–"; min=Math.max(0,Math.round(min)); const h=Math.floor(min/60), m=min%60; return h?h+" u "+m+" min":m+" min"; }
 
 /* ===================== scene engine ===================== */
-let idx=0, paused=false, timer=null, startedAt=0, els=[];
+let idx=0, paused=false, timer=null, startedAt=0, els=[], lastWarnKey=null, lastWarnChk=0;
 function buildScenes(){
   const box=$("#scenes"); box.innerHTML="";
   els=SCENES.map(s=>{const d=document.createElement("div"); d.className="scene"; d.style.setProperty("--accent",s.accent); box.appendChild(d); return d;});
@@ -1458,6 +1534,8 @@ function loop(){
   const dur=CONFIG.sceneSeconds*1000, el=(Date.now()-startedAt);
   $("#progress").style.width = paused?"0":Math.min(100,el/dur*100)+"%";
   if(!paused && el>=dur) step(1);
+  if(Date.now()-lastWarnChk>5000){ lastWarnChk=Date.now(); try{ const w=knmiWarnInfo();
+    if(w&&w.level>=2){ if(w.key!==lastWarnKey){ lastWarnKey=w.key; const t=SCENES.findIndex(x=>x.id==="thuis"); if(t>=0&&active().includes(t)&&idx!==t) show(t); } } else lastWarnKey=null; }catch(e){} }
   raf(loop);
 }
 const onKey = (e=>{

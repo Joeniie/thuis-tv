@@ -264,7 +264,31 @@ let PRES_N=0;
 // SMIL-animaties lopen op de klok: na opnieuw tekenen gaan ze naadloos verder
 function syncAnim(el){ if(!el) return; el.querySelectorAll("svg.pres-svg").forEach(s=>{ try{ s.setCurrentTime((performance.now()/1000)%3600); }catch(e){} }); }
 const fmtW = w => w===null||w===undefined?"–":Math.abs(w)<1000?Math.round(Math.abs(w))+" W":nl(Math.abs(w)/1000,1)+" kW";
-function presence(W,H){
+/* KNMI-waarschuwing: kleur uit de weercode, details uit de waarschuwing zelf (als die er zijn) */
+const WCOL={geel:["#ffd21f","#3a2c00"],oranje:["#ff8a1e","#2a1400"],rood:["#ff3b3b","#ffffff"]};
+function knmiWarnInfo(){
+  let code=String(st(E.knmiCode)||"").toLowerCase(); try{ const q=new URLSearchParams(location.search).get("knmi"); if(q) code=q; }catch(e){}
+  const on=st(E.knmiWarn)==="on";
+  let lvl=/rood|red/.test(code)?3:/oranje|orange/.test(code)?2:/geel|yellow/.test(code)?1:0;
+  if(!lvl&&on) lvl=1;
+  const green = !lvl && ok(st(E.knmiCode));
+  if(!lvl) return green?{level:0}:null;
+  let a=(E.knmiWarn&&(typeof ent==="function"?(ent(E.knmiWarn)||{}).a:(S[E.knmiWarn]||{}).attributes))||{};
+  for(const v of Object.values(a)) if(Array.isArray(v)&&v.length&&typeof v[0]==="object"){ a={...a,...v[0]}; break; }
+  const pick=(re)=>{ for(const [k,v] of Object.entries(a)) if(re.test(k)&&v!==null&&v!==""&&typeof v!=="object") return String(v); return ""; };
+  const when=v=>{ if(!v) return ""; const d=new Date(v); if(isNaN(d)) return v; const t=new Date(), tm=new Date(t); tm.setDate(t.getDate()+1);
+    const day=d.toDateString()===t.toDateString()?"vandaag":d.toDateString()===tm.toDateString()?"morgen":DAYS[d.getDay()].toLowerCase(); return day+" "+hhmm(d); };
+  let title=pick(/^(title|titel|onderwerp|phenomenon|event|headline|name|naam|type)$/i)||pick(/title|titel|phenomenon|event|headline/i);
+  let text=pick(/^(description|omschrijving|beschrijving|text|tekst|message|bericht|waarschuwing|details?)$/i)||pick(/descr|omschr|tekst|text|message/i);
+  const from=pick(/^(start|from|van|begin|valid_from|onset|effective)/i), till=pick(/^(end|eind|until|tot|valid_until|valid_to|expires|vervalt)/i);
+  if(!text&&ok(st(E.knmiText))) text=st(E.knmiText);
+  if(!title) title="Weerwaarschuwing";
+  if(text.length>170) text=text.slice(0,167).replace(/\s+\S*$/,"")+"…";
+  const until = from&&till?"geldig "+when(from)+" – "+(when(till).split(" ").pop()):till?"geldig tot "+when(till):"";
+  const name=["","geel","oranje","rood"][lvl];
+  return {level:lvl,name,title,text,until,col:WCOL[name],key:name+"|"+title,line:lvl>=3?"blijf binnen":lvl===2?"blijf liefst binnen":"let op "+title.toLowerCase()};
+}
+function presence(W,H,opt={}){
   const ids=personIds(); if(!ids.length) return null;
   const uid="p"+(++PRES_N);
   const ppl=ids.map((id,i)=>{ const n=String(at(id,"friendly_name")||id.split(".")[1]).trim(); const s=st(id);
@@ -288,9 +312,11 @@ function presence(W,H){
     const parts=[["zon",fS],["batterij",fB],["net",fN]].map(([k,v])=>[k,Math.round(v/tot*100)]).filter(p=>p[1]>=5).sort((a,b)=>b[1]-a[1]);
     mix=parts.length===1||parts[0][1]>=95?"100% "+parts[0][0]:parts.slice(0,2).map(p=>p[1]+"% "+p[0]).join(" · "); }
   // ---- opbouw (virtueel canvas, daarna geschaald) ----
-  const compact = W/H < 1.6;
-  const VH = compact?700:540, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
+  const compact = W/H < 1.6, KW=knmiWarnInfo();
+  const warnH=0;
+  const VH = (compact?700:540)+warnH, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
   const s = Math.min(W/VW,H/VH), k=1/s, ox=(W-VW*s)/2;
+  const VH0=VH-warnH;
   const ground=compact?648:495, wallY=compact?335:240, roofY=compact?205:128;
   const hw=compact?460:410, hx=compact?150:Math.round(VW*.344), cx=hx+hw/2;
   const mastX=compact?62:Math.max(80,hx-300), treeX=hx-125, batX=compact?hx+hw+40:hx+hw+110, batW=compact?52:62, batH=compact?84:96;
@@ -389,12 +415,23 @@ function presence(W,H){
       away.forEach((p,i)=>{ const n=away.length, x=n===1?x0+wA*.6:x0+wA*(i+.5)/n, y=ground-avA*.95-(i%2)*avA*.3; over.push(bubble(p,x,y,avA,true)+name(esc(p.name),x,y+avA/2+3,fName)+name(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+avA/2+3+fName*1.2,fName*.85,"#ffc65c")); }); } }
   if(energyChip) over.push(`<div style="position:absolute;left:${cx}px;top:${ground-(compact?48:38)}px;transform:translate(-50%,-50%);background:rgba(255,248,235,.86);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:#3a2408"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#7a5420;font-weight:700">VERBRUIK NU</div><b style="font-size:${fVal}px;font-weight:800">${fmtW(load)}</b>${mix?` <span style="font-size:${fLab*1.15}px;color:#7a5420;font-weight:600">· ${esc(mix)}</span>`:""}</div>`);
   if(compact){ chipsC.forEach((c,i)=>over.push(c.replace(/left:[\d.]+px;top:[\d.]+px;/,`left:${VW*(2*i+1)/(2*chipsC.length)}px;top:${away.length?160:120}px;`)));
-    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${ACC[th]||"#fff"};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(themeLine(th).replace(/^./,c=>c.toUpperCase()))}</div>`); }
+    over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${(KW&&KW.level)?KW.col[0]:(ACC[th]||"#fff")};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(((KW&&KW.level)?KW.line:themeLine(th)).replace(/^./,c=>c.toUpperCase()))}</div>`); }
   function chip(x,y,lab,val,col,anchor){ const tr=anchor==="left"?"translate(0,-50%)":anchor==="right"?"translate(-100%,-50%)":"translate(-50%,-50%)";
     return `<div style="position:absolute;left:${x}px;top:${y}px;transform:${tr};background:rgba(12,20,40,.62);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:${col}"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#9fb0c8;font-weight:700;text-transform:uppercase">${esc(lab)}</div><b style="font-size:${fVal}px;font-weight:800">${esc(val)}</b></div>`; }
-  const html=`<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
-    <svg class="pres-svg" width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div>`;
-  return {html, home:home.length, total:ppl.length, theme:th, line:themeLine(th), acc:ACC[th]||"var(--green)"};
+  let warnBox="", warnEdge="";
+  if(KW&&KW.level){ const [c,ink]=KW.col, fT=compact?20:Math.max(26,19*k), fX=compact?14:Math.max(16,12.5*k), fK=compact?11:Math.max(13,10*k), ic=compact?38:Math.max(54,40*k);
+    const tri=`<svg width="${ic}" height="${ic*.89}" viewBox="0 0 54 48" style="flex:none"><path d="M27 3 L51 45 H3Z" fill="${ink}" opacity=".18"/><path d="M27 3 L51 45 H3Z" fill="none" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><rect x="24.5" y="16" width="5" height="16" rx="2.5" fill="${ink}"/><circle cx="27" cy="38" r="3" fill="${ink}"/></svg>`;
+    const pos=compact?`position:relative;margin:10px 10px 0;`:`position:absolute;right:30px;top:${opt.edge===false?120:24}px;width:${Math.max(470,330*k)}px;`;
+    warnBox=`<div style="${pos}z-index:3;border-radius:20px;background:${c};color:${ink};padding:${fX}px ${fX*1.25}px;display:flex;gap:${fX}px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.35)">${tri}<div style="min-width:0">
+      <div style="font-size:${fK}px;font-weight:800;letter-spacing:.2em;opacity:.8">KNMI · CODE ${KW.name.toUpperCase()}</div>
+      <div style="font-size:${fT}px;font-weight:850;line-height:1.1;margin-top:2px">${esc(KW.title)}</div>
+      ${KW.text?`<div style="font-size:${fX}px;font-weight:600;margin-top:6px;opacity:.9;line-height:1.3;">${esc(KW.text)}</div>`:""}
+      ${KW.until?`<div style="font-size:${fK}px;font-weight:800;margin-top:8px;opacity:.75;letter-spacing:.06em;text-transform:uppercase">${esc(KW.until)}</div>`:""}</div></div>`;
+    if(opt.edge!==false) warnEdge=`<div style="position:absolute;inset:0;border:${KW.level>1?4:3}px solid ${c};border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 ${KW.level>1?50:30}px ${c}66">${KW.level>1?`<div style="position:absolute;inset:0;box-shadow:inset 0 0 40px ${c};animation:knmiPulse 2s ease-in-out infinite"></div>`:""}</div><style>@keyframes knmiPulse{0%,100%{opacity:0}50%{opacity:.7}}</style>`; }
+  else if(KW&&!compact) over.push(`<div style="position:absolute;right:40px;top:40px;padding:${fLab*.55}px ${fLab*1.2}px;border-radius:999px;background:rgba(30,60,40,.7);border:1px solid rgba(120,220,150,.5);color:#8ae69a;font-size:${fLab*1.2}px;font-weight:700;letter-spacing:.08em;white-space:nowrap">● KNMI CODE GROEN</div>`);
+  const html=`<div style="position:relative;width:${W}px">${compact?warnBox:""}<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:${ox}px;top:${H-VH*s}px;width:${VW}px;height:${VH}px;transform:scale(${s});transform-origin:0 0">
+    ${compact?"":warnBox}<div style="position:absolute;left:0;top:${warnH}px;width:${VW}px;height:${VH0}px"><svg class="pres-svg" width="${VW}" height="${VH0}" viewBox="0 0 ${VW} ${VH0}" style="position:absolute;left:0;top:0;overflow:visible">${svg.join("")}</svg>${over.join("")}</div></div></div>${warnEdge}</div>`;
+  return {html, home:home.length, total:ppl.length, theme:th, line:(KW&&KW.level)?KW.line:themeLine(th), acc:(KW&&KW.level)?KW.col[0]:(ACC[th]||"var(--green)"), warn:KW};
 }
 const presenceTitle = pr => !pr ? "" : pr.home===pr.total ? "Iedereen thuis" : pr.home===0 ? "Niemand thuis" : pr.home+" van "+pr.total+" thuis";
 
@@ -448,7 +485,7 @@ const SCENES = [
       </div>`;
  }},
  { id:"thuis", accent:"var(--green)", skip:()=>!personIds().length, render(){
-    const pr=presence(1792,780);
+    const pr=presence(1792,780,{edge:false});
     return `<div class="kicker">Thuis${pr?" · "+esc(THEME_NAME[pr.theme]||""):""}</div>
       <div class="h">${pr?esc(presenceTitle(pr)):"Wie is er thuis?"}${pr?`, <em style="color:${pr.acc}">${esc(pr.line)}</em>`:""}</div>
       <div style="position:absolute;left:0;right:0;bottom:0">${pr?pr.html:""}</div>`;
@@ -722,7 +759,7 @@ const SCENES = [
 function fmtDur(min){ if(!isFinite(min)) return "–"; min=Math.max(0,Math.round(min)); const h=Math.floor(min/60), m=min%60; return h?h+" u "+m+" min":m+" min"; }
 
 /* ===================== scene engine ===================== */
-let idx=0, paused=false, timer=null, startedAt=0, els=[];
+let idx=0, paused=false, timer=null, startedAt=0, els=[], lastWarnKey=null, lastWarnChk=0;
 function buildScenes(){
   const box=$("#scenes"); box.innerHTML="";
   els=SCENES.map(s=>{const d=document.createElement("div"); d.className="scene"; d.style.setProperty("--accent",s.accent); box.appendChild(d); return d;});
@@ -742,6 +779,8 @@ function loop(){
   const dur=CONFIG.sceneSeconds*1000, el=(Date.now()-startedAt);
   $("#progress").style.width = paused?"0":Math.min(100,el/dur*100)+"%";
   if(!paused && el>=dur) step(1);
+  if(Date.now()-lastWarnChk>5000){ lastWarnChk=Date.now(); try{ const w=knmiWarnInfo();
+    if(w&&w.level>=2){ if(w.key!==lastWarnKey){ lastWarnKey=w.key; const t=SCENES.findIndex(x=>x.id==="thuis"); if(t>=0&&active().includes(t)&&idx!==t) show(t); } } else lastWarnKey=null; }catch(e){} }
   requestAnimationFrame(loop);
 }
 document.addEventListener("keydown",e=>{
