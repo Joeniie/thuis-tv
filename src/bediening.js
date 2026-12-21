@@ -169,21 +169,28 @@ const camUrl = (id,fresh) => { const p=at(id,"entity_picture"); return p ? (hass
 // live beeld: MJPEG via Home Assistant (werkt overal, ook op iPhone)
 const camLive = id => { const tk=at(id,"access_token"); const u="/api/camera_proxy_stream/"+id+(tk?"?token="+tk:""); return hass&&hass.hassUrl?hass.hassUrl(u):u; };
 function openCam(id){ camId=id; const o=$("#overlay"); o.classList.add("on"); clearInterval(camTimer);
-  const mine=(O.rtspCameraIds||[]).includes(id), Stream=customElements.get("ha-camera-stream");
-  o.innerHTML=`<div class="camwrap"><img class="still" alt="" src="${esc(camUrl(id,true))}"><div class="livebadge">● LIVE</div></div><button class="btn close" data-act="closecam">Sluiten</button>`;
-  const wrap=o.querySelector(".camwrap"), still=o.querySelector(".still");
-  const useMjpeg=()=>{ const live=new Image(); live.alt=""; live.className="live"; live.onload=()=>{ still.remove(); wrap.classList.add("on"); }; live.onerror=()=>{ live.remove(); camTimer=setInterval(()=>{ still.src=camUrl(id,true); },2000); }; live.src=camLive(id); wrap.prepend(live); };
-  if(!mine && Stream && hass && hass.states[id]){ try{
-    const el=document.createElement("ha-camera-stream"); el.hass=hass; el.stateObj=hass.states[id]; el.muted=true; el.controls=false; el.allowExoPlayer=false; el.className="live"; el.style.cssText="position:absolute;inset:0;opacity:0;transition:opacity .3s";
-    wrap.appendChild(el);
-    const find=(n)=>{ if(!n) return null; const r=n.shadowRoot||n; const v=r.querySelector&&r.querySelector("video,img"); if(v) return v; for(const ch of (r.querySelectorAll?r.querySelectorAll("*"):[])) if(ch.shadowRoot){ const f=find(ch); if(f) return f; } return null; };
-    const t0=Date.now(), chk=setInterval(()=>{ if(camId!==id){ clearInterval(chk); return; } const v=find(el);
-      if(v&&((v.tagName==="VIDEO"&&v.readyState>=2)||(v.tagName==="IMG"&&v.naturalWidth))){ clearInterval(chk); el.style.opacity="1"; wrap.classList.add("on"); }
-      else if(Date.now()-t0>8000){ clearInterval(chk); el.remove(); useMjpeg(); } },300);
-    return; }catch(e){} }
-  useMjpeg();
+  o.innerHTML=`<div class="camwrap"><img class="still" alt="" src="${esc(camUrl(id,true))}"><div class="livebadge">● LIVE</div><div class="camstat">live beeld laden…</div></div><button class="btn close" data-act="closecam">Sluiten</button>`;
+  const wrap=o.querySelector(".camwrap"), stat=o.querySelector(".camstat"), still=o.querySelector(".still");
+  const alive=()=>camId===id&&wrap.isConnected;
+  const shown=()=>{ wrap.classList.add("on"); stat.remove(); };
+  const snapshots=()=>{ if(!alive()) return; stat.textContent="geen live beeld · foto elke 2 s"; camTimer=setInterval(()=>{ if(alive()) still.src=camUrl(id,true); },2000); };
+  // 2) MJPEG via Home Assistant
+  const mjpeg=()=>{ if(!alive()) return; const live=new Image(); live.alt=""; live.className="live"; wrap.appendChild(live); live.src=camLive(id);
+    const t0=Date.now(), chk=setInterval(()=>{ if(!alive()){ clearInterval(chk); return; }
+      if(live.naturalWidth>0){ clearInterval(chk); shown(); } else if(Date.now()-t0>10000){ clearInterval(chk); live.remove(); snapshots(); } },250); };
+  // 1) echte videostream (HLS) waar de browser dat zelf kan (iPhone, iPad, Safari)
+  const v=document.createElement("video"), feat=at(id,"supported_features")||0;
+  if((feat&2) && v.canPlayType("application/vnd.apple.mpegurl") && hass && hass.callWS){
+    hass.callWS({type:"camera/stream",entity_id:id}).then(r=>{ if(!alive()) return;
+      v.className="live"; v.muted=true; v.autoplay=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted","");
+      wrap.appendChild(v); v.src=hass.hassUrl?hass.hassUrl(r.url):r.url;
+      let done=false; const ok=()=>{ if(!done&&alive()){ done=true; shown(); } };
+      v.addEventListener("playing",ok); v.addEventListener("loadeddata",ok); v.play&&v.play().catch(()=>{});
+      setTimeout(()=>{ if(!done&&alive()){ done=true; v.remove(); mjpeg(); } },12000);
+    }).catch(()=>mjpeg());
+  } else mjpeg();
 }
-function closeCam(){ camId=null; clearInterval(camTimer); const o=$("#overlay"); o.innerHTML=""; o.classList.remove("on"); }   // leegmaken = stream stoppen
+function closeCam(){ camId=null; clearInterval(camTimer); const o=$("#overlay"); o.querySelectorAll("video").forEach(v=>{ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }); o.querySelectorAll("img.live").forEach(i=>i.src=""); o.innerHTML=""; o.classList.remove("on"); }   // leegmaken = stream stoppen
 
 /* ---------- pagina's ---------- */
 const card = (title, body, extra="", style="") => `<div class="card" style="${style}"><h3>${title}<span class="spacer"></span>${extra}</h3>${body}</div>`;

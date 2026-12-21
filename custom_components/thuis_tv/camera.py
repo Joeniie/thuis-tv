@@ -88,7 +88,7 @@ class RtspCamera(Camera):
 
         manager = get_ffmpeg_manager(self.hass)
         stream = CameraMjpeg(manager.binary)
-        await stream.open_camera(self._ffmpeg_input(), extra_cmd="-q:v 5 -r 10 -vf scale='min(1280,iw)':-2")
+        await stream.open_camera(self._ffmpeg_input(), extra_cmd="-q:v 5 -r 10")
         try:
             reader = await stream.get_reader()
             return await async_aiohttp_proxy_stream(self.hass, request, reader, manager.ffmpeg_stream_content_type)
