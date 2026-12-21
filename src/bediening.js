@@ -430,7 +430,7 @@ function startB(){
     if(demo){ toast("Instellingen (demo)"); return; }
     history.pushState(null,"","/config/integrations/integration/thuis_tv"); window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:false}})); }); }
   const t2=root.querySelector("#brand .t2"); if(t2) t2.innerHTML="<span class=hn>HOME ASSISTANT · </span>v"+THUIS_TV_VERSION;
-  const logo=root.querySelector("#brand .logo"); if(logo){ logo.style.cursor="pointer"; logo.title="Menu"; logo.addEventListener("click",ev=>{ ev.stopPropagation(); root.host.dispatchEvent(new CustomEvent("thuis-menu")); root.host.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true})); }); }
+  const logo=root.querySelector("#brand .logo"); if(logo){ logo.style.cursor="pointer"; logo.title="Menu"; logo.addEventListener("click",ev=>{ ev.stopPropagation(); root.host.dispatchEvent(new CustomEvent("thuis-menu")); }); }
   $("#brandName").textContent=CONFIG.houseName;
   fitB(); tickClock(); renderTabs();
   if(demoMode){ loadDemo(); $("#live").classList.add("off"); }

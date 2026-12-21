@@ -91,9 +91,9 @@ class ThuisBaseCard extends HTMLElement {
     const el=this._portal; if(!el) return;
     // linkerrand = breedte van een vast gedockte zijbalk (iPad/computer); gemeten aan de plaatshouder
     let left=0; if(innerWidth>=870){ left=Math.max(0,Math.round(this.getBoundingClientRect().left)); }
-    Object.assign(el.style,{position:"fixed",top:"0px",left:left+"px",right:"0px",bottom:"0px",width:"auto",height:"auto",zIndex:"2147483000",display:"block",background:"#0b1622",isolation:"isolate"});
+    Object.assign(el.style,{position:"fixed",top:"0px",left:left+"px",right:"0px",bottom:"0px",width:"auto",height:"auto",zIndex:this._menuWatch?"0":"2147483000",display:"block",background:"#0b1622",isolation:"isolate"});
   }
-  _teardown(){ if(this._engine) this._engine.stop(); this._engine=null; if(this._portal){ this._portal.remove(); this._portal=null; } if(this._ro) this._ro.disconnect(); this._ro=null; }
+  _teardown(){ clearInterval(this._menuWatch); if(this._engine) this._engine.stop(); this._engine=null; if(this._portal){ this._portal.remove(); this._portal=null; } if(this._ro) this._ro.disconnect(); this._ro=null; }
   _restart(){ this._teardown(); this._boot(); }
   async _boot(){
     if(this._booting) return; this._booting=true;
@@ -115,7 +115,7 @@ class ThuisBaseCard extends HTMLElement {
       this._portal=document.createElement("div"); this._portal.className="thuis-tv-portal";
       document.body.appendChild(this._portal);
       root=this._portal.attachShadow({mode:"open"});
-      this._portal.addEventListener("thuis-menu",()=>this._toggleMenu());
+      this._portal.addEventListener("thuis-menu",()=>this._openHaMenu());
     } else {
       this.style.removeProperty("height");
       root=this.shadowRoot;
@@ -133,7 +133,22 @@ class ThuisBaseCard extends HTMLElement {
     this._ro=new ResizeObserver(()=>{ this._placeFixed(); this._engine&&this._engine.fit(); }); this._ro.observe(this);
     this._booting=false;
   }
-  // Eigen menu (de HA-zijbalk ligt onder het volledige scherm): dashboards en instellingen
+  // Het gewone menu (zijbalk) van Home Assistant openen. Het dashboard zakt zolang even onder het menu.
+  _haDrawer(){ try{ const main=document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main"); return main?.shadowRoot?.querySelector("ha-drawer")||null; }catch(e){ return null; } }
+  _openHaMenu(){
+    const drawer=this._haDrawer();
+    if(!drawer){ this._toggleMenu(); return; }   // onbekende HA-opbouw: eigen menu als reserve
+    // vanaf de kaart zelf (die in de HA-pagina staat), zodat het event bij HA aankomt
+    this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true}));
+    [60,300,650].forEach(t=>setTimeout(()=>{ this._placeFixed(); this._engine&&this._engine.fit(); },t));   // gedockte zijbalk in/uitgeklapt
+    setTimeout(()=>{
+      if(!drawer.open||!this._portal) return;      // gedockte zijbalk: niets af te dekken
+      this._portal.style.zIndex="0";               // modaal menu (telefoon/iPad staand): dashboard eronder
+      clearInterval(this._menuWatch);
+      this._menuWatch=setInterval(()=>{ if(!drawer.open||!this._portal){ clearInterval(this._menuWatch); this._menuWatch=null; this._placeFixed(); } },250);
+    },120);
+  }
+  // Eigen menu (reserve als de HA-zijbalk niet te vinden is): dashboards en instellingen
   _toggleMenu(){
     const root=this._root; if(!root) return;
     const old=root.querySelector(".thuis-menu"); if(old){ old.remove(); return; }
