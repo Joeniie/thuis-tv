@@ -90,6 +90,7 @@
               "airco": "Airco (climate)",
               "radiators": "Radiatoren",
               "heat_advice": "Advies warmtebron",
+              "heat_override": "Eigen keuze (schema en advies negeren)",
               "heat_pellet": "Warmteprijs pellet",
               "heat_airco": "Warmteprijs airco",
               "cop": "COP airco",

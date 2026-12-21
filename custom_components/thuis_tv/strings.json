@@ -90,6 +90,7 @@
               "airco": "Air conditioner (climate)",
               "radiators": "Radiators",
               "heat_advice": "Recommended heat source",
+              "heat_override": "Own choice (ignore schedule and advice)",
               "heat_pellet": "Pellet heat price",
               "heat_airco": "Air conditioner heat price",
               "cop": "Air conditioner COP",
