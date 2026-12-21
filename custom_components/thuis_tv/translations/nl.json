@@ -220,6 +220,19 @@
           "description": "Leeg = apparaat uit de opties"
         }
       }
+    },
+    "knmi_test": {
+      "name": "KNMI-testmelding sturen",
+      "description": "Stuurt een testmelding naar de ingestelde ontvangers.",
+      "fields": {
+        "code": {
+          "name": "Code",
+          "description": "Welke kleurcode je wilt testen"
+        }
+      }
     }
+  },
+  "entity": {
+    "button": {}
   }
 }

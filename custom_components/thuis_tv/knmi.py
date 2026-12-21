@@ -159,7 +159,18 @@ class KnmiNotifier:
         await self._store.async_save(self._state)
         await self.async_send(title, message, level)
 
-    async def async_send(self, title: str, message: str, level: int) -> None:
+    async def async_test(self, code: str = "oranje") -> int:
+        """Stuur een testmelding (ook als de meldingen uit staan). Geeft het aantal ontvangers terug."""
+        level = NAMES.index(code) if code in NAMES else 2
+        cur = self.current()
+        details = cur[1] if cur and cur[0] else {"title": "Zware windstoten", "text": "Windstoten van 90–100 km/u. Zet tuinmeubels en kliko's vast.", "until": "Geldig vandaag 14:00 – 21:00."}
+        if level == 0:
+            title, message = build_message(0, 2, details, details["title"])
+        else:
+            title, message = build_message(level, 0, details, "")
+        return await self.async_send("🧪 TEST · " + title, message + "\n(Dit is een testmelding van Thuis TV.)", level)
+
+    async def async_send(self, title: str, message: str, level: int) -> int:
         data: dict[str, Any] = {
             "url": f"/{CONTROL_URL_PATH}/{CONTROL_VIEW_PATH}",
             "clickAction": f"/{CONTROL_URL_PATH}/{CONTROL_VIEW_PATH}",
@@ -170,7 +181,11 @@ class KnmiNotifier:
             data["push"] = {"interruption-level": "time-sensitive"}
             data["ttl"] = 0
             data["priority"] = "high"
-        for target in self.opts.get("knmi_notify_targets") or []:
+        sent = 0
+        targets = self.opts.get("knmi_notify_targets") or []
+        if not targets:
+            _LOGGER.warning("Thuis TV: geen ontvangers ingesteld voor KNMI-meldingen")
+        for target in targets:
             svc = str(target).strip()
             if svc.startswith("notify."):
                 svc = svc[len("notify."):]
@@ -179,5 +194,7 @@ class KnmiNotifier:
                 continue
             try:
                 await self.hass.services.async_call("notify", svc, {"title": title, "message": message, "data": data}, blocking=True)
+                sent += 1
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Thuis TV: melding naar notify.%s mislukt", svc)
+        return sent

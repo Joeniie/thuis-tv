@@ -285,3 +285,20 @@ def test_knmi_details():
     assert d["title"] == "Gladheid" and d["text"] == "Glad."
     t, m = build_message(1, 0, d, "")
     assert t == "🟡 KNMI code geel: Gladheid" and m == "Glad."
+
+
+async def test_knmi_test_message(hass: HomeAssistant):
+    j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    n = async_mock_service(hass, "notify", "mobile_app_iphone_van_natalia")
+    opts = default_options(); opts["weer"]["knmi_notify"] = False   # test werkt ook als het uit staat
+    await _setup(hass, opts)
+    await hass.services.async_call(DOMAIN, "knmi_test", {"code": "rood"}, blocking=True)
+    assert len(j) == 1 and len(n) == 1
+    assert j[0].data["title"].startswith("🧪 TEST · 🔴 KNMI code rood")
+    assert "testmelding" in j[0].data["message"]
+    btn = [s for s in hass.states.async_entity_ids("button")]
+    assert btn
+    await hass.services.async_call("button", "press", {"entity_id": btn[0]}, blocking=True)
+    assert len(j) == 2 and "oranje" in j[1].data["title"]
+    await hass.services.async_call(DOMAIN, "knmi_test", {"code": "groen"}, blocking=True)
+    assert "groen" in j[2].data["title"]

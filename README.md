@@ -67,6 +67,8 @@ Bij een nieuwe KNMI-waarschuwing (code geel, oranje of rood) stuurt Thuis TV een
 
 Instellen onder **Instellingen → Weer**: aan/uit, naar wie (`notify.`-diensten, meerdere mogelijk) en welke KNMI-entiteiten gebruikt worden (weercode, waarschuwing, weersverwachting). Heb je al een eigen KNMI-automatisering, zet die dan uit om dubbele meldingen te voorkomen.
 
+**Testen:** druk op de knop `button.knmi_testmelding` (stuurt een voorbeeld van code oranje), of gebruik de actie `thuis_tv.knmi_test` en kies een code (groen, geel, oranje, rood). Een testmelding gaat altijd naar de ingestelde ontvangers, ook als de meldingen uit staan.
+
 ## RTSP-camera's
 
 Camera's die alleen een RTSP-link hebben, voeg je toe onder **Instellingen → Bediening → RTSP-camera's**, één per regel:

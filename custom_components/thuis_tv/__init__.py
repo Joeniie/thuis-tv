@@ -39,7 +39,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS = ["camera"]
+PLATFORMS = ["button", "camera"]
 SERVICE_CAST = "cast"
 SERVICE_STOP = "stop"
 SERVICE_SCHEMA = vol.Schema({vol.Optional(ATTR_ENTITY_ID): cv.entity_id})
@@ -69,6 +69,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     hass.services.async_register(DOMAIN, SERVICE_CAST, _cast, schema=SERVICE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_STOP, _stop, schema=SERVICE_SCHEMA)
+
+    async def _knmi_test(call: ServiceCall) -> None:
+        knmi = hass.data.get(DOMAIN, {}).get("knmi")
+        if knmi:
+            await knmi.async_test(call.data.get("code", "oranje"))
+
+    hass.services.async_register(
+        DOMAIN, "knmi_test", _knmi_test, schema=vol.Schema({vol.Optional("code", default="oranje"): vol.In(["groen", "geel", "oranje", "rood"])})
+    )
     return True
 
 

@@ -220,6 +220,19 @@
           "description": "Empty = device from options"
         }
       }
+    },
+    "knmi_test": {
+      "name": "Send KNMI test notification",
+      "description": "Sends a test notification to the configured recipients.",
+      "fields": {
+        "code": {
+          "name": "Code",
+          "description": "Which colour code to test"
+        }
+      }
     }
+  },
+  "entity": {
+    "button": {}
   }
 }

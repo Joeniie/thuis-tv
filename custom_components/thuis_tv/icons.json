@@ -1,6 +1,13 @@
 {
   "services": {
-    "cast": { "service": "mdi:cast" },
-    "stop": { "service": "mdi:cast-off" }
+    "cast": {
+      "service": "mdi:cast"
+    },
+    "stop": {
+      "service": "mdi:cast-off"
+    },
+    "knmi_test": {
+      "service": "mdi:message-alert-outline"
+    }
   }
 }

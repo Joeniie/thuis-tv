@@ -12,3 +12,15 @@ stop:
       selector:
         entity:
           domain: media_player
+knmi_test:
+  fields:
+    code:
+      required: false
+      default: oranje
+      selector:
+        select:
+          options:
+            - groen
+            - geel
+            - oranje
+            - rood
