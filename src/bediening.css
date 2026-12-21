@@ -117,3 +117,6 @@
 .m .sub{font-size:19px !important}
 
 
+
+/* lange teksten mogen een kolom nooit breder maken dan het scherm */
+.cols>*,.grid>*,.card{min-width:0}
