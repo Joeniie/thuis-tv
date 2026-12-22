@@ -90,6 +90,7 @@
               "pellet": "Pellet stove (climate)",
               "pellet_status": "Pellet stove status",
               "pellet_power": "Pellet stove power level",
+              "pellet_show_power": "Show stove power level",
               "airco": "Air conditioner (climate)",
               "radiators": "Radiators",
               "heat_advice": "Recommended heat source",

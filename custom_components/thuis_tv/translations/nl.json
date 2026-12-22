@@ -90,6 +90,7 @@
               "pellet": "Pelletkachel (climate)",
               "pellet_status": "Status pelletkachel",
               "pellet_power": "Stand pelletkachel",
+              "pellet_show_power": "Stand pelletkachel tonen",
               "airco": "Airco (climate)",
               "radiators": "Radiatoren",
               "heat_advice": "Advies warmtebron",
