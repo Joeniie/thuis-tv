@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.7.5"
+VERSION = "0.7.6"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -72,6 +72,9 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("beveiliging", "lights_on", "entity", "sensor.verlichting_status"),
     ("beveiliging", "vacation", "entity", "input_boolean.vakantie_modus"),
     ("beveiliging", "persons", "entities", []),
+    ("beveiliging", "attention_notify", "bool", True),
+    ("beveiliging", "attention_notify_targets", "notify", ["notify.mobile_app_iphone_van_jeroen", "notify.mobile_app_iphone_van_natalia"]),
+    ("beveiliging", "attention_delay", "number:1:240:1", 10),
     # Klimaat
     ("klimaat", "temp_in", "entity", "sensor.pelletkachel_air_temperature"),
     ("klimaat", "temp_out", "entity", "sensor.knmi_temperatuur"),

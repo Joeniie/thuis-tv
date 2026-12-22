@@ -61,6 +61,12 @@ De polder volgt de zon (dag, schemering, nacht met sterren) en de bewolking. Daa
 
 Vooraf bekijken kan door `?fx=` achter de URL te zetten, bijvoorbeeld `?fx=oudnieuw`. Mogelijke waarden: `rain`, `pouring`, `snow`, `fog`, `storm`, `kerst`, `oudnieuw` en `koningsdag`, ook gecombineerd met komma's.
 
+## Aandacht-meldingen
+
+Wat op het Overzicht onder **Aandacht** staat, kan ook als melding komen: voordeur niet op slot, deuren of ramen open, lampen of verwarming aan terwijl niemand thuis is, thuisbatterij of camera niet bereikbaar, en direct bij alarm of een storing van de pelletkachel. Een punt wordt pas gemeld als het een tijdje speelt (standaard 10 minuten, batterij/camera 30 minuten) en één keer; is het opgelost, dan verdwijnt de melding vanzelf van je telefoon. Waar het kan staat er een knop in de melding (**Op slot doen**, **Alles uit**, **Uitzetten**). Tik op de melding om naar Aandacht te gaan.
+
+Instellen onder **Instellingen → Beveiliging**: aan/uit, naar wie en hoe lang eerst wachten.
+
 ## KNMI-meldingen
 
 Bij een nieuwe KNMI-waarschuwing (code geel, oranje of rood) stuurt Thuis TV een melding met de code, waar het om gaat, de uitleg en hoe lang het geldt; bij oranje en rood als *tijdgevoelige* melding. Wordt de code hoger of lager, dan komt er een nieuwe melding; is het weer groen, dan ook. Dezelfde waarschuwing wordt niet herhaald, ook niet na een herstart. Tik op de melding om Thuis Bediening te openen.

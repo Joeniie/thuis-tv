@@ -114,7 +114,7 @@ class ThuisTvOptionsFlow(OptionsFlow):
             return self.async_create_entry(data={**user_input, "_keys": [k for _s, k, _k, _d in OPTIONS], "_scenes": list(SCENES)})
         values = flatten(dict(self.config_entry.options))
         notify = sorted(f"notify.{s}" for s in self.hass.services.async_services().get("notify", {}) if s not in ("send_message", "persistent_notification"))
-        for t in values.get("knmi_notify_targets") or []:
+        for t in [*(values.get("knmi_notify_targets") or []), *(values.get("attention_notify_targets") or [])]:
             if t not in notify:
                 notify.append(t)
         return self.async_show_form(step_id="init", data_schema=_build_schema(values, notify))

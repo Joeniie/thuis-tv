@@ -75,6 +75,9 @@
               "doors_open": "Aantal open deuren",
               "lights_on": "Aantal lampen aan",
               "vacation": "Vakantiemodus",
+              "attention_notify": "Melding sturen bij punten die aandacht verdienen",
+              "attention_notify_targets": "Melding sturen naar",
+              "attention_delay": "Eerst zo lang wachten (minuten)",
               "persons": "Personen voor begroeting"
             }
           },

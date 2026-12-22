@@ -75,6 +75,9 @@
               "doors_open": "Open doors count",
               "lights_on": "Lights on count",
               "vacation": "Vacation mode",
+              "attention_notify": "Send a notification for things that need attention",
+              "attention_notify_targets": "Notify",
+              "attention_delay": "Wait before notifying (minutes)",
               "persons": "People for the greeting"
             }
           },

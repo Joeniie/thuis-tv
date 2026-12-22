@@ -120,3 +120,4 @@
 
 /* lange teksten mogen een kolom nooit breder maken dan het scherm */
 .cols>*,.grid>*,.card{min-width:0}
+#aandacht.flash .card,#aandacht.card.flash{box-shadow:0 0 0 3px rgba(255,198,92,.8);transition:box-shadow .4s}

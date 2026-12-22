@@ -311,3 +311,57 @@ async def test_knmi_images_public(hass: HomeAssistant, hass_client_no_auth):
     for n in ("groen", "geel", "oranje", "rood"):
         r = await client.get(f"/thuis_tv/knmi-{n}.png")
         assert r.status == 200 and r.headers["Content-Type"] == "image/png"
+
+
+async def test_attention_notify(hass: HomeAssistant):
+    from datetime import timedelta
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    async_mock_service(hass, "notify", "mobile_app_iphone_van_natalia")
+    locks = async_mock_service(hass, "lock", "lock")
+    lights_off = async_mock_service(hass, "light", "turn_off")
+    hass.states.async_set("person.jeroen", "home")
+    hass.states.async_set("lock.voordeur", "locked")
+    await _setup(hass)
+    att = hass.data[DOMAIN]["attention"]
+    await att.async_evaluate()
+    assert not [c for c in j if c.data.get("title")]
+
+    hass.states.async_set("lock.voordeur", "unlocked")
+    await hass.async_block_till_done()
+    await att.async_evaluate()
+    assert not [c for c in j if c.data.get("title")]          # nog geen 10 minuten
+    att._first["lock"] = dt_util.utcnow() - timedelta(minutes=11)
+    await att.async_evaluate()
+    sent = [c for c in j if c.data.get("title")]
+    assert len(sent) == 1 and sent[0].data["title"] == "🔓 Voordeur niet op slot"
+    d = sent[0].data["data"]
+    assert d["url"].endswith("?aandacht=1") and d["actions"][0]["action"] == "THUISTV_LOCK"
+    await att.async_evaluate()
+    assert len([c for c in j if c.data.get("title")]) == 1     # geen herhaling
+
+    hass.bus.async_fire("mobile_app_notification_action", {"action": "THUISTV_LOCK"})
+    await hass.async_block_till_done()
+    assert locks and locks[0].data["entity_id"] == "lock.voordeur"
+
+    hass.states.async_set("lock.voordeur", "locked")
+    await att.async_evaluate()
+    assert j[-1].data["message"] == "clear_notification"          # opgelost: weg van het scherm
+
+    # iedereen weg, lamp aan
+    hass.states.async_set("person.jeroen", "not_home")
+    hass.states.async_set("light.keuken", "on", {"friendly_name": "Keuken"})
+    await att.async_evaluate()
+    att._first["lights_away"] = dt_util.utcnow() - timedelta(minutes=11)
+    await att.async_evaluate()
+    assert j[-1].data["title"] == "💡 1 lamp aan, niemand thuis"
+    hass.bus.async_fire("mobile_app_notification_action", {"action": "THUISTV_LIGHTS_OFF"})
+    await hass.async_block_till_done()
+    assert lights_off and lights_off[0].data["entity_id"] == ["light.keuken"]
+
+    # alarm: direct, tijdgevoelig
+    hass.states.async_set("alarm_control_panel.thuis_security_mode", "triggered")
+    await att.async_evaluate()
+    assert j[-1].data["title"] == "🚨 Alarm gaat af" and j[-1].data["data"]["push"]["interruption-level"] == "time-sensitive"

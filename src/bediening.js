@@ -223,11 +223,11 @@ function attentionItems(){
 }
 function attentionCard(){
   const items=attentionItems().filter(i=>!i.knmi);   // KNMI staat al groot bij het huisje
-  if(!items.length) return `<div class="card" style="margin-top:18px;display:flex;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px"><span style="width:34px;height:34px;border-radius:50%;background:rgba(127,224,168,.18);color:var(--green);display:grid;place-items:center;font-weight:900">✓</span><div style="font-size:17px;font-weight:600;color:var(--green)">Niets dat aandacht nodig heeft</div></div>`;
+  if(!items.length) return `<div id="aandacht" class="card" style="margin-top:18px;display:flex;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px"><span style="width:34px;height:34px;border-radius:50%;background:rgba(127,224,168,.18);color:var(--green);display:grid;place-items:center;font-weight:900">✓</span><div style="font-size:17px;font-weight:600;color:var(--green)">Niets dat aandacht nodig heeft</div></div>`;
   const col=l=>["","#ffd21f","#ff8a1e","#ff3b3b"][l];
   const btn=f=>!f?"":f.act==="tab"?`<button class="btn small" data-act="tab" data-tab="${f.tab}">${esc(f.label)} ›</button>`:f.act==="lock"?`<button class="btn small" data-act="lock" data-id="${esc(f.id)}">${esc(f.label)}</button>`:`<button class="btn small" data-act="call" data-svc="${f.svc}" data-data='${esc(JSON.stringify(f.data||{}))}'>${esc(f.label)}</button>`;
-  return card(`Aandacht <span style="color:${col(items[0].lvl)};letter-spacing:.06em">${items.length}</span>`, `<div style="display:grid;gap:10px">${items.map(i=>`<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border-left:4px solid ${col(i.lvl)};flex-wrap:wrap">
-    <div style="font-size:22px;line-height:1">${i.icon}</div><div style="flex:1 1 160px;min-width:0"><div style="font-size:17px;font-weight:650">${esc(i.text)}</div>${i.sub?`<div style="font-size:13px;color:var(--faint);margin-top:2px">${esc(i.sub)}</div>`:""}</div>${btn(i.fix)}</div>`).join("")}</div>`,"","margin-top:18px");
+  return `<div id="aandacht">`+card(`Aandacht <span style="color:${col(items[0].lvl)};letter-spacing:.06em">${items.length}</span>`, `<div style="display:grid;gap:10px">${items.map(i=>`<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border-left:4px solid ${col(i.lvl)};flex-wrap:wrap">
+    <div style="font-size:22px;line-height:1">${i.icon}</div><div style="flex:1 1 160px;min-width:0"><div style="font-size:17px;font-weight:650">${esc(i.text)}</div>${i.sub?`<div style="font-size:13px;color:var(--faint);margin-top:2px">${esc(i.sub)}</div>`:""}</div>${btn(i.fix)}</div>`).join("")}</div>`,"","margin-top:18px")+`</div>`;
 }
 
 function pageOverzicht(){
@@ -475,6 +475,11 @@ function startB(){
   drawSky(); render(true); buildTicker(); raf(tickAnim);
   every(()=>{ if(!demo) refreshData().then(()=>render()); },15*60000); every(()=>buildTicker(),5*60000);
   every(()=>{ if(tab==="beveiliging"&&!camId) { lastPage=""; render(); } }, 20000); // camerabeelden verversen
+  // vanuit een melding: ?aandacht=1 → Overzicht, naar het blok Aandacht
+  const deepLink=()=>{ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } if(!q.has("aandacht")) return;
+    q.delete("aandacht"); try{ history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")); }catch(e){}
+    if(tab!=="overzicht") setTab("overzicht"); setTimeout(()=>{ const el=$("#aandacht"); if(el){ el.scrollIntoView({behavior:"smooth",block:"start"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),2200); } },350); };
+  deepLink(); window.addEventListener("location-changed",()=>setTimeout(deepLink,50)); window.addEventListener("popstate",deepLink); every(deepLink,2000);
   refreshData().then(()=>{ if(alive){ render(); drawSky(); } });
   root.addEventListener("click",onClickB); root.addEventListener("pointerdown",onPointerDown);
   root.addEventListener("pointermove",onPointerMove,{passive:false}); root.addEventListener("pointerup",onPointerUp); root.addEventListener("pointercancel",()=>{drag=null;});
