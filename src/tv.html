@@ -293,9 +293,13 @@ function knmiWarnInfo(){
   return {level:lvl,name,title,text,until,col:WCOL[name],key:name+"|"+title,line:lvl>=3?"blijf binnen":lvl===2?"blijf liefst binnen":"let op "+title.toLowerCase()};
 }
 function logoBadge(){ const b=$("#brand .kb"); if(!b) return; let w=null; try{ w=knmiWarnInfo(); }catch(e){}
-  if(!w||!w.level){ b.className="kb"; b.removeAttribute("title"); return; }
-  const [c,ink]=w.col; b.className="kb on"+(w.level>=2?" pulse":""); b.style.background=c; b.style.color=ink; b.style.setProperty("--kc",c); b.textContent="!";
-  b.title="KNMI code "+w.name+": "+w.title; }
+  // ook wat aandacht verdient in huis (alleen in Thuis Bediening) telt mee
+  let items=[]; try{ if(typeof attentionItems==="function") items=attentionItems(); }catch(e){}
+  const top=items.reduce((m,i)=>Math.max(m,i.lvl),0), lvl=Math.max(w&&w.level||0, top);
+  if(!lvl){ b.className="kb"; b.removeAttribute("title"); return; }
+  const c=WCOL[["","geel","oranje","rood"][lvl]]; const n=items.length+((w&&w.level)?(items.some(i=>i.knmi)?0:1):0);
+  b.className="kb on"+(lvl>=2?" pulse":""); b.style.background=c[0]; b.style.color=c[1]; b.style.setProperty("--kc",c[0]); b.textContent=n>1?String(Math.min(n,9)):"!";
+  b.title=[...(w&&w.level&&!items.some(i=>i.knmi)?["KNMI code "+w.name+": "+w.title]:[]),...items.map(i=>i.text)].join(" · "); }
 setInterval(logoBadge,5000); setTimeout(logoBadge,1500);
 function presence(W,H,opt={}){
   const ids=personIds(); if(!ids.length) return null;

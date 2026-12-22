@@ -198,10 +198,40 @@ const sw = (id, on) => `<button class="switch ${on?"on":""}" data-act="toggle" d
 const toggleRows = ids => ids.filter(id=>st(id)!==undefined).map(id=>`<div class="toggle-row"><div class="t">${esc(fname(id))}</div>${["script","scene","button"].includes(id.split(".")[0])?`<button class="btn small" data-act="toggle" data-id="${esc(id)}">Start</button>`:sw(id,isOn(id))}</div>`).join("") || `<div class="empty">Geen schakelaars ingesteld</div>`;
 const ago=t=>{ const m=Math.max(0,Math.round((Date.now()-t)/6e4)); return m<1?"nu":m<60?m+" min":Math.floor(m/60)+" uur"; };
 
+/* ---- Aandacht: wat in huis aandacht verdient, met de oplossing of de juiste pagina erbij ---- */
+function attentionItems(){
+  const out=[], add=(lvl,icon,text,sub,fix)=>out.push({lvl,icon,text,sub,fix});
+  const alarm=st(E.alarm), lock=st(E.lock);
+  if(alarm==="triggered") add(3,"🚨","Alarm gaat af","",{label:"Naar beveiliging",act:"tab",tab:"beveiliging"});
+  const w=(typeof knmiWarnInfo==="function")?knmiWarnInfo():null;
+  if(w&&w.level){ const o=out.length; add(w.level,"⚠️","KNMI code "+w.name+": "+w.title,w.until||"",null); out[o].knmi=true; }
+  if(st(E.pelletStatus)==="ALARM") add(3,"🔥","Pelletkachel in storing","De airco neemt het over",{label:"Naar klimaat",act:"tab",tab:"klimaat"});
+  if(lock==="unlocked") add(2,"🔓","Voordeur niet op slot","",{label:confirmState["lock:"+E.lock]?"Nogmaals":"Op slot doen",act:"lock",id:E.lock});
+  const doors=(O.doors&&O.doors.length?O.doors:allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id))).filter(id=>st(id)==="on");
+  const nDoors=doors.length||num(E.doorsOpen)||0;
+  if(nDoors) add(1,"🚪",nDoors===1?(doors[0]?fname(doors[0])+" open":"1 deur open"):nDoors+" deuren en ramen open",doors.length>1?doors.slice(0,3).map(fname).join(", ")+(doors.length>3?"…":""):"",{label:"Bekijken",act:"tab",tab:"beveiliging"});
+  const nobody=E.persons.length&&!E.persons.some(p=>st(p)==="home");
+  const lightsOn=allStates().filter(id=>id.startsWith("light.")&&!hidden(id)&&st(id)==="on"&&!at(id,"is_hue_group")&&!Array.isArray(at(id,"entity_id")));
+  if(nobody&&lightsOn.length) add(2,"💡",lightsOn.length===1?"1 lamp aan, niemand thuis":lightsOn.length+" lampen aan, niemand thuis","",{label:"Alles uit",act:"call",svc:"light.turn_off",data:{entity_id:lightsOn}});
+  if(st(E.airco)==="heat"&&st(E.pellet)==="heat") add(1,"♨️","Airco én pelletkachel verwarmen","Dubbel stoken kost extra",{label:"Naar klimaat",act:"tab",tab:"klimaat"});
+  if(E.soc&&st(E.soc)!==undefined&&!ok(st(E.soc))) add(1,"🔋","Thuisbatterij niet bereikbaar","",{label:"Naar energie",act:"tab",tab:"energie"});
+  const cams=[...new Set([...(O.cameras||[]),...(O.rtspCameraIds||[])])].filter(id=>st(id)!==undefined&&!ok(st(id)));
+  if(cams.length) add(1,"📷",cams.length===1?fname(cams[0])+" niet bereikbaar":cams.length+" camera's niet bereikbaar","",{label:"Bekijken",act:"tab",tab:"beveiliging"});
+  return out.sort((a,b)=>b.lvl-a.lvl);
+}
+function attentionCard(){
+  const items=attentionItems().filter(i=>!i.knmi);   // KNMI staat al groot bij het huisje
+  if(!items.length) return `<div class="card" style="margin-top:18px;display:flex;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px"><span style="width:34px;height:34px;border-radius:50%;background:rgba(127,224,168,.18);color:var(--green);display:grid;place-items:center;font-weight:900">✓</span><div style="font-size:17px;font-weight:600;color:var(--green)">Niets dat aandacht nodig heeft</div></div>`;
+  const col=l=>["","#ffd21f","#ff8a1e","#ff3b3b"][l];
+  const btn=f=>!f?"":f.act==="tab"?`<button class="btn small" data-act="tab" data-tab="${f.tab}">${esc(f.label)} ›</button>`:f.act==="lock"?`<button class="btn small" data-act="lock" data-id="${esc(f.id)}">${esc(f.label)}</button>`:`<button class="btn small" data-act="call" data-svc="${f.svc}" data-data='${esc(JSON.stringify(f.data||{}))}'>${esc(f.label)}</button>`;
+  return card(`Aandacht <span style="color:${col(items[0].lvl)};letter-spacing:.06em">${items.length}</span>`, `<div style="display:grid;gap:10px">${items.map(i=>`<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border-left:4px solid ${col(i.lvl)};flex-wrap:wrap">
+    <div style="font-size:22px;line-height:1">${i.icon}</div><div style="flex:1 1 160px;min-width:0"><div style="font-size:17px;font-weight:650">${esc(i.text)}</div>${i.sub?`<div style="font-size:13px;color:var(--faint);margin-top:2px">${esc(i.sub)}</div>`:""}</div>${btn(i.fix)}</div>`).join("")}</div>`,"","margin-top:18px");
+}
+
 function pageOverzicht(){
-  const lock=st(E.lock), alarm=st(E.alarm), doors=num(E.doorsOpen)||0;
-  const issues=[]; if(lock==="unlocked") issues.push("voordeur niet op slot"); if(doors>0) issues.push(doors===1?"1 deur open":doors+" deuren open");
-  if(st(E.pelletStatus)==="ALARM") issues.push("pelletkachel in storing");
+  const lock=st(E.lock), alarm=st(E.alarm);
+  const doors=Math.max(num(E.doorsOpen)||0,(O.doors&&O.doors.length?O.doors:allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id))).filter(id=>st(id)==="on").length);
+  const att=attentionItems(), issues=att.filter(i=>!i.knmi&&i.lvl>=2).map(i=>i.text.toLowerCase());
   const home=E.persons.filter(p=>st(p)==="home").map(fname);
   const wE=ok(st(E.weather))?E.weather:E.weatherAlt, wc=st(wE), wt=at(wE,"temperature")??num(E.tempOut);
   const lightsOn=allStates().filter(id=>id.startsWith("light.")&&!hidden(id)&&st(id)==="on"&&!at(id,"is_hue_group")&&!Array.isArray(at(id,"entity_id"))).length;
@@ -218,9 +248,11 @@ function pageOverzicht(){
         <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
       </div>
       ${(()=>{ if(O.showPresence===false) return ""; const pr=presence(mobile?370:700, mobile?340:380); return pr?`<div class="card" style="margin-top:18px"><h3>Wie is er thuis<span class="spacer"></span><span style="color:var(--green);letter-spacing:.06em">${esc(presenceTitle(pr))}${mobile?"":" · "+esc(pr.line)}</span></h3>${pr.html}</div>`:""; })()}
+      ${mobile?attentionCard():""}
+    </div>
+    <div>${mobile?"":attentionCard().replace("margin-top:18px","margin-top:0")}
       ${quick.length?`<div class="card" style="margin-top:18px"><h3>Snelle acties</h3><div class="chips" style="flex-wrap:wrap">${quick.map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}" style="${isOn(id)?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(id))}</button>`).join("")}</div></div>`:""}
     </div>
-    ${items.length?card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<div class="news-item"><div class="ago">${ago(n.t)}</div><div class="tt">${esc(n.title)}</div></div>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`):"<div></div>"}
   </div>
   <div class="grid" style="grid-template-columns:${G("repeat(6,1fr)","repeat(2,1fr)")};margin-top:18px">
     <div class="tile tap" data-act="lock" data-id="${esc(E.lock)}"><div class="l">Voordeur</div><div class="v ${lock==="locked"?"ok":"warn"}">${lock==="locked"?"Op slot":lock==="unlocked"?"Open":"–"}</div><div class="n">${confirmState["lock:"+E.lock]?"Tik nogmaals":"Tik om te wisselen"}</div></div>
@@ -229,7 +261,8 @@ function pageOverzicht(){
     <div class="tile tap" data-act="tab" data-tab="klimaat"><div class="l">Binnen</div><div class="v">${nl(tin,1)}°</div><div class="n">Buiten ${nl(num(E.tempOut),1)}°</div></div>
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Batterij</div><div class="v cool">${soc!==null?soc+"%":"–"}</div><div class="n">${eur(num(E.battValDay))} vandaag</div></div>
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Stroom nu</div><div class="v">${eur(price,2)}</div><div class="n">${watt(pw(E.load)).replace(/<small>(.*?)<\/small>/," $1")} verbruik</div></div>
-  </div>`;
+  </div>
+  ${items.length?`<div style="margin-top:18px">${card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<div class="news-item"><div class="ago">${ago(n.t)}</div><div class="tt">${esc(n.title)}</div></div>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`)}</div>`:""}`;
 }
 
 function pageLicht(){
