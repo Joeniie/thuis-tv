@@ -210,9 +210,11 @@ function attentionItems(){
   const doors=(O.doors&&O.doors.length?O.doors:allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id))).filter(id=>st(id)==="on");
   const nDoors=doors.length||num(E.doorsOpen)||0;
   if(nDoors) add(1,"🚪",nDoors===1?(doors[0]?fname(doors[0])+" open":"1 deur open"):nDoors+" deuren en ramen open",doors.length>1?doors.slice(0,3).map(fname).join(", ")+(doors.length>3?"…":""):"",{label:"Bekijken",act:"tab",tab:"beveiliging"});
-  const nobody=E.persons.length&&!E.persons.some(p=>st(p)==="home");
+  const pids=(typeof personIds==="function")?personIds():(E.persons||[]), nobody=pids.length>0&&!pids.some(p=>st(p)==="home");
   const lightsOn=allStates().filter(id=>id.startsWith("light.")&&!hidden(id)&&st(id)==="on"&&!at(id,"is_hue_group")&&!Array.isArray(at(id,"entity_id")));
   if(nobody&&lightsOn.length) add(2,"💡",lightsOn.length===1?"1 lamp aan, niemand thuis":lightsOn.length+" lampen aan, niemand thuis","",{label:"Alles uit",act:"call",svc:"light.turn_off",data:{entity_id:lightsOn}});
+  const heatingOn=[E.pellet,E.airco,...(O.heaters||[])].filter(id=>id&&st(id)!==undefined&&ok(st(id))&&st(id)!=="off"&&(id!==E.airco||["heat","heat_cool","auto"].includes(st(id))));
+  if(nobody&&heatingOn.length) add(2,"🌡️",heatingOn.length===1?fname(heatingOn[0])+" staat aan, niemand thuis":"Verwarming staat aan, niemand thuis",heatingOn.length>1?heatingOn.map(fname).join(", "):"",{label:heatingOn.length===1?"Uitzetten":"Alles uit",act:"call",svc:"climate.turn_off",data:{entity_id:heatingOn}});
   if(st(E.airco)==="heat"&&st(E.pellet)==="heat") add(1,"♨️","Airco én pelletkachel verwarmen","Dubbel stoken kost extra",{label:"Naar klimaat",act:"tab",tab:"klimaat"});
   if(E.soc&&st(E.soc)!==undefined&&!ok(st(E.soc))) add(1,"🔋","Thuisbatterij niet bereikbaar","",{label:"Naar energie",act:"tab",tab:"energie"});
   const cams=[...new Set([...(O.cameras||[]),...(O.rtspCameraIds||[])])].filter(id=>st(id)!==undefined&&!ok(st(id)));
@@ -242,7 +244,7 @@ function pageOverzicht(){
     <div>
       <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
       <div class="h" style="font-size:${G("58px","38px")}">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
-      <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues.join(", "))+".":"Alles veilig en rustig."}</div>
+      <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues[0])+(issues.length>1?" en nog "+(issues.length-1)+(issues.length===2?" punt":" punten"):"")+".":"Alles veilig en rustig."}</div>
       <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:22px">
         ${wIcon(wc,74)}<div style="font-size:52px;font-weight:300">${nl(wt,0)}°</div>
         <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
