@@ -279,9 +279,9 @@ function pageOverzicht(){
       <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
       <div class="h" style="font-size:${G("58px","38px")}">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
       <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues[0])+(issues.length>1?" en nog "+(issues.length-1)+(issues.length===2?" punt":" punten"):"")+".":"Alles veilig en rustig."}</div>
-      <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:22px">
-        ${wIcon(wc,74)}<div style="font-size:52px;font-weight:300">${nl(wt,0)}°</div>
-        <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
+      <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:${G(22,10)}px">
+        <div style="flex:none;display:flex">${wIcon(wc,G(74,62))}</div><div style="flex:none;font-size:${G(52,46)}px;font-weight:300">${nl(wt,0)}°</div>
+        <div style="display:flex;gap:${G(10,8)}px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px ${G(10,0)}px;white-space:nowrap"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:${G(17,15)}px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
       </div>
       ${miniPlayer()}
       ${(()=>{ if(O.showPresence===false) return ""; const pr=presence(mobile?370:700, mobile?340:380); return pr?`<div class="card" style="margin-top:18px"><h3>Wie is er thuis<span class="spacer"></span><span style="color:var(--green);letter-spacing:.06em">${esc(presenceTitle(pr))}${mobile?"":" · "+esc(pr.line)}</span></h3>${pr.html}</div>`:""; })()}
