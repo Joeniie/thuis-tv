@@ -138,6 +138,9 @@ const ACTIONS = {
   alloff: el => confirmTap("alloff", ()=>svc("light","turn_off",{},{entity_id:"all"})),
   cam: el => openCam(el.dataset.id),
   closecam: () => closeCam(),
+  noop: () => {},
+  stock: () => openStock(),
+  stocksave: () => saveStock(),
   radio: el => { const x=mediaStations()[+el.dataset.i]; if(!x) return; if(x.uri) playMedia(x.uri,"radio",x.name); else { toast(media&&media.ready?x.name+" niet gevonden; zet een link in de instellingen":media?"Music Assistant is niet bereikbaar":"Zenders worden nog opgezocht…", !!media); if(media) loadMedia(); } },
   recent: el => { const x=media&&media.recent[+el.dataset.i]; if(x) playMedia(x.uri,x.type,x.name); },
   player: el => { playerSel=el.dataset.id; lastPage=""; render(); },
@@ -207,6 +210,26 @@ const toggleRows = ids => ids.filter(id=>st(id)!==undefined).map(id=>`<div class
 const ago=t=>{ const m=Math.max(0,Math.round((Date.now()-t)/6e4)); return m<1?"nu":m<60?m+" min":Math.floor(m/60)+" uur"; };
 
 /* ---- Aandacht: wat in huis aandacht verdient, met de oplossing of de juiste pagina erbij ---- */
+// pelletvoorraad (zakken) en geschatte dagen, uit de verwarmingsintegratie
+function pelletStock(){
+  const id=E.pelletStock; if(!id||st(id)===undefined||st(id)==="unavailable") return null;
+  const bags=num(id); if(bags===null) return {id,bags:null,low:false,text:"nog niet ingevuld"};
+  const d=at(id,"estimated_days_left"), days=d==null?null:+d, minB=+(at(id,"low_threshold")??3), minD=+(O.pelletDaysLow??3);
+  const b=nl(bags,1).replace(/,0$/,""), n=days===null?0:Math.round(days);
+  return {id,bags,days,low:bags<=minB||(minD>0&&days!==null&&days<=minD),text:`${b} ${b==="1"?"zak":"zakken"}${days===null?"":` · ± ${n} ${n===1?"dag":"dagen"}`}`};
+}
+function openStock(){
+  const p=pelletStock(); if(!p) return; const o=$("#overlay"); o.classList.add("on");
+  o.innerHTML=`<div class="card" data-act="noop" style="width:min(420px,100%);background:#142033"><h3>Pelletvoorraad</h3><div style="font-size:16px;color:var(--dim);margin-bottom:14px">Hoeveel zakken heb je nu? Daarna telt het vanzelf af.</div>
+    <input id="stockIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Aantal zakken" value="${p.bags===null?"":nl(p.bags,1).replace(/,0$/,"")}" style="all:unset;box-sizing:border-box;width:100%;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.1);font-size:30px;font-weight:650;user-select:text;-webkit-user-select:text">
+    <div class="row" style="margin-top:16px;gap:12px"><button class="btn" style="flex:1" data-act="closecam">Annuleren</button><button class="btn on" style="flex:1" data-act="stocksave">Opslaan</button></div></div>`;
+  const i=$("#stockIn"); i.focus(); i.select(); ["keydown","keyup","keypress"].forEach(t=>i.addEventListener(t,e=>{ e.stopPropagation(); if(t==="keydown"&&e.key==="Enter") saveStock(); }));
+}
+async function saveStock(){
+  const i=$("#stockIn"), p=pelletStock(); if(!i||!p) return; const t=i.value.trim().replace(",","."), v=+t;
+  if(!t||!(v>=0&&v<=1000)){ toast("Vul een aantal zakken in, bijvoorbeeld 40", true); return; }
+  closeCam(); toast("Voorraad: "+nl(v,1).replace(/,0$/,"")+(v===1?" zak":" zakken")); await svc("number","set_value",{value:Math.round(v*2)/2},{entity_id:p.id});
+}
 function attentionItems(){
   const out=[], add=(lvl,icon,text,sub,fix)=>out.push({lvl,icon,text,sub,fix});
   const alarm=st(E.alarm), lock=st(E.lock);
@@ -214,6 +237,8 @@ function attentionItems(){
   const w=(typeof knmiWarnInfo==="function")?knmiWarnInfo():null;
   if(w&&w.level){ const o=out.length; add(w.level,"⚠️","KNMI code "+w.name+": "+w.title,w.until||"",null); out[o].knmi=true; }
   if(st(E.pelletStatus)==="ALARM") add(3,"🔥","Pelletkachel in storing","De airco neemt het over",{label:"Naar klimaat",act:"tab",tab:"klimaat"});
+  const pel=pelletStock();
+  if(pel&&pel.low) add(pel.bags<=0?2:1,"🪵",pel.bags<=0?"Pellets op volgens de telling":"Pellets bijna op",pel.text,{label:"Bijwerken",act:"stock"});
   if(lock==="unlocked") add(2,"🔓","Voordeur niet op slot","",{label:confirmState["lock:"+E.lock]?"Nogmaals":"Op slot doen",act:"lock",id:E.lock});
   const doors=(O.doors&&O.doors.length?O.doors:allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id))).filter(id=>st(id)==="on");
   const nDoors=doors.length||num(E.doorsOpen)||0;
@@ -233,7 +258,7 @@ function attentionCard(){
   const items=attentionItems().filter(i=>!i.knmi);   // KNMI staat al groot bij het huisje
   if(!items.length) return `<div id="aandacht" class="card" style="margin-top:18px;display:flex;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px"><span style="width:34px;height:34px;border-radius:50%;background:rgba(127,224,168,.18);color:var(--green);display:grid;place-items:center;font-weight:900">✓</span><div style="font-size:17px;font-weight:600;color:var(--green)">Niets dat aandacht nodig heeft</div></div>`;
   const col=l=>["","#ffd21f","#ff8a1e","#ff3b3b"][l];
-  const btn=f=>!f?"":f.act==="tab"?`<button class="btn small" data-act="tab" data-tab="${f.tab}">${esc(f.label)} ›</button>`:f.act==="lock"?`<button class="btn small" data-act="lock" data-id="${esc(f.id)}">${esc(f.label)}</button>`:`<button class="btn small" data-act="call" data-svc="${f.svc}" data-data='${esc(JSON.stringify(f.data||{}))}'>${esc(f.label)}</button>`;
+  const btn=f=>!f?"":f.act==="stock"?`<button class="btn small" data-act="stock">${esc(f.label)}</button>`:f.act==="tab"?`<button class="btn small" data-act="tab" data-tab="${f.tab}">${esc(f.label)} ›</button>`:f.act==="lock"?`<button class="btn small" data-act="lock" data-id="${esc(f.id)}">${esc(f.label)}</button>`:`<button class="btn small" data-act="call" data-svc="${f.svc}" data-data='${esc(JSON.stringify(f.data||{}))}'>${esc(f.label)}</button>`;
   return `<div id="aandacht">`+card(`Aandacht <span style="color:${col(items[0].lvl)};letter-spacing:.06em">${items.length}</span>`, `<div style="display:grid;gap:10px">${items.map(i=>`<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border-left:4px solid ${col(i.lvl)};flex-wrap:wrap">
     <div style="font-size:22px;line-height:1">${i.icon}</div><div style="flex:1 1 160px;min-width:0"><div style="font-size:17px;font-weight:650">${esc(i.text)}</div>${i.sub?`<div style="font-size:13px;color:var(--faint);margin-top:2px">${esc(i.sub)}</div>`:""}</div>${btn(i.fix)}</div>`).join("")}</div>`,"","margin-top:18px")+`</div>`;
 }
@@ -348,7 +373,7 @@ function pageKlimaat(){
         ${O.pelletShowPower&&st(pw)!==undefined?`<div class="stepper" style="gap:12px"><button class="btn round" data-act="step" data-id="${esc(pw)}" data-delta="-1">−</button><div class="val" style="min-width:90px;font-size:44px">${nl(pwv,0)}<small> stand</small></div><button class="btn round" data-act="step" data-id="${esc(pw)}" data-delta="1">+</button></div>`:""}</div>
         ${at(E.pellet,"temperature")!=null?`<div class="row" style="justify-content:space-between;margin-bottom:16px;gap:12px"><div><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700">NU</div><div style="font-size:${G("44px","40px")};font-weight:300;line-height:1.1">${at(E.pellet,"current_temperature")!=null?nl(at(E.pellet,"current_temperature"),1)+"°":"–"}</div></div>
         <div><div style="font-size:14px;color:var(--faint);letter-spacing:.16em;font-weight:700;text-align:center;margin-bottom:6px">GEWENST</div><div class="stepper" style="gap:12px"><button class="btn round" data-act="step" data-id="${esc(E.pellet)}" data-delta="-1">−</button><div class="val" style="min-width:90px;font-size:44px">${nl(shown(E.pellet,at(E.pellet,"temperature")),1)}<small>°</small></div><button class="btn round" data-act="step" data-id="${esc(E.pellet)}" data-delta="1">+</button></div></div></div>`:""}
-        <div class="seg">${(at(E.pellet,"hvac_modes")||["off","heat"]).map(m=>`<button class="btn ${st(E.pellet)===m?"on":""}" data-act="hvac" data-id="${esc(E.pellet)}" data-mode="${m}">${m==="off"?"Uit":m==="heat"?"Aan":m}</button>`).join("")}</div>`):""}
+        <div class="seg">${(at(E.pellet,"hvac_modes")||["off","heat"]).map(m=>`<button class="btn ${st(E.pellet)===m?"on":""}" data-act="hvac" data-id="${esc(E.pellet)}" data-mode="${m}">${m==="off"?"Uit":m==="heat"?"Aan":m}</button>`).join("")}</div>${(()=>{ const p=pelletStock(); return p?`<div class="toggle-row" style="margin-top:14px;padding-bottom:0"><div class="t">Voorraad<div class="s" style="${p.low?"color:var(--amber)":""}">${esc(p.text)}</div></div><button class="btn small" data-act="stock">${p.bags===null?"Invullen":"Bijwerken"}</button></div>`:""; })()}`):""}
       ${climateCard(E.airco,"Airco")}
     </div>
     ${(O.climateToggles||[]).filter(id=>st(id)!==undefined).length?`<div style="display:grid;gap:18px">${card("Schakelaars", toggleRows(O.climateToggles||[]))}</div>`:""}

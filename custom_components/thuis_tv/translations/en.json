@@ -98,6 +98,8 @@
               "pellet": "Pellet stove (climate)",
               "pellet_status": "Pellet stove status",
               "pellet_power": "Pellet stove power level",
+              "pellet_stock": "Pellet stock in bags",
+              "pellet_days_low": "Warn when this many days of pellets are left (0 = by number of bags only)",
               "pellet_show_power": "Show stove power level",
               "airco": "Air conditioner (climate)",
               "radiators": "Radiators",

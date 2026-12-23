@@ -78,6 +78,8 @@ Wat op het Overzicht onder **Aandacht** staat, kan ook als melding komen: voorde
 
 Instellen onder **Instellingen → Beveiliging**: aan/uit, naar wie en hoe lang eerst wachten.
 
+**Pellets bijna op:** met de integratie *Smart house heating Nordic Fire* waarschuwt Thuis TV als de geschatte voorraad laag is: bij het aantal zakken dat je in die integratie instelt, of als er nog maar 3 dagen over zijn (aan te passen onder **Instellingen → Klimaat**). De voorraad vul je in op het tabblad Klimaat, bij de pelletkachel. De melding komt alleen overdag.
+
 ## KNMI-meldingen
 
 Bij een nieuwe KNMI-waarschuwing (code geel, oranje of rood) stuurt Thuis TV een melding met de code, waar het om gaat, de uitleg en hoe lang het geldt; bij oranje en rood als *tijdgevoelige* melding. Wordt de code hoger of lager, dan komt er een nieuwe melding; is het weer groen, dan ook. Dezelfde waarschuwing wordt niet herhaald, ook niet na een herstart. Tik op de melding om Thuis Bediening te openen.

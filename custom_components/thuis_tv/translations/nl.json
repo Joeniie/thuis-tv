@@ -98,6 +98,8 @@
               "pellet": "Pelletkachel (climate)",
               "pellet_status": "Status pelletkachel",
               "pellet_power": "Stand pelletkachel",
+              "pellet_stock": "Pelletvoorraad in zakken",
+              "pellet_days_low": "Waarschuwen als er nog zoveel dagen pellets zijn (0 = alleen op aantal zakken)",
               "pellet_show_power": "Stand pelletkachel tonen",
               "airco": "Airco (climate)",
               "radiators": "Radiatoren",

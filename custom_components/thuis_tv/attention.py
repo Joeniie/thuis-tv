@@ -80,6 +80,8 @@ class AttentionNotifier:
             out.append(Item("alarm", 3, "🚨 Alarm gaat af", "Kijk direct wat er aan de hand is.", 0, alarm.last_changed))
         if pstat and pstat.state == "ALARM":
             out.append(Item("pellet_alarm", 3, "🔥 Pelletkachel in storing", "De airco neemt het over.", 0, pstat.last_changed))
+        if (low := self._pellets_low()) is not None:
+            out.append(low)
         if lock and lock.state == "unlocked":
             out.append(Item("lock", 2, "🔓 Voordeur niet op slot", "", None, lock.last_changed, ("THUISTV_LOCK", "Op slot doen")))
         doors = o.get("doors") or [s.entity_id for s in self.hass.states.async_all("binary_sensor")
@@ -115,6 +117,39 @@ class AttentionNotifier:
             if s and s.state in BAD:
                 out.append(Item(f"camera:{c}", 1, f"📷 {self._name(c)} niet bereikbaar", "", 30, s.last_changed))
         return out
+
+    def _pellets_low(self) -> Item | None:
+        """Weinig pellets, volgens de geschatte voorraad van de verwarmingsintegratie."""
+        o = self.opts
+        s = self._state(o.get("pellet_stock"))
+        try:
+            bags = float(s.state) if s else None
+        except ValueError:
+            return None                      # voorraad nog niet ingevuld
+        if bags is None:
+            return None
+
+        def number(value: Any, default: float | None) -> float | None:
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                return default
+
+        days = number(s.attributes.get("estimated_days_left"), None)
+        min_bags = number(s.attributes.get("low_threshold"), 3.0) or 0.0
+        min_days = number(o.get("pellet_days_low"), 3.0) or 0.0
+        told = "pellets" in self._sent
+        if told and min_days:
+            min_days += 1                    # de schatting schommelt: niet steeds opnieuw melden
+        if not (bags <= min_bags or (min_days and days is not None and days <= min_days)):
+            return None
+        if not told and not 8 <= dt_util.now().hour < 21:
+            return None                      # niet midden in de nacht
+        left = f"{bags:.1f}".replace(".", ",").removesuffix(",0")
+        text = f"Nog ongeveer {left} {'zak' if left == '1' else 'zakken'}"
+        if days is not None:
+            text += f", goed voor zo'n {round(days)} {'dag' if round(days) == 1 else 'dagen'}"
+        return Item("pellets", 1, "🪵 Pellets bijna op", text + ".", 0, None, None, {"since": False})
 
     def _heating_on(self) -> list[str]:
         o = self.opts
@@ -160,7 +195,7 @@ class AttentionNotifier:
                 data["ttl"], data["priority"] = 0, "high"
             if it.action:
                 data["actions"] = [{"action": it.action[0], "title": it.action[1]}, {"action": "URI", "title": "Bekijken", "uri": LINK}]
-            msg = " ".join(x for x in (it.message, since) if x)
+            msg = " ".join(x for x in (it.message, since if it.extra.get("since", True) else "") if x)
             await self._send({"title": it.title, "message": msg, "data": data})
             self._sent[key] = tag
             changed = True

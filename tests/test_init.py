@@ -421,3 +421,35 @@ async def test_media_ws(hass: HomeAssistant, hass_ws_client, hass_client_no_auth
     assert ok.status == 200 and await ok.read() == b"PNG"
     e.mock_state(hass, ConfigEntryState.NOT_LOADED)
     assert (await http.get("/api/thuis_tv/media_image/onbekend")).status == 404
+
+
+async def test_pellets_low(hass: HomeAssistant, freezer):
+    freezer.move_to("2026-12-23 14:00:00+00:00")
+    j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    async_mock_service(hass, "notify", "mobile_app_iphone_van_natalia")
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    await _setup(hass)
+    att = hass.data[DOMAIN]["attention"]
+    eid = "number.meterkast_smart_house_heating_pellet_pellet_bags_in_stock"
+    sent = lambda: [c for c in j if c.data.get("title")]
+
+    async def stock(value, days):
+        hass.states.async_set(eid, value, {"estimated_days_left": days, "low_threshold": 3})
+        await att.async_evaluate()
+
+    await stock("unknown", None)
+    await stock("20", None)
+    await stock("10", 5.2)
+    assert not sent()
+    freezer.move_to("2026-12-24 02:00:00+00:00")
+    await stock("6", 2.9)
+    assert not sent()                                   # 's nachts niet
+    freezer.move_to("2026-12-24 08:00:00+00:00")
+    await stock("5.5", 2.9)
+    assert len(sent()) == 1 and sent()[0].data["title"] == "🪵 Pellets bijna op"
+    assert sent()[0].data["message"] == "Nog ongeveer 5,5 zakken, goed voor zo'n 3 dagen."
+    await stock("5.2", 3.6)
+    await stock("2", None)
+    assert len(sent()) == 1 and j[-1] is sent()[0]       # schommelen: geen nieuwe melding
+    await stock("40", 20)
+    assert j[-1].data["message"] == "clear_notification"
