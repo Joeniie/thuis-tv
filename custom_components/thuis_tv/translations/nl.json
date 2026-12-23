@@ -58,6 +58,14 @@
               "doors": "Deuren & ramen (leeg = alle deur/raam-sensoren)"
             }
           },
+          "media": {
+            "name": "Media (Music Assistant)",
+            "data": {
+              "radio_stations": "Favoriete zenders (één per regel, max. 6: Naam, of Naam: link naar de stream)",
+              "media_players": "Speakers uit Music Assistant (de eerste is de standaard)",
+              "media_recent": "Recent afgespeeld tonen"
+            }
+          },
           "casten": {
             "name": "Casten",
             "data": {

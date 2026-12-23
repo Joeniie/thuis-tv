@@ -61,6 +61,17 @@ De polder volgt de zon (dag, schemering, nacht met sterren) en de bewolking. Daa
 
 Vooraf bekijken kan door `?fx=` achter de URL te zetten, bijvoorbeeld `?fx=oudnieuw`. Mogelijke waarden: `rain`, `pouring`, `snow`, `fog`, `storm`, `kerst`, `oudnieuw` en `koningsdag`, ook gecombineerd met komma's.
 
+## Media
+
+Het tabblad **Media** speelt radio via [Music Assistant](https://www.music-assistant.io/): favoriete zenders, wat er nu te horen is, volume en wat er laatst gespeeld is. Speelt er iets, dan staat er ook een klein balkje op het Overzicht.
+
+Instellen onder **Instellingen → Media**: de zenders (één per regel, maximaal 6), de speakers uit Music Assistant (de eerste is de standaard) en of recent afgespeeld getoond wordt. Zenders worden op naam opgezocht in Music Assistant, en anders in de openbare lijst van radio-browser.info. Wordt een zender niet of verkeerd gevonden, zet er dan zelf een link achter:
+
+```
+Sky Radio
+Radio Eska: https://voorbeeld.pl/eska.mp3
+```
+
 ## Aandacht-meldingen
 
 Wat op het Overzicht onder **Aandacht** staat, kan ook als melding komen: voordeur niet op slot, deuren of ramen open, lampen of verwarming aan terwijl niemand thuis is, thuisbatterij of camera niet bereikbaar, en direct bij alarm of een storing van de pelletkachel. Een punt wordt pas gemeld als het een tijdje speelt (standaard 10 minuten, batterij/camera 30 minuten) en één keer; is het opgelost, dan verdwijnt de melding vanzelf van je telefoon. Waar het kan staat er een knop in de melding (**Op slot doen**, **Alles uit**, **Uitzetten**). Tik op de melding om naar Aandacht te gaan.

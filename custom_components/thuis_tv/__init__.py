@@ -54,6 +54,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     websocket_api.async_register_command(hass, ws_get_config)
     websocket_api.async_register_command(hass, ws_get_news)
+    websocket_api.async_register_command(hass, ws_get_media)
+    from .media import MediaImageView
+
+    hass.http.register_view(MediaImageView(hass))
 
     async def _cast(call: ServiceCall) -> None:
         keeper = _keeper(hass)
@@ -109,6 +113,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = keeper
     keeper.async_start()
     entry.async_on_unload(keeper.async_shutdown)
+    from .media import MediaHub
+
+    hass.data[DOMAIN]["media"] = MediaHub(hass, entry)
     from .knmi import KnmiNotifier
 
     knmi = KnmiNotifier(hass, entry)
@@ -161,6 +168,14 @@ def ws_get_news(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
     """Laatste nieuwskoppen voor de kaart."""
     feed = hass.data.get(DOMAIN, {}).get("news")
     connection.send_result(msg["id"], {"items": feed.items if feed else []})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "thuis_tv/media"})
+@websocket_api.async_response
+async def ws_get_media(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Favoriete zenders en recent afgespeeld uit Music Assistant."""
+    hub = hass.data.get(DOMAIN, {}).get("media")
+    connection.send_result(msg["id"], await hub.async_data() if hub else {"ready": False, "stations": [], "recent": []})
 
 
 class CastKeeper:

@@ -100,7 +100,7 @@ async def test_options_schema_serializes(hass: HomeAssistant):
     from custom_components.thuis_tv.config_flow import _build_schema
     out = voluptuous_serialize.convert(_build_schema(flatten(default_options())), custom_serializer=cv.custom_serializer)
     names = [f["name"] for f in out]
-    assert names[0] == "algemeen" and len(names) == 10
+    assert names[0] == "algemeen" and len(names) == 11
 
 
 def test_parse_rss():
@@ -365,3 +365,59 @@ async def test_attention_notify(hass: HomeAssistant):
     hass.states.async_set("alarm_control_panel.thuis_security_mode", "triggered")
     await att.async_evaluate()
     assert j[-1].data["title"] == "🚨 Alarm gaat af" and j[-1].data["data"]["push"]["interruption-level"] == "time-sensitive"
+
+
+def test_radio_parse_and_match():
+    from custom_components.thuis_tv.media import best_match, match_score, parse_stations
+
+    assert parse_stations("Sky Radio\n\n# x\nEska: https://a.b/c.mp3\nSky radio\nRMF MAXX") == [
+        ("Sky Radio", ""), ("Eska", "https://a.b/c.mp3"), ("RMF MAXX", "")]
+    pick = lambda w, *n: (best_match(w, [{"name": x} for x in n]) or {}).get("name")
+    assert pick("NPO Radio 2", "BBC Radio 2", "NPO Radio 2 Soul & Jazz", "NPO Radio 2") == "NPO Radio 2"
+    assert pick("Sky Radio", "Sky Radio Christmas", "Sky Radio 101 FM", "Sky News") == "Sky Radio 101 FM"
+    assert pick("RMF MAXX", "RMF FM", "RMF MAXX Śląsk", "RMF MAXXX") == "RMF MAXXX"
+    assert pick("Radio Eska", "Eska Rock", "Radio ESKA Warszawa", "ESKA") == "ESKA"
+    assert pick("NPO 3FM", "NPO Radio 1", "538") is None
+    assert match_score("NPO 3FM", "NPO 3FM") == 100
+
+
+async def test_media_ws(hass: HomeAssistant, hass_ws_client, hass_client_no_auth, aioclient_mock):
+    from types import SimpleNamespace as NS
+    from unittest.mock import AsyncMock
+    from homeassistant.config_entries import ConfigEntryState
+
+    await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "thuis_tv/media"})
+    r = (await ws.receive_json())["result"]
+    assert r["ready"] is False and [s["name"] for s in r["stations"]][:2] == ["Sky Radio", "NPO Radio 2"]
+
+    radio = lambda n: NS(name=n, uri=f"radiobrowser://radio/{n}", media_type="radio")
+    known = [radio("Sky Radio"), radio("NPO Radio 2"), radio("NPO 3FM"), radio("RMF MAXXX")]
+    song = NS(name="Album X", uri="spotify://album/1", media_type="album", artists=[NS(name="Band")])
+
+    async def recent(limit, media_types=None):   # oudere client: kent de extra opties niet
+        return [song, radio("Sky Radio"), song]
+
+    music = NS(get_library_radios=AsyncMock(return_value=[]), search=AsyncMock(return_value=NS(radio=known)), recently_played=recent)
+    mass = NS(music=music, get_media_item_image_url=lambda i: "http://mass.local/a.png" if i is song else None)
+    e = MockConfigEntry(domain="music_assistant", state=ConfigEntryState.LOADED)
+    e.add_to_hass(hass)
+    e.runtime_data = NS(mass=mass)
+    aioclient_mock.get("https://de1.api.radio-browser.info/json/stations/search", json=[
+        {"name": "Radio ESKA", "url_resolved": "https://x.pl/eska.mp3", "favicon": ""}])
+    aioclient_mock.get("http://mass.local/a.png", content=b"PNG", headers={"Content-Type": "image/png"})
+    await ws.send_json({"id": 2, "type": "thuis_tv/media"})
+    r = (await ws.receive_json())["result"]
+    assert r["ready"] is True
+    by = {s["name"]: s for s in r["stations"]}
+    assert by["RMF MAXX"]["uri"] == "radiobrowser://radio/RMF MAXXX"
+    assert by["Radio Eska"]["uri"] == "https://x.pl/eska.mp3"
+    assert [(i["name"], i["sub"]) for i in r["recent"]] == [("Album X", "Band")]
+    img = r["recent"][0]["image"]
+    assert "mass.local" not in img
+    http = await hass_client_no_auth()
+    ok = await http.get(img)
+    assert ok.status == 200 and await ok.read() == b"PNG"
+    e.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    assert (await http.get("/api/thuis_tv/media_image/onbekend")).status == 404

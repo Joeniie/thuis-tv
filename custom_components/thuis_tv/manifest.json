@@ -3,6 +3,7 @@
   "name": "Thuis TV",
   "after_dependencies": [
     "cast",
+    "music_assistant",
     "recorder",
     "stream"
   ],
@@ -23,5 +24,5 @@
   "issue_tracker": "https://github.com/Joeniie/thuis-tv/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.7.7"
+  "version": "0.8.0"
 }

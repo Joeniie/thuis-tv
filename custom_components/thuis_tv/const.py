@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.7.7"
+VERSION = "0.8.0"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -60,6 +60,10 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("bediening", "show_presence", "bool", True),
     ("bediening", "light_exclude", "entities", []),
     ("bediening", "doors", "entities", []),
+    # Media (Music Assistant)
+    ("media", "radio_stations", "textarea", "Sky Radio\nNPO Radio 2\nNPO 3FM\nRMF MAXX\nRadio Eska"),
+    ("media", "media_players", "entities", ["media_player.q_series_soundbar_2"]),
+    ("media", "media_recent", "bool", True),
     # Casten
     ("casten", "cast_target", "media_player", ""),
     ("casten", "keep_alive", "bool", True),

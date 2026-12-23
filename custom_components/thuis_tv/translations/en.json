@@ -58,6 +58,14 @@
               "doors": "Doors & windows (empty = all door/window sensors)"
             }
           },
+          "media": {
+            "name": "Media (Music Assistant)",
+            "data": {
+              "radio_stations": "Favourite stations (one per line, max. 6: Name, or Name: stream link)",
+              "media_players": "Speakers from Music Assistant (the first is the default)",
+              "media_recent": "Show recently played"
+            }
+          },
           "casten": {
             "name": "Casting",
             "data": {

@@ -15,6 +15,8 @@ const ICONS = {
   stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
   pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M12 4v10M8 10l4 4 4-4"/></svg>',
   power:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>',
 };
@@ -23,6 +25,7 @@ const TABS = [
   {id:"licht", name:"Licht", icon:"light"},
   {id:"klimaat", name:"Klimaat", icon:"climate"},
   {id:"energie", name:"Energie", icon:"energy"},
+  {id:"media", name:"Media", icon:"note"},
   {id:"beveiliging", name:"Beveiliging", icon:"shield"},
 ];
 let tab = "overzicht";
@@ -135,29 +138,34 @@ const ACTIONS = {
   alloff: el => confirmTap("alloff", ()=>svc("light","turn_off",{},{entity_id:"all"})),
   cam: el => openCam(el.dataset.id),
   closecam: () => closeCam(),
+  radio: el => { const x=mediaStations()[+el.dataset.i]; if(!x) return; if(x.uri) playMedia(x.uri,"radio",x.name); else { toast(media&&media.ready?x.name+" niet gevonden; zet een link in de instellingen":media?"Music Assistant is niet bereikbaar":"Zenders worden nog opgezocht…", !!media); if(media) loadMedia(); } },
+  recent: el => { const x=media&&media.recent[+el.dataset.i]; if(x) playMedia(x.uri,x.type,x.name); },
+  player: el => { playerSel=el.dataset.id; lastPage=""; render(); },
+  playpause: el => svc("media_player", st(el.dataset.id)==="playing"?(isLiveRadio(el.dataset.id)?"media_stop":"media_pause"):"media_play", {}, {entity_id:el.dataset.id}),
 };
 
 /* ---------- licht dimmen door te slepen ---------- */
 let drag=null;
 function onPointerDown(e){
-  const lt=e.target.closest("[data-dim]");
+  const lt=e.target.closest("[data-dim],[data-vol]");
   if(!lt) return;
-  drag={el:lt, id:lt.dataset.dim, x:e.clientX, y:e.clientY, moved:false, rect:lt.getBoundingClientRect(), pid:e.pointerId};
+  drag={el:lt, id:lt.dataset.dim||lt.dataset.vol, vol:!!lt.dataset.vol, x:e.clientX, y:e.clientY, moved:false, rect:lt.getBoundingClientRect(), pid:e.pointerId};
 }
 function onPointerMove(e){
   if(!drag||e.pointerId!==drag.pid) return;
   const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
   if(!drag.moved && Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)){ drag.moved=true; try{drag.el.setPointerCapture(drag.pid);}catch(_){} }
-  if(drag.moved){ e.preventDefault(); const pct=Math.max(1,Math.min(100,Math.round((e.clientX-drag.rect.left)/drag.rect.width*100)));
+  if(drag.moved){ e.preventDefault(); const pct=Math.max(drag.vol?0:1,Math.min(100,Math.round((e.clientX-drag.rect.left)/drag.rect.width*100)));
     drag.pct=pct; const f=drag.el.querySelector(".fill"); if(f) f.style.width=pct+"%"; const p=drag.el.querySelector(".pc"); if(p) p.textContent=pct+"%"; }
 }
 function onPointerUp(e){
   if(!drag) return; const d=drag; drag=null;
+  if(d.vol){ const pct=d.moved?d.pct:Math.abs(e.clientY-d.y)<16?Math.max(0,Math.min(100,Math.round((e.clientX-d.rect.left)/d.rect.width*100))):null; if(pct!=null) setVolume(d.id,pct); return; }
   if(d.moved){ if(d.pct) svc("light","turn_on",{brightness_pct:d.pct},{entity_id:d.id}); }
   else if(Math.abs(e.clientY-d.y)<12) toggle(d.id);
 }
 function onClickB(e){
-  if(e.target.closest("[data-dim]")) return; // afgehandeld via pointer
+  if(e.target.closest("[data-dim],[data-vol]")) return; // afgehandeld via pointer
   const el=e.target.closest("[data-act]"); if(!el) return;
   const fn=ACTIONS[el.dataset.act]; if(fn) fn(el);
 }
@@ -249,6 +257,7 @@ function pageOverzicht(){
         ${wIcon(wc,74)}<div style="font-size:52px;font-weight:300">${nl(wt,0)}°</div>
         <div style="display:flex;gap:10px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px 10px"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:17px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
       </div>
+      ${miniPlayer()}
       ${(()=>{ if(O.showPresence===false) return ""; const pr=presence(mobile?370:700, mobile?340:380); return pr?`<div class="card" style="margin-top:18px"><h3>Wie is er thuis<span class="spacer"></span><span style="color:var(--green);letter-spacing:.06em">${esc(presenceTitle(pr))}${mobile?"":" · "+esc(pr.line)}</span></h3>${pr.html}</div>`:""; })()}
       ${mobile?attentionCard():""}
     </div>
@@ -416,7 +425,80 @@ function pageBeveiliging(){
   </div>`;
 }
 
-const PAGES = {overzicht:pageOverzicht, licht:pageLicht, klimaat:pageKlimaat, energie:pageEnergie, beveiliging:pageBeveiliging};
+/* ---------- Media: radio en recent, via Music Assistant ---------- */
+let media=null, mediaBusy=false, playerSel=null, starting=null;
+const volHold={};
+const mediaPlayers = () => { const all=(O.mediaPlayers||[]).filter(id=>st(id)!==undefined), up=all.filter(id=>st(id)!=="unavailable"); return up.length?up:all; };
+const playerNow = () => { const p=mediaPlayers(); return p.includes(playerSel)?playerSel:(p.find(id=>st(id)==="playing")||p[0]); };
+const mediaNames = () => String(O.radioStations||"").split(/\n/).map(x=>x.replace(/\s*:\s*\S+:\/\/\S+\s*$/,"").trim()).filter(x=>x&&x[0]!=="#").slice(0,6);
+const mediaStations = () => media&&media.stations.length ? media.stations : mediaNames().map(name=>({name,uri:"",image:""}));
+async function loadMedia(){
+  if(mediaBusy) return; mediaBusy=true;
+  try{ media = demo ? {ready:true,stations:mediaNames().map(name=>({name,uri:"demo",image:""})),recent:[]} : await hass.callWS({type:"thuis_tv/media"}); }
+  catch(e){ media=media||{ready:false,stations:[],recent:[]}; }
+  mediaBusy=false; if(alive) render();
+}
+async function playMedia(uri, type, name){
+  const id=playerNow(); if(!id){ toast("Geen speaker ingesteld (Instellingen → Media)", true); return; }
+  if(st(id)==="unavailable"){ toast(fname(id)+" is niet bereikbaar", true); return; }
+  const mine=starting={name,uri,t:Date.now()}; toast(name+" wordt gestart…"); render();
+  if(demo) return;
+  try{ await hass.callService("music_assistant","play_media",{media_id:uri,media_type:type,enqueue:"replace"},{entity_id:id}); }
+  catch(e){ if(starting===mine) starting=null; toast("Afspelen mislukt: "+(e&&e.message||name), true); render(); return; }
+  setTimeout(()=>{ if(starting===mine) starting=null; if(alive) render(); },12000);
+  setTimeout(()=>{ if(alive) loadMedia(); },25000);
+}
+function setVolume(id,pct){ volHold[id]={v:pct,t:Date.now()}; svc("media_player","volume_set",{volume_level:pct/100},{entity_id:id}); setTimeout(()=>{ if(alive) render(); },4200); render(); }
+const volOf = id => { const h=volHold[id]; if(h&&Date.now()-h.t<4000) return h.v; const v=at(id,"volume_level"); return v==null?null:Math.round(v*100); };
+const normName = t => String(t||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/x{2,}/g,"xx").replace(/[^a-z0-9]+/g," ").trim();
+function stationOn(id){
+  if(!["playing","paused","buffering"].includes(st(id))) return -1;
+  const uri=at(id,"media_content_id"), names=[at(id,"media_album_name"),at(id,"media_title")].filter(Boolean).map(normName);
+  const list=mediaStations(); let i=list.findIndex(x=>x.uri&&x.uri===uri);
+  if(i<0) i=list.findIndex(x=>[x.name,x.found].filter(Boolean).some(n=>names.includes(normName(n))));
+  return i;
+}
+const isLiveRadio = id => stationOn(id)>=0 || /(^|[:/])radio\//.test(String(at(id,"media_content_id")||""));
+const ART_COL=[["#2f7de0","#6cc5ff"],["#d8432f","#ff9a5c"],["#138a72","#5fe0b8"],["#6b3fd0","#b08cff"],["#c8264f","#ff6f8e"],["#a8761a","#ffd35c"]];
+const initials = n => { const w=String(n).replace(/\b(npo|radio)\b/ig," ").trim().split(/\s+/).filter(Boolean); const f=w[0]||String(n).trim()||"?"; return (/^\d+$/.test(f)&&/radio/i.test(n)?"R"+f:w.length>1&&f.length>4?w.map(x=>x[0]).join(""):f).slice(0,4).toUpperCase(); };
+function art(name, img, i, size){
+  const c=ART_COL[((i%6)+6)%6], t=initials(name), src=img&&hass&&hass.hassUrl?hass.hassUrl(img):img;
+  return `<div class="art" style="width:${size}px;height:${size}px;border-radius:${Math.round(size*.22)}px;background:linear-gradient(140deg,${c[0]},${c[1]});font-size:${Math.round(size*(t.length>3?.25:.32))}px"><span>${esc(t)}</span>${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div>`;
+}
+const EQ=`<span class="eq"><i></i><i></i><i></i><i></i></span>`;
+function nowInfo(id){
+  const i=stationOn(id), s=i>=0?mediaStations()[i]:null, title=at(id,"media_title"), artist=at(id,"media_artist");
+  if(s){ const song=title&&normName(title)!==normName(s.name)&&normName(title)!==normName(s.found)?title:""; return {name:s.name, l1:song, l2:song?artist||"":"", img:s.image||at(id,"entity_picture"), i}; }
+  return {name:title||at(id,"media_album_name")||"Er speelt iets", l1:artist||"", l2:title?at(id,"media_album_name")||"":"", img:at(id,"entity_picture"), i:3};
+}
+const speakerName = id => mediaPlayers().length>1||!/soundbar/i.test(fname(id)) ? fname(id).trim() : "Soundbar";
+function miniPlayer(){
+  const id=mediaPlayers().find(p=>st(p)==="playing"); if(!id) return "";
+  const n=nowInfo(id);
+  return `<div class="card tap-card" data-act="tab" data-tab="media" style="margin-top:18px;padding:14px 16px;cursor:pointer"><div class="row" style="gap:14px">${art(n.name,n.img,n.i,52)}<div style="flex:1;min-width:0"><div class="row" style="gap:9px;font-weight:700;font-size:17px"><span class="cut">${esc(n.name)}</span>${EQ}</div><div class="cut" style="font-size:14px;color:var(--dim)">${esc([n.l1,speakerName(id)].filter(Boolean).join(" · "))}</div></div><button class="btn round" style="width:50px;min-height:50px;flex:none" aria-label="Stoppen" data-act="playpause" data-id="${esc(id)}">${isLiveRadio(id)?ICONS.stop:ICONS.pause}</button></div></div>`;
+}
+const MTYPE={track:"Nummer",album:"Album",playlist:"Afspeellijst",artist:"Artiest",radio:"Radio",podcast:"Podcast",podcast_episode:"Podcast",audiobook:"Luisterboek",folder:"Map"};
+function pageMedia(){
+  if(!media&&!mediaBusy) setTimeout(loadMedia,0);
+  const ps=mediaPlayers(), id=playerNow(), list=mediaStations();
+  if(!id) return card("Media", `<div class="empty">Kies eerst een speaker uit Music Assistant bij Instellingen → Media.</div>`);
+  const s=st(id), on=["playing","paused","buffering"].includes(s), cur=stationOn(id), v=volOf(id);
+  if(starting&&((s==="playing"&&cur>=0&&list[cur].name===starting.name)||Date.now()-starting.t>12000)) starting=null;
+  const n=starting?{name:starting.name,l1:"wordt gestart…",l2:"",img:(list.find(x=>x.name===starting.name)||{}).image,i:Math.max(0,list.findIndex(x=>x.name===starting.name))}:on?nowInfo(id):null;
+  const live=isLiveRadio(id);
+  const now=card(n?"Nu te horen":"Media", `<div class="row" style="gap:18px">${n?art(n.name,n.img,n.i,G(120,88)):`<div class="art" style="width:${G(120,88)}px;height:${G(120,88)}px;border-radius:22px;background:rgba(255,255,255,.08);color:var(--faint)"><div style="width:38px;height:38px">${ICONS.note}</div></div>`}
+      <div style="flex:1;min-width:0"><div style="font-size:${G("30px","24px")};font-weight:750;line-height:1.15;overflow-wrap:anywhere">${n?esc(n.name):s==="unavailable"?"Speaker niet bereikbaar":"Er speelt niets"}</div>
+      ${n&&n.l1?`<div style="font-size:${G("19px","16px")};color:var(--dim);margin-top:5px;line-height:1.3">${esc(n.l1)}${n.l2?`<br>${esc(n.l2)}`:""}</div>`:!n&&s!=="unavailable"?`<div style="font-size:16px;color:var(--dim);margin-top:5px">Kies een zender</div>`:""}
+      <div style="font-size:14px;color:var(--green);margin-top:6px;font-weight:600">${esc(speakerName(id))}</div></div>
+      ${on?`<button class="btn round" style="background:#fff;color:#0b1426;flex:none" aria-label="${s==="playing"?"Stoppen":"Afspelen"}" data-act="playpause" data-id="${esc(id)}">${s==="playing"?(live?ICONS.stop:ICONS.pause):ICONS.play}</button>`:""}</div>
+    ${v!=null&&s!=="unavailable"?`<div class="row" style="gap:16px;margin-top:20px"><div style="width:24px;height:24px;flex:none;color:var(--dim)">${ICONS.speaker}</div><div class="vol" data-vol="${esc(id)}"><div class="track"><div class="fill" style="width:${v}%"></div></div></div><div style="width:52px;text-align:right;font-weight:700">${v}%</div></div>`:""}`, s==="playing"&&!starting?EQ:"");
+  const speakers=ps.length>1?card("Speaker", `<div class="chips" style="flex-wrap:wrap">${ps.map(p=>`<button class="chip" data-act="player" data-id="${esc(p)}" style="${p===id?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(p).trim())}${st(p)==="playing"?" ♪":""}</button>`).join("")}</div>`):"";
+  const fav=card("Favoriete zenders", `<div class="stations" style="grid-template-columns:repeat(${G(Math.max(4,list.length),3)},minmax(0,1fr))">${list.map((x,i)=>`<button class="station ${starting?(starting.name===x.name?"on":""):i===cur?"on":""} ${media&&!x.uri?"na":""}" data-act="radio" data-i="${i}">${art(x.name,x.image,i,G(72,60))}<span>${esc(x.name)}</span></button>`).join("")}</div>${media&&!media.ready?`<div class="empty" style="margin-top:8px">Music Assistant is niet bereikbaar.</div>`:""}`);
+  const rec=O.mediaRecent===false?"":card("Recent afgespeeld", !media?`<div class="empty">Wordt opgehaald…</div>`:media.recent.length?`<div style="display:grid;gap:4px">${media.recent.map((x,i)=>`<button class="recent" data-act="recent" data-i="${i}">${art(x.name,x.image,i+3,50)}<span class="tx"><b class="cut">${esc(x.name)}</b><small class="cut">${esc([MTYPE[x.type]||"",x.sub].filter(Boolean).join(" · "))}</small></span><span class="go">${ICONS.play}</span></button>`).join("")}</div>`:`<div class="empty">Nog niets te laten zien uit Music Assistant.</div>`);
+  return `<div class="cols" style="grid-template-columns:${G("1.25fr 1fr","1fr")};align-items:start"><div style="display:grid;gap:${G(18,12)}px">${now}${speakers}${fav}</div>${rec}</div>`;
+}
+
+const PAGES = {overzicht:pageOverzicht, licht:pageLicht, klimaat:pageKlimaat, energie:pageEnergie, media:pageMedia, beveiliging:pageBeveiliging};
 function renderTabs(){ const tb=$("#tabs"); if(!tb) return; tb.innerHTML = TABS.map(t=>`<button class="${t.id===tab?"on":""}" data-act="tab" data-tab="${t.id}">${ICONS[t.icon]}<span>${mobile&&t.id==="beveiliging"?"Veilig":t.name}</span></button>`).join(""); }
 let lastPage = "";
 function render(force){
@@ -432,7 +514,7 @@ function render(force){
     if(src&&old.getAttribute("src")!==src){ const pre=new Image(); pre.onload=()=>{ old.src=src; }; pre.src=src; } });
   if(!force) { const p=c.firstElementChild; if(p) p.style.animation="none"; }
 }
-function setTab(t){ tab=t; try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
+function setTab(t){ tab=t; if(t==="media") loadMedia(); try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
 
 function fitB(){
   const host=root.host; const w=host.clientWidth||1600; const top=host.getBoundingClientRect().top;
@@ -475,6 +557,7 @@ function startB(){
   drawSky(); render(true); buildTicker(); raf(tickAnim);
   every(()=>{ if(!demo) refreshData().then(()=>render()); },15*60000); every(()=>buildTicker(),5*60000);
   every(()=>{ if(tab==="beveiliging"&&!camId) { lastPage=""; render(); } }, 20000); // camerabeelden verversen
+  every(()=>{ if(tab==="media") loadMedia(); }, 60000); setTimeout(()=>{ if(alive&&!media) loadMedia(); },2500);
   // vanuit een melding: ?aandacht=1 → Overzicht, naar het blok Aandacht
   const deepLink=()=>{ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } if(!q.has("aandacht")) return;
     q.delete("aandacht"); try{ history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")); }catch(e){}
