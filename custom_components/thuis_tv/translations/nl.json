@@ -63,6 +63,8 @@
             "data": {
               "radio_stations": "Favoriete zenders (één per regel, max. 6: Naam, of Naam: link naar de stream)",
               "media_players": "Speakers uit Music Assistant (de eerste is de standaard)",
+              "soundbar": "Bediening van de soundbar (volume, bron, aan/uit) voor de eerste speaker",
+              "soundbar_sources": "Bronnen van de soundbar (per regel: bron: Eigen naam — leeg = alle)",
               "media_recent": "Recent afgespeeld tonen"
             }
           },

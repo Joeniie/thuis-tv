@@ -63,6 +63,8 @@
             "data": {
               "radio_stations": "Favourite stations (one per line, max. 6: Name, or Name: stream link)",
               "media_players": "Speakers from Music Assistant (the first is the default)",
+              "soundbar": "Soundbar control (volume, source, power) for the first speaker",
+              "soundbar_sources": "Soundbar sources (per line: source: Your name — empty = all)",
               "media_recent": "Show recently played"
             }
           },

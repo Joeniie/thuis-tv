@@ -143,6 +143,7 @@ const ACTIONS = {
   stocksave: () => saveStock(),
   radio: el => { const x=mediaStations()[+el.dataset.i]; if(!x) return; if(x.uri) playMedia(x.uri,"radio",x.name); else { toast(media&&media.ready?x.name+" niet gevonden; zet een link in de instellingen":media?"Music Assistant is niet bereikbaar":"Zenders worden nog opgezocht…", !!media); if(media) loadMedia(); } },
   recent: el => { const x=media&&media.recent[+el.dataset.i]; if(x) playMedia(x.uri,x.type,x.name); },
+  source: el => { const id=el.dataset.id, v=el.dataset.src; srcHold[id]={v,t:Date.now()}; svc("media_player","select_source",{source:v},{entity_id:id}); setTimeout(()=>{ if(alive) render(); },8200); render(); },
   player: el => { playerSel=el.dataset.id; lastPage=""; render(); },
   playpause: el => svc("media_player", st(el.dataset.id)==="playing"?(isLiveRadio(el.dataset.id)?"media_stop":"media_pause"):"media_play", {}, {entity_id:el.dataset.id}),
 };
@@ -496,6 +497,21 @@ function nowInfo(id){
   if(s){ const song=title&&normName(title)!==normName(s.name)&&normName(title)!==normName(s.found)?title:""; return {name:s.name, l1:song, l2:song?artist||"":"", img:s.image||at(id,"entity_picture"), i}; }
   return {name:title||at(id,"media_album_name")||"Er speelt iets", l1:artist||"", l2:title?at(id,"media_album_name")||"":"", img:at(id,"entity_picture"), i:3};
 }
+// de soundbar zelf (volume, bron, aan/uit); hoort bij de eerste speaker
+const soundbar = () => { const b=O.soundbar; return b&&st(b)!==undefined&&st(b)!=="unavailable"?b:null; };
+const volId = id => id===(O.mediaPlayers||[])[0]&&soundbar()||id;
+const srcHold={};
+const srcFamily = s => { const x=String(s||"").toUpperCase(); return /ARC/.test(x)?"ARC":/^WIFI/.test(x)?"WIFI":/^(BT|BLUETOOTH)/.test(x)?"BT":x; };
+const srcOf = b => { const h=srcHold[b]; return h&&Date.now()-h.t<8000?h.v:at(b,"source"); };
+function soundbarSources(b){
+  const have=at(b,"source_list")||[], want=String(O.soundbarSources||"").split(/\n/).map(l=>/^\s*([^:]+?)\s*(?::\s*(.*?))?\s*$/.exec(l)).filter(Boolean).map(m=>({id:m[1],name:m[2]||m[1]}));
+  const list=want.filter(x=>!have.length||have.includes(x.id)); return list.length?list:have.map(x=>({id:x,name:x}));
+}
+function soundbarCard(){
+  const b=soundbar(); if(!b) return ""; const on=st(b)!=="off", cur=srcOf(b), list=soundbarSources(b);
+  const hit=list.find(x=>x.id===cur)||list.find(x=>srcFamily(x.id)===srcFamily(cur));
+  return `<div class="card"><div class="row"><h3 style="margin:0;flex:1">Soundbar</h3>${sw(b,on)}</div>${on&&list.length?`<div class="seg" style="margin-top:14px">${list.map(x=>`<button class="btn ${x===hit?"on":""}" style="flex:1" data-act="source" data-id="${esc(b)}" data-src="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div>${cur&&!hit?`<div class="s" style="font-size:14px;color:var(--faint);margin-top:10px">Bron nu: ${esc(cur)}</div>`:""}`:""}</div>`;
+}
 const speakerName = id => mediaPlayers().length>1||!/soundbar/i.test(fname(id)) ? fname(id).trim() : "Soundbar";
 function miniPlayer(){
   const id=mediaPlayers().find(p=>st(p)==="playing"); if(!id) return "";
@@ -507,20 +523,20 @@ function pageMedia(){
   if(!media&&!mediaBusy) setTimeout(loadMedia,0);
   const ps=mediaPlayers(), id=playerNow(), list=mediaStations();
   if(!id) return card("Media", `<div class="empty">Kies eerst een speaker uit Music Assistant bij Instellingen → Media.</div>`);
-  const s=st(id), on=["playing","paused","buffering"].includes(s), cur=stationOn(id), v=volOf(id);
+  const s=st(id), on=["playing","paused","buffering"].includes(s), cur=stationOn(id), vid=volId(id), v=volOf(vid), sb=soundbar(), tv=sb&&vid===sb&&st(sb)!=="off"&&srcFamily(srcOf(sb))==="ARC";
   if(starting&&((s==="playing"&&cur>=0&&list[cur].name===starting.name)||Date.now()-starting.t>12000)) starting=null;
   const n=starting?{name:starting.name,l1:"wordt gestart…",l2:"",img:(list.find(x=>x.name===starting.name)||{}).image,i:Math.max(0,list.findIndex(x=>x.name===starting.name))}:on?nowInfo(id):null;
   const live=isLiveRadio(id);
   const now=card(n?"Nu te horen":"Media", `<div class="row" style="gap:18px">${n?art(n.name,n.img,n.i,G(120,88)):`<div class="art" style="width:${G(120,88)}px;height:${G(120,88)}px;border-radius:22px;background:rgba(255,255,255,.08);color:var(--faint)"><div style="width:38px;height:38px">${ICONS.note}</div></div>`}
-      <div style="flex:1;min-width:0"><div style="font-size:${G("30px","24px")};font-weight:750;line-height:1.15;overflow-wrap:anywhere">${n?esc(n.name):s==="unavailable"?"Speaker niet bereikbaar":"Er speelt niets"}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:${G("30px","24px")};font-weight:750;line-height:1.15;overflow-wrap:anywhere">${n?esc(n.name):tv?"TV-geluid":s==="unavailable"?"Speaker niet bereikbaar":"Er speelt niets"}</div>
       ${n&&n.l1?`<div style="font-size:${G("19px","16px")};color:var(--dim);margin-top:5px;line-height:1.3">${esc(n.l1)}${n.l2?`<br>${esc(n.l2)}`:""}</div>`:!n&&s!=="unavailable"?`<div style="font-size:16px;color:var(--dim);margin-top:5px">Kies een zender</div>`:""}
       <div style="font-size:14px;color:var(--green);margin-top:6px;font-weight:600">${esc(speakerName(id))}</div></div>
       ${on?`<button class="btn round" style="background:#fff;color:#0b1426;flex:none" aria-label="${s==="playing"?"Stoppen":"Afspelen"}" data-act="playpause" data-id="${esc(id)}">${s==="playing"?(live?ICONS.stop:ICONS.pause):ICONS.play}</button>`:""}</div>
-    ${v!=null&&s!=="unavailable"?`<div class="row" style="gap:16px;margin-top:20px"><div style="width:24px;height:24px;flex:none;color:var(--dim)">${ICONS.speaker}</div><div class="vol" data-vol="${esc(id)}"><div class="track"><div class="fill" style="width:${v}%"></div></div></div><div style="width:52px;text-align:right;font-weight:700">${v}%</div></div>`:""}`, s==="playing"&&!starting?EQ:"");
+    ${v!=null&&(s!=="unavailable"||vid!==id)?`<div class="row" style="gap:16px;margin-top:20px"><div style="width:24px;height:24px;flex:none;color:var(--dim)">${ICONS.speaker}</div><div class="vol" data-vol="${esc(vid)}"><div class="track"><div class="fill" style="width:${v}%"></div></div></div><div style="width:52px;text-align:right;font-weight:700">${v}%</div></div>`:""}`, s==="playing"&&!starting?EQ:"");
   const speakers=ps.length>1?card("Speaker", `<div class="chips" style="flex-wrap:wrap">${ps.map(p=>`<button class="chip" data-act="player" data-id="${esc(p)}" style="${p===id?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(p).trim())}${st(p)==="playing"?" ♪":""}</button>`).join("")}</div>`):"";
   const fav=card("Favoriete zenders", `<div class="stations" style="grid-template-columns:repeat(${G(Math.max(4,list.length),3)},minmax(0,1fr))">${list.map((x,i)=>`<button class="station ${starting?(starting.name===x.name?"on":""):i===cur?"on":""} ${media&&!x.uri?"na":""}" data-act="radio" data-i="${i}">${art(x.name,x.image,i,G(72,60))}<span>${esc(x.name)}</span></button>`).join("")}</div>${media&&!media.ready?`<div class="empty" style="margin-top:8px">Music Assistant is niet bereikbaar.</div>`:""}`);
   const rec=O.mediaRecent===false?"":card("Recent afgespeeld", !media?`<div class="empty">Wordt opgehaald…</div>`:media.recent.length?`<div style="display:grid;gap:4px">${media.recent.map((x,i)=>`<button class="recent" data-act="recent" data-i="${i}">${art(x.name,x.image,i+3,50)}<span class="tx"><b class="cut">${esc(x.name)}</b><small class="cut">${esc([MTYPE[x.type]||"",x.sub].filter(Boolean).join(" · "))}</small></span><span class="go">${ICONS.play}</span></button>`).join("")}</div>`:`<div class="empty">Nog niets te laten zien uit Music Assistant.</div>`);
-  return `<div class="cols" style="grid-template-columns:${G("1.25fr 1fr","1fr")};align-items:start"><div style="display:grid;gap:${G(18,12)}px">${now}${speakers}${fav}</div>${rec}</div>`;
+  return `<div class="cols" style="grid-template-columns:${G("1.25fr 1fr","1fr")};align-items:start"><div style="display:grid;gap:${G(18,12)}px">${now}${soundbarCard()}${speakers}${fav}</div>${rec}</div>`;
 }
 
 const PAGES = {overzicht:pageOverzicht, licht:pageLicht, klimaat:pageKlimaat, energie:pageEnergie, media:pageMedia, beveiliging:pageBeveiliging};
