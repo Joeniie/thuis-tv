@@ -260,6 +260,16 @@ function themeLine(th){
   }
 }
 const THEME_NAME={kerst:"Kerst",oudnieuw:"Oud & nieuw",koningsdag:"Koningsdag",pasen:"Pasen",halloween:"Halloween",lente:"Lente",zomer:"Zomer",herfst:"Herfst",winter:"Winter"};
+// deur- en raamsensoren (de deur van de oven e.d. telt niet mee); 'onbekend' = sensor geeft niets door
+function doorIds(){
+  const own=(typeof O!=="undefined"&&O&&O.doors)||[]; if(own.length) return own.filter(id=>st(id)!==undefined);
+  const live=typeof hass!=="undefined"&&hass&&hass.states;
+  return Object.keys(demo||!live?S:hass.states).filter(id=>{ if(!id.startsWith("binary_sensor.")||!["door","window","garage_door","opening"].includes(at(id,"device_class"))) return false;
+    const r=live&&hass.entities&&hass.entities[id]; return !(r&&(r.hidden||r.entity_category||/^home_connect/.test(r.platform||""))); });
+}
+const doorsUnknown = () => doorIds().filter(id=>!ok(st(id)));
+const doorName = id => String(at(id,"friendly_name")||id.split(".")[1].replace(/_/g," "));
+const calmLine = () => { const u=doorsUnknown(); return u.length?"Rustig, maar "+(u.length===1?"de sensor van "+doorName(u[0])+" geeft":u.length+" deursensoren geven")+" niets door.":"Alles veilig en rustig."; };
 const personIds = () => { let ids=(E.persons&&E.persons.length)?E.persons:(demo?Object.keys(S):Object.keys((typeof hass!=="undefined"&&hass&&hass.states)||{})).filter(i=>i.startsWith("person."));
   return ids.filter(i=>st(i)!==undefined); };
 const lcOf = id => { const e=(typeof ent==="function")?ent(id):S[id]; return e&&e.lc?new Date(e.lc):null; };
@@ -474,7 +484,7 @@ const SCENES = [
     return `<div style="position:absolute;left:0;top:0;width:${items.length?"880px":"100%"}">
       <div class="kicker">${esc(CONFIG.houseName.toLowerCase().replace(/^./,c=>c.toUpperCase()))} · overzicht</div>
       <div class="h">${greet()},<br><em>${home.length?esc(home.join(" & ")):"iedereen"}.</em></div>
-      <div class="sub" style="font-size:28px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues.join(", "))+".":"Alles veilig en rustig."}</div>
+      <div class="sub" style="font-size:28px;font-weight:600;color:${issues.length?"var(--amber)":doorsUnknown().length?"#ffd21f":"var(--green)"}">${issues.length?"Let op: "+esc(issues.join(", "))+".":esc(calmLine())}</div>
       <div style="margin-top:26px;max-width:860px">
         ${row(wIcon(wc,48),"Weer",`${nl(wt,0)}° · ${esc(COND[wc]||wc||"–")}${today?` <span style="color:var(--dim);font-weight:500">· vandaag ${nl(today.temperature,0)}°/${nl(today.templow,0)}°${today.precipitation_probability!=null?" · "+today.precipitation_probability+"% regen":""}</span>`:""}`)}
         ${wm?row(binIcon,"Afval",`${esc(wm[2])} <span style="color:var(--dim);font-weight:500">· ${dayWord(wDate)}</span>`):""}

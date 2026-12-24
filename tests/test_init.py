@@ -453,3 +453,27 @@ async def test_pellets_low(hass: HomeAssistant, freezer):
     assert len(sent()) == 1 and j[-1] is sent()[0]       # schommelen: geen nieuwe melding
     await stock("40", 20)
     assert j[-1].data["message"] == "clear_notification"
+
+
+async def test_door_sensor_unreachable(hass: HomeAssistant):
+    from datetime import timedelta
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+
+    j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    async_mock_service(hass, "notify", "mobile_app_iphone_van_natalia")
+    oven = er.async_get(hass).async_get_or_create("binary_sensor", "home_connect", "x", suggested_object_id="oven_door").entity_id
+    hass.states.async_set(oven, "on", {"device_class": "door"})
+    hass.states.async_set("binary_sensor.achterdeur", "unavailable", {"device_class": "door", "friendly_name": "Achterdeur"})
+    await _setup(hass)
+    att = hass.data[DOMAIN]["attention"]
+    assert [i.key for i in att.items() if i.key.startswith("door")] == ["door_unknown:binary_sensor.achterdeur"]
+    await att.async_evaluate()
+    assert not j
+    att._first["door_unknown:binary_sensor.achterdeur"] = dt_util.utcnow() - timedelta(minutes=61)
+    await att.async_evaluate()
+    await att.async_evaluate()
+    assert len(j) == 1 and j[0].data["title"] == "🚪 Achterdeur: sensor niet bereikbaar"
+    hass.states.async_set("binary_sensor.achterdeur", "off", {"device_class": "door"})
+    await att.async_evaluate()
+    assert j[-1].data["message"] == "clear_notification"

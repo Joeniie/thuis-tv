@@ -67,7 +67,8 @@ class AttentionNotifier:
 
     def _visible(self, eid: str) -> bool:
         ent = er.async_get(self.hass).async_get(eid)
-        return not (ent and (ent.hidden or ent.entity_category))
+        # de deur van een oven of vaatwasser (Home Connect) is geen buitendeur
+        return not (ent and (ent.hidden or ent.entity_category or ent.platform.startswith("home_connect")))
 
     def _name(self, eid: str) -> str:
         s = self.hass.states.get(eid)
@@ -90,6 +91,9 @@ class AttentionNotifier:
             s = self._state(d)
             if s and s.state == "on":
                 out.append(Item(f"door:{d}", 1, f"🚪 {self._name(d)} open", "", None, s.last_changed))
+            elif s and s.state in BAD:
+                out.append(Item(f"door_unknown:{d}", 1, f"🚪 {self._name(d)}: sensor niet bereikbaar",
+                                "Open of dicht is onbekend. Misschien is de batterij leeg.", 60, s.last_changed))
         persons = o.get("persons") or [s.entity_id for s in self.hass.states.async_all("person")]
         pstates = [self._state(p) for p in persons if self._state(p)]
         nobody = bool(pstates) and not any(p.state == "home" for p in pstates)

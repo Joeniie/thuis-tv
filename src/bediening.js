@@ -241,9 +241,11 @@ function attentionItems(){
   const pel=pelletStock();
   if(pel&&pel.low) add(pel.bags<=0?2:1,"🪵",pel.bags<=0?"Pellets op volgens de telling":"Pellets bijna op",pel.text,{label:"Bijwerken",act:"stock"});
   if(lock==="unlocked") add(2,"🔓","Voordeur niet op slot","",{label:confirmState["lock:"+E.lock]?"Nogmaals":"Op slot doen",act:"lock",id:E.lock});
-  const doors=(O.doors&&O.doors.length?O.doors:allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id))).filter(id=>st(id)==="on");
+  const doors=doorIds().filter(id=>st(id)==="on");
   const nDoors=doors.length||num(E.doorsOpen)||0;
   if(nDoors) add(1,"🚪",nDoors===1?(doors[0]?fname(doors[0])+" open":"1 deur open"):nDoors+" deuren en ramen open",doors.length>1?doors.slice(0,3).map(fname).join(", ")+(doors.length>3?"…":""):"",{label:"Bekijken",act:"tab",tab:"beveiliging"});
+  const dead=doorsUnknown();
+  if(dead.length) add(1,"🚪",dead.length===1?doorName(dead[0])+": sensor niet bereikbaar":dead.length+" deursensoren niet bereikbaar",dead.length===1?"Open of dicht is onbekend. Batterij leeg?":dead.slice(0,3).map(doorName).join(", ")+(dead.length>3?"…":""),{label:"Bekijken",act:"tab",tab:"beveiliging"});
   const pids=(typeof personIds==="function")?personIds():(E.persons||[]), nobody=pids.length>0&&!pids.some(p=>st(p)==="home");
   const lightsOn=allStates().filter(id=>id.startsWith("light.")&&!hidden(id)&&st(id)==="on"&&!at(id,"is_hue_group")&&!Array.isArray(at(id,"entity_id")));
   if(nobody&&lightsOn.length) add(2,"💡",lightsOn.length===1?"1 lamp aan, niemand thuis":lightsOn.length+" lampen aan, niemand thuis","",{label:"Alles uit",act:"call",svc:"light.turn_off",data:{entity_id:lightsOn}});
@@ -266,7 +268,7 @@ function attentionCard(){
 
 function pageOverzicht(){
   const lock=st(E.lock), alarm=st(E.alarm);
-  const doors=Math.max(num(E.doorsOpen)||0,(O.doors&&O.doors.length?O.doors:allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id))).filter(id=>st(id)==="on").length);
+  const doors=Math.max(num(E.doorsOpen)||0,doorIds().filter(id=>st(id)==="on").length);
   const att=attentionItems(), issues=att.filter(i=>!i.knmi&&i.lvl>=2).map(i=>i.text.toLowerCase());
   const home=E.persons.filter(p=>st(p)==="home").map(fname);
   const wE=ok(st(E.weather))?E.weather:E.weatherAlt, wc=st(wE), wt=at(wE,"temperature")??num(E.tempOut);
@@ -278,7 +280,7 @@ function pageOverzicht(){
     <div>
       <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
       <div class="h" style="font-size:${G("58px","38px")}">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
-      <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":"var(--green)"}">${issues.length?"Let op: "+esc(issues[0])+(issues.length>1?" en nog "+(issues.length-1)+(issues.length===2?" punt":" punten"):"")+".":"Alles veilig en rustig."}</div>
+      <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":doorsUnknown().length?"#ffd21f":"var(--green)"}">${issues.length?"Let op: "+esc(issues[0])+(issues.length>1?" en nog "+(issues.length-1)+(issues.length===2?" punt":" punten"):"")+".":esc(calmLine())}</div>
       <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:${G(22,10)}px">
         <div style="flex:none;display:flex">${wIcon(wc,G(74,62))}</div><div style="flex:none;font-size:${G(52,46)}px;font-weight:300">${nl(wt,0)}°</div>
         <div style="display:flex;gap:${G(10,8)}px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px ${G(10,0)}px;white-space:nowrap"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:${G(17,15)}px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
@@ -293,7 +295,7 @@ function pageOverzicht(){
   </div>
   <div class="grid" style="grid-template-columns:${G("repeat(6,1fr)","repeat(2,1fr)")};margin-top:18px">
     <div class="tile tap" data-act="lock" data-id="${esc(E.lock)}"><div class="l">Voordeur</div><div class="v ${lock==="locked"?"ok":"warn"}">${lock==="locked"?"Op slot":lock==="unlocked"?"Open":"–"}</div><div class="n">${confirmState["lock:"+E.lock]?"Tik nogmaals":"Tik om te wisselen"}</div></div>
-    <div class="tile tap" data-act="tab" data-tab="beveiliging"><div class="l">Beveiliging</div><div class="v ok">${({armed_home:"Thuis",armed_away:"Afwezig",armed_night:"Nacht",disarmed:"Uit",triggered:"ALARM"})[alarm]||"–"}</div><div class="n">${doors?doors+" deur(en) open":"Deuren dicht"}</div></div>
+    <div class="tile tap" data-act="tab" data-tab="beveiliging"><div class="l">Beveiliging</div><div class="v ok">${({armed_home:"Thuis",armed_away:"Afwezig",armed_night:"Nacht",disarmed:"Uit",triggered:"ALARM"})[alarm]||"–"}</div><div class="n">${doors?doors+" deur(en) open":doorsUnknown().length?doorsUnknown().length+" deur onbekend":"Deuren dicht"}</div></div>
     <div class="tile tap" data-act="tab" data-tab="licht"><div class="l">Licht</div><div class="v">${lightsOn}<small>aan</small></div><div class="n">Naar verlichting</div></div>
     <div class="tile tap" data-act="tab" data-tab="klimaat"><div class="l">Binnen</div><div class="v">${nl(tin,1)}°</div><div class="n">Buiten ${nl(num(E.tempOut),1)}°</div></div>
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Batterij</div><div class="v cool">${soc!==null?soc+"%":"–"}</div><div class="n">${eur(num(E.battValDay))} vandaag</div></div>
@@ -428,7 +430,7 @@ function pageBeveiliging(){
   const lock=E.lock, ls=st(lock), alarm=E.alarm, as=st(alarm);
   const cams=[...new Set([...(O.cameras&&O.cameras.length?O.cameras:allStates().filter(id=>id.startsWith("camera.")&&id!==E.radar&&!hidden(id)&&ok(st(id)))),...(O.rtspCameraIds||[])])].filter(id=>st(id)!==undefined);
   const covers=(O.covers&&O.covers.length?O.covers:allStates().filter(id=>id.startsWith("cover.")&&!hidden(id))).filter(id=>st(id)!==undefined);
-  const doors=(O.doors&&O.doors.length?O.doors.filter(id=>st(id)!==undefined):allStates().filter(id=>id.startsWith("binary_sensor.")&&["door","window","garage_door","opening"].includes(at(id,"device_class"))&&!hidden(id)));
+  const doors=doorIds();
   const vac=E.vacuum, vs=st(vac);
   const VAC={docked:"In het dock",cleaning:"Bezig",returning:"Terug naar dock",idle:"Wacht",paused:"Gepauzeerd",error:"Fout"};
   const confirmLock=confirmState["lock:"+lock];
@@ -438,7 +440,7 @@ function pageBeveiliging(){
         <div><div style="font-size:34px;font-weight:650">${ls==="locked"?"Op slot":ls==="unlocked"?"Niet op slot":esc(ls)}</div><div style="color:var(--dim);font-size:15px">${ok(st(E.lockBatt))?"batterij "+num(E.lockBatt)+"%":""}</div></div></div>
         <button class="btn ${ls==="locked"?(confirmLock?"bad":""):"on"}" style="width:100%;margin-top:18px" data-act="lock" data-id="${esc(lock)}">${ls==="locked"?(confirmLock?"Nogmaals tikken: openen":"Ontgrendelen"):"Op slot doen"}</button>`):""}
       ${as!==undefined?card("Alarm", `<div class="seg">${[["armed_home","alarm_arm_home","Thuis"],["armed_away","alarm_arm_away","Afwezig"],["armed_night","alarm_arm_night","Nacht"],["disarmed","alarm_disarm","Uit"]].filter(([s])=>s==="disarmed"||s==="armed_home"||s==="armed_away"||(at(alarm,"supported_features")||0)&4).map(([s,svc,n])=>`<button class="btn ${as===s?"on":""}" data-act="call" data-svc="alarm_control_panel.${svc}" data-id="${esc(alarm)}">${n}</button>`).join("")}</div>`, `<span style="color:${as==="triggered"?"var(--red)":"var(--green)"};letter-spacing:.06em">${({armed_home:"thuis",armed_away:"afwezig",armed_night:"nacht",disarmed:"uit",triggered:"ALARM"})[as]||esc(as)}</span>`):""}
-      ${card("Deuren & ramen", doors.length?`<div class="chips" style="flex-wrap:wrap">${doors.map(id=>`<span class="chip" style="cursor:default;${st(id)==="on"?"background:rgba(255,198,92,.22);color:var(--amber)":""}">${esc(fname(id))} · ${st(id)==="on"?"open":"dicht"}</span>`).join("")}</div>`:`<div class="empty">${num(E.doorsOpen)?num(E.doorsOpen)+" open":"Alles dicht"}</div>`)}
+      ${card("Deuren & ramen", doors.length?`<div class="chips" style="flex-wrap:wrap">${doors.map(id=>`<span class="chip" style="cursor:default;${st(id)==="on"?"background:rgba(255,198,92,.22);color:var(--amber)":st(id)==="off"?"":"color:var(--faint)"}">${esc(fname(id))} · ${st(id)==="on"?"open":st(id)==="off"?"dicht":"onbekend"}</span>`).join("")}</div>`:`<div class="empty">${num(E.doorsOpen)?num(E.doorsOpen)+" open":"Alles dicht"}</div>`)}
     </div>
     <div style="display:grid;gap:18px">
       ${covers.length?card("Screens & rolluik", covers.map(id=>{const p=at(id,"current_position"); return `<div class="toggle-row"><div class="t">${esc(fname(id))}<div class="s">${p!=null?p+"% open":({open:"open",closed:"dicht",opening:"gaat open",closing:"gaat dicht"})[st(id)]||esc(st(id))}</div></div>
