@@ -477,3 +477,20 @@ async def test_door_sensor_unreachable(hass: HomeAssistant):
     hass.states.async_set("binary_sensor.achterdeur", "off", {"device_class": "door"})
     await att.async_evaluate()
     assert j[-1].data["message"] == "clear_notification"
+
+
+async def test_news_article(hass: HomeAssistant, hass_ws_client, aioclient_mock):
+    aioclient_mock.get("https://feeds.nos.nl/nosnieuwsalgemeen", text="""<rss version="2.0"><channel><item><title>Kop</title>
+    <link>https://nos.nl/a</link><enclosure type="image/webp" url="https://cdn.nos.nl/x.webp"/>
+    <description><![CDATA[<p>Eerste <a href="https://x">alinea</a> &amp; meer.</p><h2>Tussenkop</h2><script>alert(1)</script><p>Tweede<br>regel</p>]]></description></item></channel></rss>""")
+    await _setup(hass)
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "thuis_tv/news"})
+    assert (await client.receive_json())["result"]["items"] == [{"title": "Kop", "t": None, "link": "https://nos.nl/a"}]
+    await client.send_json({"id": 2, "type": "thuis_tv/article", "link": "https://nos.nl/a"})
+    art = (await client.receive_json())["result"]["article"]
+    assert art["image"] == "https://cdn.nos.nl/x.webp"
+    assert art["body"] == [["p", "Eerste alinea & meer."], ["h", "Tussenkop"], ["p", "Tweede regel"]]
+    await client.send_json({"id": 3, "type": "thuis_tv/article", "link": "https://nos.nl/weg"})
+    assert (await client.receive_json())["result"]["article"] is None

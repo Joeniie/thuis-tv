@@ -48,7 +48,7 @@ Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudf
 
 ## Nieuws
 
-Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Algemeen. Alleen de koppen en de tijd worden getoond, met bronvermelding. Dat is volgens de NOS-voorwaarden toegestaan voor particulier, niet-commercieel gebruik. Een andere feed of geen nieuws stel je in onder **Nieuws**.
+Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Algemeen. Tik in Thuis Bediening op een kop (ook in de lichtbalk) om het artikel te lezen: de tekst en foto die de uitgever in de feed meestuurt, ongewijzigd, met een knop naar het origineel. Gebruik dit alleen privé: de NOS staat haar feeds toe voor particulier, niet-commercieel gebruik met bronvermelding. Een andere feed of geen nieuws stel je in onder **Nieuws**.
 
 ## Weer en feestdagen op de achtergrond
 

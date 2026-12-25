@@ -151,3 +151,28 @@
 #tabs button{padding-left:20px;padding-right:20px}
 .m #tabs button{min-width:0;padding-left:0;padding-right:0}
 .btn.round[data-act=playpause] svg{width:32px;height:32px}
+
+/* Nieuws lezen */
+button.news-item{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+button.news-item:first-of-type{border-top:0}
+button.news-item:active .tt{opacity:.6}
+button.news-item:focus-visible{outline:2px solid var(--line);outline-offset:4px;border-radius:6px}
+#tick [data-act]{cursor:pointer}
+.artback{position:absolute;inset:0}
+.article{position:relative;display:flex;flex-direction:column;width:min(780px,100%);max-height:100%;background:#142033;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.arthead{flex:none;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 28px;font-size:15px;color:var(--dim);border-bottom:1px solid var(--line)}
+.arthead span{flex:1;min-width:0}
+.arthead .btn.round{width:48px;min-height:48px;font-size:20px}
+.artbody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:24px 28px 30px}
+#overlay .artbody img{width:100%;max-height:none;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:22px}
+.artbody h2{font-size:32px;line-height:1.18;letter-spacing:-.015em;font-weight:700;margin:0 0 18px;text-wrap:balance}
+.artbody h4{font-size:21px;line-height:1.3;font-weight:700;margin:26px 0 8px}
+.artbody p{font-size:19px;line-height:1.6;margin:0 0 16px;color:#dde5ef;overflow-wrap:anywhere}
+.artbody p.li{padding-left:22px;position:relative}
+.artbody p.li::before{content:"•";position:absolute;left:4px}
+.artbody a.btn{margin-top:10px;text-decoration:none}
+.m #overlay:has(.article){padding:calc(14px + var(--sat,0px)) 10px 14px}
+.m .arthead{padding-left:20px}
+.m .artbody{padding:18px 20px 26px}
+.m .artbody h2{font-size:26px}
+.m .artbody p{font-size:18px}

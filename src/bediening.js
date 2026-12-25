@@ -140,6 +140,7 @@ const ACTIONS = {
   closecam: () => closeCam(),
   noop: () => {},
   stock: () => openStock(),
+  article: el => openArticle(el.dataset.link),
   stocksave: () => saveStock(),
   radio: el => { const x=mediaStations()[+el.dataset.i]; if(!x) return; if(x.uri) playMedia(x.uri,"radio",x.name); else { toast(media&&media.ready?x.name+" niet gevonden; zet een link in de instellingen":media?"Music Assistant is niet bereikbaar":"Zenders worden nog opgezocht…", !!media); if(media) loadMedia(); } },
   recent: el => { const x=media&&media.recent[+el.dataset.i]; if(x) playMedia(x.uri,x.type,x.name); },
@@ -202,7 +203,24 @@ function openCam(id){ camId=id; const o=$("#overlay"); o.classList.add("on"); cl
     }).catch(()=>mjpeg());
   } else mjpeg();
 }
-function closeCam(){ camId=null; clearInterval(camTimer); const o=$("#overlay"); o.querySelectorAll("video").forEach(v=>{ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }); o.querySelectorAll("img.live").forEach(i=>i.src=""); o.innerHTML=""; o.classList.remove("on"); }   // leegmaken = stream stoppen
+function closeCam(){ camId=null; artReq++; clearInterval(camTimer); const o=$("#overlay"); o.querySelectorAll("video").forEach(v=>{ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }); o.querySelectorAll("img.live").forEach(i=>i.src=""); o.innerHTML=""; o.classList.remove("on"); }   // leegmaken = stream stoppen
+
+/* ---------- nieuwsartikel lezen ---------- */
+let artReq=0;
+async function openArticle(link){
+  const n=(news||[]).find(x=>x.link===link); if(!n) return; const o=$("#overlay"), rq=++artReq;
+  const safe=/^https?:\/\//.test(link)?link:"", site=safe?new URL(safe).hostname.replace(/^www\./,""):"";
+  const d=n.t?new Date(n.t):null, when=d?DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]+", "+hhmm(d):"";
+  const show=(a,msg)=>{ o.innerHTML=`<div class="artback" data-act="closecam"></div><div class="article" role="dialog" aria-label="Nieuwsartikel">
+    <div class="arthead"><span>${esc([site,when].filter(Boolean).join(" · "))}</span><button class="btn round" data-act="closecam" aria-label="Sluiten">✕</button></div>
+    <div class="artbody">${a&&/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" referrerpolicy="no-referrer">`:""}<h2>${esc(n.title)}</h2>
+    ${a&&a.body.length?a.body.map(([k,t])=>k==="h"?`<h4>${esc(t)}</h4>`:`<p${k==="li"?` class="li"`:""}>${esc(t)}</p>`).join(""):`<p style="color:var(--dim)">${msg}</p>`}
+    ${safe?`<a class="btn" href="${esc(safe)}" target="_blank" rel="noopener noreferrer">Open op ${esc(site)}</a>`:""}</div></div>`;
+    const im=o.querySelector(".artbody img"); if(im) im.addEventListener("error",()=>im.remove()); };
+  o.classList.add("on"); show(null,"Artikel laden…");
+  let a=null; try{ const r=await hass.callWS({type:"thuis_tv/article",link}); a=r&&r.article; }catch(e){}
+  if(rq===artReq&&o.querySelector(".article")) show(a,"De tekst van dit artikel is hier niet beschikbaar."+(safe?" Je kunt het wel op de site lezen.":""));
+}
 
 /* ---------- pagina's ---------- */
 const card = (title, body, extra="", style="") => `<div class="card" style="${style}"><h3>${title}<span class="spacer"></span>${extra}</h3>${body}</div>`;
@@ -301,7 +319,7 @@ function pageOverzicht(){
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Batterij</div><div class="v cool">${soc!==null?soc+"%":"–"}</div><div class="n">${eur(num(E.battValDay))} vandaag</div></div>
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Stroom nu</div><div class="v">${eur(price,2)}</div><div class="n">${watt(pw(E.load)).replace(/<small>(.*?)<\/small>/," $1")} verbruik</div></div>
   </div>
-  ${items.length?`<div style="margin-top:18px">${card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<div class="news-item"><div class="ago">${ago(n.t)}</div><div class="tt">${esc(n.title)}</div></div>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`)}</div>`:""}`;
+  ${items.length?`<div style="margin-top:18px">${card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<${n.link?`button data-act="article" data-link="${esc(n.link)}"`:"div"} class="news-item"><span class="ago">${ago(n.t)}</span><span class="tt">${esc(n.title)}</span></${n.link?"button":"div"}>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`)}</div>`:""}`;
 }
 
 function pageLicht(){

@@ -970,7 +970,7 @@ function buildTicker(){
     if(m===4&&d===27) items.push(["KONINGSDAG","Fijne Koningsdag!"]); }
   const p=num(E.priceNow); if(p!==null) items.push(["STROOM", eur(p,3)+"/kWh nu" + (prices?(()=>{const f=prices.filter(d=>d.t+36e5>Date.now()); const lo=f.reduce((a,b)=>b.p<a.p?b:a,f[0]); return lo?" · goedkoopst om "+pad(new Date(lo.t).getHours())+":00 ("+eur(lo.p,3)+")":"";})():"")]);
   const soc=num(E.soc); if(soc!==null) items.push(["BATTERIJ", soc+"% · vandaag "+eur(num(E.battValDay))+" bespaard"]);
-  (news||[]).slice(0,5).forEach(n=>items.push(["NOS", n.title]));
+  (news||[]).slice(0,5).forEach(n=>items.push(["NOS", n.title, n.link]));
   if(ok(st(E.knmiText))) items.push(["KNMI", (ok(st(E.knmiCode))?"code "+st(E.knmiCode)+" — ":"")+st(E.knmiText)]);
   const tom=st(E.wasteTomorrow); if(ok(tom)&&tom!=="Geen") items.push(["AFVAL","morgen "+tom+" — container buiten zetten"]); else if(ok(st(E.wasteNext))) items.push(["AFVAL",st(E.wasteNext)]);
   const tin=num(E.tempIn); if(tin!==null) items.push(["BINNEN", nl(tin,1)+"° · buiten "+nl(num(E.tempOut),1)+"°"]);
@@ -979,7 +979,7 @@ function buildTicker(){
   const fc=sum(E.fcTomorrow); if(fc!==null) items.push(["ZON MORGEN", nl(fc,1)+" kWh verwacht"]);
   if(ok(st(E.stook))&&st(E.stook)!=="code_green") items.push(["STOOKWIJZER", {code_yellow:"geel",code_orange:"oranje — liever niet stoken",code_red:"rood — niet stoken"}[st(E.stook)]||st(E.stook)]);
   if(st(E.lock)==="unlocked") items.push(["VOORDEUR","niet op slot"]);
-  const html=items.map(([k,v])=>`<span><b>${esc(k)}</b>${esc(v)}</span><span class="sep">◆</span>`).join("");
+  const html=items.map(([k,v,l])=>`<span${l?` data-act="article" data-link="${esc(l)}"`:""}><b>${esc(k)}</b>${esc(v)}</span><span class="sep">◆</span>`).join("");
   const t=$("#tick"); t.innerHTML=html+html; tickW=t.scrollWidth/2;
 }
 let lastT=performance.now();

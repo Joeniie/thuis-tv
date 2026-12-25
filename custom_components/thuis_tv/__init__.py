@@ -54,6 +54,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     websocket_api.async_register_command(hass, ws_get_config)
     websocket_api.async_register_command(hass, ws_get_news)
+    websocket_api.async_register_command(hass, ws_get_article)
     websocket_api.async_register_command(hass, ws_get_media)
     from .media import MediaImageView
 
@@ -168,6 +169,14 @@ def ws_get_news(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
     """Laatste nieuwskoppen voor de kaart."""
     feed = hass.data.get(DOMAIN, {}).get("news")
     connection.send_result(msg["id"], {"items": feed.items if feed else []})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "thuis_tv/article", vol.Required("link"): str})
+@callback
+def ws_get_article(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Tekst van één nieuwsartikel, zoals meegestuurd in de feed."""
+    feed = hass.data.get(DOMAIN, {}).get("news")
+    connection.send_result(msg["id"], {"article": feed.articles.get(msg["link"]) if feed else None})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "thuis_tv/media"})
