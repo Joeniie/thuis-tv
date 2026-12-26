@@ -56,7 +56,7 @@ Uitzetten of een ander uur kiezen kan onder **Instellingen → Bediening**.
 
 ## Goedkoopste moment voor apparaten
 
-Bovenaan het tabblad **Energie** zie je per apparaat wanneer aanzetten het goedkoopst is. Heeft het startuitstel, dan staat erbij hoeveel uur je instelt. Met **Herinner me** krijg je op dat moment een bericht, op de telefoons die ook de aandachtsmeldingen krijgen.
+Bovenaan het tabblad **Energie** zie je per apparaat wanneer aanzetten het goedkoopst is. Heeft het startuitstel, dan staat erbij hoeveel uur je instelt. Met **Herinner me** krijg je een kwartier van tevoren een bericht, of om 21:00 als het moment later op de avond of in de nacht valt. Het gaat naar de telefoons die ook de aandachtsmeldingen krijgen. Komt er daarna een goedkoper moment, dan staat er een uitroepteken bij en kun je de herinnering met één tik verzetten.
 
 Apparaten stel je in onder **Instellingen → Bediening**, één per regel, bijvoorbeeld `Droger: 2.5 uur, 2 kWh, klaar voor 23:00`. Een apparaat met *klaar voor* krijgt alleen tijden vanaf 07:00. Thuis TV zet de apparaten niet zelf aan. De bedragen zijn een schatting en houden geen rekening met een thuisbatterij of zonnepanelen.
 

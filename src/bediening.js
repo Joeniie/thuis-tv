@@ -146,7 +146,7 @@ const ACTIONS = {
   mday: el => { const d=+el.dataset.d; monthDay=monthDay===d?null:d; render(); },
   month: el => { const k=el.dataset.k; monthDay=null; if(tab!=="energie") setTab("energie"); monthSel=k; [k,mShift(k,-1)].forEach(loadMonth); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
   monthclose: () => { monthSel=null; lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
-  remind: el => setReminder(el.dataset.name, +el.dataset.at),
+  remind: el => setReminder(el.dataset.name, +el.dataset.at, el.dataset.change==="1"),
   gnarm: () => openGoodnight("arm"),
   gnundo: () => { closeCam(); hass.callWS({type:"thuis_tv/goodnight",action:"undo"}).then(()=>toast("Lampen gaan weer aan"),()=>toast("Lampen aanzetten is mislukt",true)); },
   radio: el => { const x=mediaStations()[+el.dataset.i]; if(!x) return; if(x.uri) playMedia(x.uri,"radio",x.name); else { toast(media&&media.ready?x.name+" niet gevonden; zet een link in de instellingen":media?"Music Assistant is niet bereikbaar":"Zenders worden nog opgezocht…", !!media); if(media) loadMedia(); } },
@@ -592,10 +592,10 @@ const APPLIANCES = String(O.appliances||"").split(/\n/).map(l=>/^\s*([^:#]+?)\s*
 const applIcon = n => /vaat|afwas/i.test(n)?"🍽️":/droger/i.test(n)?"🌀":/was/i.test(n)?"🧺":/auto|laad/i.test(n)?"🚗":"🔌";
 let reminders={};
 async function loadReminders(){ if(demo||!hass||!APPLIANCES.length) return; try{ const r=await hass.callWS({type:"thuis_tv/reminders"}); reminders=(r&&r.items)||{}; if(alive) render(); }catch(e){} }
-async function setReminder(name,at){
-  const off=reminders[name]>Date.now(); if(demo){ toast("Herinnering (demo)"); return; }
-  try{ const r=await hass.callWS(off?{type:"thuis_tv/reminders",action:"cancel",name}:{type:"thuis_tv/reminders",action:"set",name,at}); reminders=(r&&r.items)||{};
-    toast(off?"Herinnering uitgezet":`Bericht ${whenTxt(at)} voor de ${name.toLowerCase()}`); render(); }
+async function setReminder(name,at,change){
+  const cur=reminders[name], off=!change&&cur&&cur.at>Date.now(), a=APPLIANCES.find(x=>x.name===name); if(demo){ toast("Herinnering (demo)"); return; }
+  try{ const r=await hass.callWS(off?{type:"thuis_tv/reminders",action:"cancel",name}:{type:"thuis_tv/reminders",action:"set",name,at,delay:!!(a&&a.delay)}); reminders=(r&&r.items)||{};
+    const n=reminders[name]; toast(off||!n?"Herinnering uitgezet":n.sent||n.send<=Date.now()+5000?`Bericht over de ${name.toLowerCase()} komt er nu aan`:`Bericht ${whenTxt(n.send)} voor de ${name.toLowerCase()}`); render(); }
   catch(e){ toast("Herinnering instellen is mislukt",true); }
 }
 const whenTxt = t => { const d=new Date(t), n=new Date(), tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1); return (d.toDateString()===n.toDateString()?"":d.toDateString()===tm.toDateString()?"morgen ":DAYS[d.getDay()]+" ")+"om "+hhmm(d); };
@@ -611,15 +611,19 @@ function bestStart(a){
   if(a.delay) for(let k=1;k<=12;k++){ const t=now+k*36e5, c=runCost(t,a); if(c!==null&&fits(t)) opts.push([t,c,k]); }
   else for(let t=Math.ceil(now/18e5)*18e5;t<now+36*36e5;t+=18e5){ const c=runCost(t,a); if(c!==null&&t>now&&fits(t)) opts.push([t,c,0]); }
   if(!opts.length) return null; const lo=Math.min(...opts.map(o=>o[1])), b=opts.find(o=>o[1]<=lo+.01);
-  return {t:b[0], hours:b[2], save:c0-b[1], now:b[0]===now||(opts[0][0]===now&&c0-b[1]<.03)};
+  return {t:b[0], cost:b[1], hours:b[2], save:c0-b[1], now:b[0]===now||(opts[0][0]===now&&c0-b[1]<.03)};
 }
 function applianceCard(){
   if(!APPLIANCES.length||!prices) return "";
-  const rows=APPLIANCES.map(a=>{ const r=reminders[a.name]>Date.now()?reminders[a.name]:0, b=bestStart(a); if(!b&&!r) return "";
-    const t=r||b.t, save=b&&!r&&b.save>=.01?`scheelt ${eur(b.save,2)}`:"";
-    const sub=r?"Jullie krijgen dan een bericht":b.now?"Later aanzetten scheelt bijna niets":a.delay?`Startuitstel ${b.hours} uur${save?", "+save:""}`:save?save[0].toUpperCase()+save.slice(1):"Eerder kan niet voor "+pad(Math.floor(a.by/60))+":"+pad(a.by%60)+" klaar zijn";
-    const w=whenTxt(t), head=!r&&b.now?`${a.name}: nu`:`${a.name}: ${w.replace(/^om /,"")}`;
-    return `<div class="lrow"><span class="ic">${applIcon(a.name)}</span><span class="tx"><b>${esc(head)}</b><small>${esc(sub)}</small></span>${r||!b.now?`<button class="btn small ${r?"on":""}" style="flex:none;min-width:${G(150,118)}px" data-act="remind" data-name="${esc(a.name)}" data-at="${t}" aria-pressed="${!!r}">${r?"✓ Staat aan":"Herinner me"}</button>`:""}</div>`; }).join("");
+  const rows=APPLIANCES.map(a=>{ const m=reminders[a.name], r=m&&m.at>Date.now()?m:null, b=bestStart(a); if(!b&&!r) return "";
+    const t=r?r.at:b.t, save=b&&!r&&b.save>=.01?`scheelt ${eur(b.save,2)}`:"", short=x=>whenTxt(x).replace(/^om /,"");
+    // staat de herinnering al, maar is er inmiddels een duidelijk goedkoper moment?
+    const rc=r&&!r.sent?runCost(r.at,a):null, win=rc!==null&&b?rc-b.cost:0, better=win>=.03&&Math.abs(b.t-r.at)>9e5;
+    const sub=r?(better?`Beter moment: ${b.now?"nu":short(b.t)}, scheelt nog ${eur(win,2)}`:r.sent?"Bericht is verstuurd":`Bericht ${whenTxt(r.send)}`):b.now?"Later aanzetten scheelt bijna niets":a.delay?`Startuitstel ${b.hours} uur${save?", "+save:""}`:save?save[0].toUpperCase()+save.slice(1):a.by!==null?"Eerder kan niet voor "+pad(Math.floor(a.by/60))+":"+pad(a.by%60)+" klaar zijn":"";
+    const head=!r&&b.now?`${a.name}: nu`:`${a.name}: ${short(t)}`;
+    const on=r||!b.now?`<button class="btn small ${r?"on":""}" style="flex:none;min-width:${G(150,118)}px" data-act="remind" data-name="${esc(a.name)}" data-at="${t}" aria-pressed="${!!r}">${r?"✓ Staat aan":"Herinner me"}</button>`:"";
+    const move=better?(b.now?`<div class="lmove">Zet hem nu aan en tik op ✓ Staat aan om de herinnering uit te zetten</div>`:`<button class="btn small lmove" data-act="remind" data-change="1" data-name="${esc(a.name)}" data-at="${b.t}">Wijzig naar ${short(b.t)}</button>`):"";
+    return `<div class="lrow ${better?"better":""}"><span class="ic">${applIcon(a.name)}${better?`<i class="excl" role="img" aria-label="Er is een beter moment">!</i>`:""}</span><span class="tx"><b>${esc(head)}</b><small>${esc(sub)}</small></span>${mobile?on+move:move+on}</div>`; }).join("");
   if(!rows) return ""; const lim=APPLIANCES.filter(a=>a.by!==null);
   return `<div class="card list" style="margin-bottom:18px"><h3>Goedkoopste moment</h3>${rows}<div style="font-size:14px;line-height:1.45;color:var(--faint);margin-top:14px">Vergeleken met nu aanzetten, geschat.${lim.length?" "+esc(lim.map(a=>`${a.name} moet voor ${pad(Math.floor(a.by/60))}:${pad(a.by%60)} klaar zijn`).join(". "))+".":""}</div></div>`;
 }

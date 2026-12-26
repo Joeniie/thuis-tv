@@ -242,3 +242,10 @@ h3+.mrow{border-top:0;padding-top:0}
 .mday .tx{flex:1;min-width:0;text-align:center}
 .mday b{display:block;font-size:18px;font-weight:700}
 .mday small{display:block;font-size:14px;line-height:1.35;color:var(--dim);margin-top:2px}
+.lrow .ic{position:relative}
+.lrow.better small{color:var(--amber)}
+.excl{position:absolute;right:-6px;top:-9px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--amber);color:#2b1c00;font:900 15px/1 Inter,system-ui,sans-serif;box-shadow:0 0 0 4px rgba(255,198,92,.25)}
+.lmove{font-size:15px;color:var(--dim)}
+button.lmove{flex:none;background:var(--amber);color:#2b1c00;font-weight:700}
+.m .lrow.better{flex-wrap:wrap}
+.m .lmove{flex:1 0 100%}

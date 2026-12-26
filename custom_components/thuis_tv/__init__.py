@@ -258,6 +258,7 @@ async def ws_goodnight(hass: HomeAssistant, connection: websocket_api.ActiveConn
         vol.Optional("action", default="list"): vol.In(["list", "set", "cancel"]),
         vol.Optional("name", default=""): vol.All(str, vol.Length(max=40)),
         vol.Optional("at", default=0): vol.Coerce(float),
+        vol.Optional("delay", default=False): bool,
     }
 )
 @websocket_api.async_response
@@ -268,7 +269,7 @@ async def ws_reminders(hass: HomeAssistant, connection: websocket_api.ActiveConn
         connection.send_error(msg["id"], "not_ready", "Thuis TV is nog niet gestart")
         return
     name = msg["name"].strip()
-    if msg["action"] == "set" and not (name and await rem.async_set(name, msg["at"] / 1000)):
+    if msg["action"] == "set" and not (name and await rem.async_set(name, msg["at"] / 1000, msg["delay"])):
         connection.send_error(msg["id"], "invalid", "Dit tijdstip kan niet")
         return
     if msg["action"] == "cancel":

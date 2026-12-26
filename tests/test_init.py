@@ -616,31 +616,69 @@ async def test_reminders(hass: HomeAssistant, hass_ws_client, freezer):
     from datetime import timedelta
     from homeassistant.util import dt as dt_util
     from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to("2026-12-26 12:00:00+00:00")
     j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
     n = async_mock_service(hass, "notify", "mobile_app_iphone_van_natalia")
     entry = await _setup(hass)
-    client = await hass_ws_client(hass)
+    rem = hass.data[DOMAIN]["reminders"]
     now = dt_util.utcnow()
-    at = (now + timedelta(hours=7)).timestamp() * 1000
+    ts = lambda s: dt_util.parse_datetime(s).timestamp()  # noqa: E731
+    mine = lambda calls: [(c.data["title"], c.data["message"]) for c in calls if "zetten" in str(c.data.get("title"))]  # noqa: E731
 
-    async def ask(i, **kw):
-        await client.send_json({"id": i, "type": "thuis_tv/reminders", **kw})
-        return await client.receive_json()
+    async def at(when):
+        freezer.move_to(when); async_fire_time_changed(hass, dt_util.utcnow()); await hass.async_block_till_done()
 
-    assert (await ask(1))["result"]["items"] == {}
-    assert list((await ask(2, action="set", name="Vaatwasser", at=at))["result"]["items"]) == ["Vaatwasser"]
-    assert (await ask(3, action="set", name="Droger", at=at))["success"]
-    assert not (await ask(4, action="set", name="Oud", at=at - 8 * 36e5))["success"]
-    assert list((await ask(5, action="cancel", name="Droger"))["result"]["items"]) == ["Vaatwasser"]
+    assert await rem.async_set("Droger", ts("2026-12-26T18:00:00+01:00"))
+    assert await rem.async_set("Vaatwasser", ts("2026-12-27T03:00:00+01:00"), True)
+    assert await rem.async_set("Weg", ts("2026-12-26T18:00:00+01:00"))
+    assert not await rem.async_set("Oud", now.timestamp() - 60)
+    await rem.async_cancel("Weg")
+    assert {k: dt_util.as_local(dt_util.utc_from_timestamp(v["send"] / 1000)).strftime("%d %H:%M") for k, v in rem.items().items()} == {
+        "Droger": "26 17:45", "Vaatwasser": "26 21:00"}
     # overleeft herladen
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    async_fire_time_changed(hass, now + timedelta(hours=6)); await hass.async_block_till_done()
-    assert not [c for c in j if "Vaatwasser" in str(c.data.get("title"))]
-    async_fire_time_changed(hass, now + timedelta(hours=7, seconds=2)); await hass.async_block_till_done()
-    for calls in (j, n):
-        assert [c.data["title"] for c in calls if "aanzetten" in str(c.data.get("title"))] == ["⚡ Vaatwasser aanzetten"]
-    assert hass.data[DOMAIN]["reminders"].items() == {}
+    rem = hass.data[DOMAIN]["reminders"]
+    await at("2026-12-26 16:44:00+00:00"); assert not mine(j)
+    await at("2026-12-26 16:45:01+00:00")
+    assert mine(j) == mine(n) == [("⚡ Droger om 18:00 aanzetten", "Dan is stroom het goedkoopst.")]
+    assert rem.items()["Droger"]["sent"]
+    await at("2026-12-26 20:00:01+00:00")
+    assert mine(j)[-1] == ("⚡ Vaatwasser klaarzetten", "Stroom is vannacht om 03:00 het goedkoopst. Zet hem nu aan met 6 uur startuitstel.")
+    assert list(rem.items()) == ["Vaatwasser"]        # droger is voorbij
+    await at("2026-12-27 02:30:00+00:00")
+    assert len(mine(j)) == 2 and rem.items() == {}
+
+
+async def test_reminder_send_time(hass: HomeAssistant):
+    from homeassistant.util import dt as dt_util
+    from custom_components.thuis_tv.reminders import send_time
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    p = lambda s: dt_util.parse_datetime(f"2026-12-{s}:00+01:00")  # noqa: E731
+    for at, now, want in (
+        ("26T20:00", "26T13:00", "26T19:45"), ("26T21:10", "26T13:00", "26T20:55"), ("26T21:15", "26T13:00", "26T21:00"),
+        ("26T22:30", "26T13:00", "26T21:00"), ("27T00:05", "26T13:00", "26T21:00"), ("27T07:00", "26T13:00", "26T21:00"),
+        ("27T07:15", "26T13:00", "27T07:00"),
+        ("27T03:00", "26T22:00", "26T22:00"),   # al later dan 21:00: meteen
+        ("27T07:05", "26T22:00", "27T07:00"),   # vroege ochtend: om zeven uur
+        ("26T13:10", "26T13:00", "26T13:00"),
+    ):
+        assert send_time(p(at), p(now)) == p(want), (at, now)
+
+
+async def test_reminders_migrate_ws(hass: HomeAssistant, hass_ws_client, hass_storage):
+    from datetime import timedelta
+    from homeassistant.util import dt as dt_util
+    at = (dt_util.utcnow() + timedelta(hours=5)).timestamp()
+    hass_storage["thuis_tv.reminders"] = {"version": 1, "data": {"Vaatwasser": at, "Oud": at - 9 * 3600}}
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "thuis_tv/reminders"})
+    assert list((await client.receive_json())["result"]["items"]) == ["Vaatwasser"]
+    await client.send_json({"id": 2, "type": "thuis_tv/reminders", "action": "set", "name": "Wasmachine", "at": at * 1000, "delay": True})
+    assert set((await client.receive_json())["result"]["items"]) == {"Vaatwasser", "Wasmachine"}
+    hass.data[DOMAIN]["reminders"].async_stop()
 
 
 async def test_pellet_log(hass: HomeAssistant, freezer):
