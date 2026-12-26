@@ -619,11 +619,14 @@ function applianceCard(){
     const t=r?r.at:b.t, save=b&&!r&&b.save>=.01?`scheelt ${eur(b.save,2)}`:"", short=x=>whenTxt(x).replace(/^om /,"");
     // staat de herinnering al, maar is er inmiddels een duidelijk goedkoper moment?
     const rc=r&&!r.sent?runCost(r.at,a):null, win=rc!==null&&b?rc-b.cost:0, better=win>=.03&&Math.abs(b.t-r.at)>9e5;
-    const sub=r?(better?`Beter moment: ${b.now?"nu":short(b.t)}, scheelt nog ${eur(win,2)}`:r.sent?"Bericht is verstuurd":`Bericht ${whenTxt(r.send)}`):b.now?"Later aanzetten scheelt bijna niets":a.delay?`Startuitstel ${b.hours} uur${save?", "+save:""}`:save?save[0].toUpperCase()+save.slice(1):a.by!==null?"Eerder kan niet voor "+pad(Math.floor(a.by/60))+":"+pad(a.by%60)+" klaar zijn":"";
+    // startuitstel als je hem nu al klaarzet: hele uren, de goedkoopste van de twee die het dichtst bij zitten
+    let dl=0; if(r&&a.delay){ const x=(r.at-Date.now())/36e5, f=Math.floor(x), cost=n=>runCost(Date.now()+n*36e5,a)??Infinity; dl=x<.5?0:f<1?1:x-f<.1?f:cost(f)<=cost(f+1)&&cost(f)<Infinity?f:cost(f+1)<Infinity?f+1:Math.round(x); }
+    const now=dl?`Startuitstel nu: ${dl} uur\n`:"";
+    const sub=r?(better?`Beter moment: ${b.now?"nu":short(b.t)}${b.hours?`\nStartuitstel ${b.hours} uur, scheelt ${eur(win,2)}`:`, scheelt nog ${eur(win,2)}`}`:now+(r.sent?"Bericht is verstuurd":`Bericht ${whenTxt(r.send)}`)):b.now?"Later aanzetten scheelt bijna niets":a.delay?`Startuitstel ${b.hours} uur${save?", "+save:""}`:save?save[0].toUpperCase()+save.slice(1):a.by!==null?"Eerder kan niet voor "+pad(Math.floor(a.by/60))+":"+pad(a.by%60)+" klaar zijn":"";
     const head=!r&&b.now?`${a.name}: nu`:`${a.name}: ${short(t)}`;
     const on=r||!b.now?`<button class="btn small ${r?"on":""}" style="flex:none;min-width:${G(150,118)}px" data-act="remind" data-name="${esc(a.name)}" data-at="${t}" aria-pressed="${!!r}">${r?"✓ Staat aan":"Herinner me"}</button>`:"";
     const move=better?(b.now?`<div class="lmove">Zet hem nu aan en tik op ✓ Staat aan om de herinnering uit te zetten</div>`:`<button class="btn small lmove" data-act="remind" data-change="1" data-name="${esc(a.name)}" data-at="${b.t}">Wijzig naar ${short(b.t)}</button>`):"";
-    return `<div class="lrow ${better?"better":""}"><span class="ic">${applIcon(a.name)}${better?`<i class="excl" role="img" aria-label="Er is een beter moment">!</i>`:""}</span><span class="tx"><b>${esc(head)}</b><small>${esc(sub)}</small></span>${mobile?on+move:move+on}</div>`; }).join("");
+    return `<div class="lrow ${better?"better":""}"><span class="ic">${applIcon(a.name)}${better?`<i class="excl" role="img" aria-label="Er is een beter moment">!</i>`:""}</span><span class="tx"><b>${esc(head)}</b><small>${esc(sub).replace(/\n/g,"<br>")}</small></span>${mobile?on+move:move+on}</div>`; }).join("");
   if(!rows) return ""; const lim=APPLIANCES.filter(a=>a.by!==null);
   return `<div class="card list" style="margin-bottom:18px"><h3>Goedkoopste moment</h3>${rows}<div style="font-size:14px;line-height:1.45;color:var(--faint);margin-top:14px">Vergeleken met nu aanzetten, geschat.${lim.length?" "+esc(lim.map(a=>`${a.name} moet voor ${pad(Math.floor(a.by/60))}:${pad(a.by%60)} klaar zijn`).join(". "))+".":""}</div></div>`;
 }
