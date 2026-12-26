@@ -323,6 +323,41 @@ function attentionCard(){
     <div style="font-size:22px;line-height:1">${i.icon}</div><div style="flex:1 1 160px;min-width:0"><div style="font-size:17px;font-weight:650">${esc(i.text)}</div>${i.sub?`<div style="font-size:13px;color:var(--faint);margin-top:2px">${esc(i.sub)}</div>`:""}</div>${btn(i.fix)}</div>`).join("")}</div>`,"","margin-top:18px")+`</div>`;
 }
 
+/* ---------- overzicht dat meedenkt met de tijd ---------- */
+function dayPhase(){
+  if(O.dayLayout===false) return "dag"; const h=nowH().getHours();
+  return h>=+(O.eveningFrom||17)||h<6?"avond":h<10?"ochtend":"dag";
+}
+const listRow=(icon,t,sub)=>`<div class="lrow"><span class="ic">${icon}</span><span class="tx"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></div>`;
+function todayCard(){
+  const rows=[], same=(a,b)=>a.toDateString()===b.toDateString(), now=nowH(), days=forecast||[], i=Math.max(0,days.findIndex(d=>same(new Date(d.datetime),now))), d=days[i], n=days[i+1];
+  const wE=ok(st(E.weather))?E.weather:E.weatherAlt, t=at(wE,"temperature")??num(E.tempOut);
+  if(d){ const c=d.condition, wet=/rain|pour/.test(c), pp=d.precipitation_probability;
+    const sub=t!=null&&t<=0?"Het vriest: misschien ruiten krabben":wet?"Neem een jas mee"+(pp?`, ${Math.round(pp)}% kans op regen`:""):pp>=40?`${Math.round(pp)}% kans op regen`:n&&COND[n.condition]?`Morgen ${COND[n.condition].toLowerCase()}, ${nl(n.temperature,0)}°`:"";
+    rows.push(listRow(wIcon(c,34),`${COND[c]||"Vandaag"}, ${nl(d.temperature,0)}°`,sub)); }
+  const bin=when=>{ const k=Object.entries(E.waste||{}).filter(([,id])=>{ const x=parseNLDate(st(id)); return x&&same(x,when); }).map(x=>x[0]); if(k.length) return k.join(" en ");
+    const m=/(\d{1,2}-\d{1,2}-\d{4}):?\s*(.*)/.exec(st(E.wasteNext)||""), x=m&&parseNLDate(m[1]); return x&&same(x,when)?m[2]:""; };
+  const tm=new Date(now); tm.setDate(tm.getDate()+1); const a=bin(now), b=bin(tm);
+  if(a) rows.push(listRow("♻️",a+" wordt opgehaald","Staat de kliko al buiten?")); else if(b) rows.push(listRow("♻️","Morgen "+b,"Kliko vanavond buiten zetten"));
+  const f=(prices||[]).filter(x=>x.t+36e5>Date.now()&&same(new Date(x.t),new Date()));
+  if(f.length>1){ const lo=f.reduce((x,y)=>y.p<x.p?y:x); rows.push(listRow("⚡",lo.t<=Date.now()?"Stroom is nu het goedkoopst":`Stroom goedkoopst om ${pad(new Date(lo.t).getHours())}:00`,eur(lo.p,2)+" per kWh")); }
+  return rows.length?`<div class="card list" style="margin-top:18px"><h3>Vandaag</h3>${rows.join("")}</div>`:"";
+}
+function eveningLight(on){
+  const sc=SCENE_LIST.filter(s=>st(s.id)!==undefined); if(!sc.length&&!on) return "";
+  return `<div class="card" style="margin-top:18px"><h3>Licht<span class="spacer"></span><span style="color:${on?"var(--amber)":"var(--dim)"};letter-spacing:.02em">${on?on+" aan":"alles uit"}</span></h3>
+    ${sc.length?`<div style="display:grid;grid-template-columns:repeat(${Math.min(3,sc.length)},minmax(0,1fr));gap:10px">${sc.map(s=>`<button class="btn" style="padding:0 6px" data-act="toggle" data-id="${esc(s.id)}"><span class="cut">${esc(fname(s.id))}</span></button>`).join("")}</div>`:""}
+    ${on?`<button class="btn ${confirmState.alloff?"bad":""}" style="width:100%;margin-top:${sc.length?10:0}px" data-act="alloff">${confirmState.alloff?"Nogmaals: alles uit":"Alles uit"}</button>`:""}</div>`;
+}
+// radiozenders; speelt er iets anders dan een zender, dan blijft de gewone speler er ook staan
+function eveningMusic(){
+  const id=playerNow(), list=mediaStations(); if(!id||!list.length||st(id)==="unavailable") return miniPlayer();
+  const cur=stationOn(id), playing=st(id)==="playing";
+  if(starting&&((playing&&cur>=0&&list[cur].name===starting.name)||Date.now()-starting.t>12000)) starting=null;
+  const sel=starting?list.findIndex(x=>x.name===starting.name):playing?cur:-1, other=mediaPlayers().find(p=>st(p)==="playing"), song=playing&&cur>=0&&!starting?nowInfo(id):null;
+  return (other&&(other!==id||cur<0)&&!starting?miniPlayer():"")+`<div class="card" style="margin-top:18px"><h3>Muziek op ${esc(speakerName(id)==="Soundbar"?"de soundbar":speakerName(id))}</h3><div class="chips" style="flex-wrap:wrap;gap:10px">${list.map((x,i)=>`<button class="chip st ${i===sel?"on":""}" data-act="radio" data-i="${i}">${esc(x.name)}</button>`).join("")}${playing&&cur>=0?`<button class="chip st stop" data-act="playpause" data-id="${esc(id)}">Stop</button>`:""}</div>${song&&song.l1?`<div class="cut" style="font-size:15px;color:var(--dim);margin-top:12px">${esc([song.l1,song.l2].filter(Boolean).join(", "))}</div>`:""}</div>`;
+}
+
 function pageOverzicht(){
   const lock=st(E.lock), alarm=st(E.alarm);
   const doors=Math.max(num(E.doorsOpen)||0,doorIds().filter(id=>st(id)==="on").length);
@@ -330,36 +365,42 @@ function pageOverzicht(){
   const home=E.persons.filter(p=>st(p)==="home").map(fname);
   const wE=ok(st(E.weather))?E.weather:E.weatherAlt, wc=st(wE), wt=at(wE,"temperature")??num(E.tempOut);
   const lightsOn=allStates().filter(id=>id.startsWith("light.")&&!hidden(id)&&st(id)==="on"&&!at(id,"is_hue_group")&&!Array.isArray(at(id,"entity_id"))).length;
-  const quick=(O.quickActions||[]).filter(id=>st(id)!==undefined);
-  const items=(news||[]).slice(0,5);
+  const phase=dayPhase(), eve=phase==="avond", morn=phase==="ochtend";
+  // 's avonds staan de scènes al in de kaart Licht
+  const lightCard=eve?eveningLight(lightsOn):"", quick=(O.quickActions||[]).filter(id=>st(id)!==undefined&&!(lightCard&&SCENE_LIST.some(s=>s.id===id)));
+  const items=(news||[]).slice(0,morn?3:5);
   const soc=num(E.soc), tin=num(E.tempIn), price=num(E.priceNow);
-  return `<div class="cols" style="grid-template-columns:${G("1.15fr 1fr","1fr")}">
-    <div>
-      <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
-      <div class="h" style="font-size:${G("58px","38px")}">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
-      <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":doorsUnknown().length?"#ffd21f":"var(--green)"}">${issues.length?"Let op: "+esc(issues[0])+(issues.length>1?" en nog "+(issues.length-1)+(issues.length===2?" punt":" punten"):"")+".":esc(calmLine())}</div>
-      ${goodnightButton()}
-      <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:${G(22,10)}px">
+  const B={
+    weather:()=>`<div class="card" style="margin-top:22px;display:flex;align-items:center;gap:${G(22,10)}px">
         <div style="flex:none;display:flex">${wIcon(wc,G(74,62))}</div><div style="flex:none;font-size:${G(52,46)}px;font-weight:300">${nl(wt,0)}°</div>
         <div style="display:flex;gap:${G(10,8)}px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px ${G(10,0)}px;white-space:nowrap"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:${G(17,15)}px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>
-      </div>
-      ${miniPlayer()}
-      ${(()=>{ if(O.showPresence===false) return ""; const pr=presence(mobile?370:700, mobile?403:392); return pr?`<div class="card" style="margin-top:18px"><h3>Wie is er thuis<span class="spacer"></span><span style="color:var(--green);letter-spacing:.06em">${esc(presenceTitle(pr))}${mobile?"":" · "+esc(pr.line)}</span></h3>${pr.html}</div>`:""; })()}
-      ${mobile?attentionCard():""}
-    </div>
-    <div>${mobile?"":attentionCard().replace("margin-top:18px","margin-top:0")}
-      ${quick.length?`<div class="card" style="margin-top:18px"><h3>Snelle acties</h3><div class="chips" style="flex-wrap:wrap">${quick.map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}" style="${isOn(id)?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(id))}</button>`).join("")}</div></div>`:""}
-    </div>
-  </div>
-  <div class="grid" style="grid-template-columns:${G("repeat(6,1fr)","repeat(2,1fr)")};margin-top:18px">
+      </div>`,
+    house:()=>`${(()=>{ if(O.showPresence===false) return ""; const pr=presence(mobile?370:700, mobile?403:392); return pr?`<div class="card" style="margin-top:18px"><h3>Wie is er thuis<span class="spacer"></span><span style="color:var(--green);letter-spacing:.06em">${esc(presenceTitle(pr))}${mobile?"":" · "+esc(pr.line)}</span></h3>${pr.html}</div>`:""; })()}`,
+    quick:()=>`${quick.length?`<div class="card" style="margin-top:18px"><h3>Snelle acties</h3><div class="chips" style="flex-wrap:wrap">${quick.map(id=>`<button class="chip" data-act="toggle" data-id="${esc(id)}" style="${isOn(id)?"background:rgba(127,224,168,.22);color:var(--green)":""}">${esc(fname(id))}</button>`).join("")}</div></div>`:""}`,
+    tiles:()=>`<div class="grid" style="grid-template-columns:${G("repeat(6,1fr)","repeat(2,1fr)")};margin-top:18px">
     <div class="tile tap" data-act="lock" data-id="${esc(E.lock)}"><div class="l">Voordeur</div><div class="v ${lock==="locked"?"ok":"warn"}">${lock==="locked"?"Op slot":lock==="unlocked"?"Open":"–"}</div><div class="n">${confirmState["lock:"+E.lock]?"Tik nogmaals":"Tik om te wisselen"}</div></div>
     <div class="tile tap" data-act="tab" data-tab="beveiliging"><div class="l">Beveiliging</div><div class="v ok">${({armed_home:"Thuis",armed_away:"Afwezig",armed_night:"Nacht",disarmed:"Uit",triggered:"ALARM"})[alarm]||"–"}</div><div class="n">${doors?doors+" deur(en) open":doorsUnknown().length?doorsUnknown().length+" deur onbekend":"Deuren dicht"}</div></div>
     <div class="tile tap" data-act="tab" data-tab="licht"><div class="l">Licht</div><div class="v">${lightsOn}<small>aan</small></div><div class="n">Naar verlichting</div></div>
     <div class="tile tap" data-act="tab" data-tab="klimaat"><div class="l">Binnen</div><div class="v">${nl(tin,1)}°</div><div class="n">Buiten ${nl(num(E.tempOut),1)}°</div></div>
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Batterij</div><div class="v cool">${soc!==null?soc+"%":"–"}</div><div class="n">${eur(num(E.battValDay))} vandaag</div></div>
     <div class="tile tap" data-act="tab" data-tab="energie"><div class="l">Stroom nu</div><div class="v">${eur(price,2)}</div><div class="n">${watt(pw(E.load)).replace(/<small>(.*?)<\/small>/," $1")} verbruik</div></div>
+  </div>`,
+    news:()=>`${items.length?`<div style="margin-top:18px">${card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<${n.link?`button data-act="article" data-link="${esc(n.link)}"`:"div"} class="news-item"><span class="ago">${ago(n.t)}</span><span class="tt">${esc(n.title)}</span></${n.link?"button":"div"}>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`)}</div>`:""}`,
+    today:todayCard, light:()=>lightCard, music:eveningMusic, mini:miniPlayer, att:attentionCard };
+  // volgorde: [links, rechts, daaronder]; op de telefoon alles onder elkaar
+  const plan=mobile?{ochtend:["weather today mini news house att quick","","tiles"],avond:["light music house att weather quick","","tiles news"],dag:["weather mini house att quick","","tiles news"]}[phase]
+    :{ochtend:["weather mini house","today news att quick","tiles"],avond:["house weather","light music att quick","tiles news"],dag:["weather mini house","att quick","tiles news"]}[phase];
+  const put=l=>l.split(" ").filter(Boolean).map(k=>B[k]()).join("");
+  return `<div class="cols ov" style="grid-template-columns:${G("1.15fr 1fr","minmax(0,1fr)")}">
+    <div>
+      <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
+      <div class="h" style="font-size:${G("58px","38px")}">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
+      <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":doorsUnknown().length?"#ffd21f":"var(--green)"}">${issues.length?"Let op: "+esc(issues[0])+(issues.length>1?" en nog "+(issues.length-1)+(issues.length===2?" punt":" punten"):"")+".":esc(calmLine())}</div>
+      ${goodnightButton()}
+      ${put(plan[0])}
+    </div>${mobile?"":`<div class="rcol">${put(plan[1])}</div>`}
   </div>
-  ${items.length?`<div style="margin-top:18px">${card(`<span style="background:#e3001b;color:#fff;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:5px">NOS</span> Laatste nieuws`, items.map(n=>`<${n.link?`button data-act="article" data-link="${esc(n.link)}"`:"div"} class="news-item"><span class="ago">${ago(n.t)}</span><span class="tt">${esc(n.title)}</span></${n.link?"button":"div"}>`).join("")+`<div style="text-align:right;font-size:12px;color:var(--faint);margin-top:6px">Bron: NOS</div>`)}</div>`:""}`;
+  ${put(plan[2])}`;
 }
 
 function pageLicht(){

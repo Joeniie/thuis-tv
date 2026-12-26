@@ -46,6 +46,14 @@ data:
 
 Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudflare-tunnel of eigen domein).
 
+## Overzicht dat meedenkt met de tijd
+
+- **Ochtend (06:00–10:00):** weer, *Vandaag* (afval en goedkoopste stroom) en drie nieuwskoppen bovenaan.
+- **Overdag:** de gewone indeling.
+- **Avond (vanaf 17:00):** licht met je scènes en muziek met je radiozenders bovenaan, vanaf 21:00 met de knop Welterusten daarboven.
+
+Uitzetten of een ander uur kiezen kan onder **Instellingen → Bediening**.
+
 ## Het huisje
 
 Het huisje bij *Wie is er thuis* (en op de TV) laat zien wat er in huis gebeurt:

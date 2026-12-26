@@ -60,7 +60,9 @@
               "goodnight_from": "Show Good night from (hour)",
               "goodnight_keep": "Good night: leave these lights on",
               "house_up": "Windows in the house, upstairs (one per line: Name: light.a, light.b, max. 3)",
-              "house_down": "Windows in the house, downstairs (max. 4; both empty = house without rooms)"
+              "house_down": "Windows in the house, downstairs (max. 4; both empty = house without rooms)",
+              "day_layout": "Let the overview follow the time of day (morning, day, evening)",
+              "evening_from": "Evening layout from (hour)"
             }
           },
           "media": {

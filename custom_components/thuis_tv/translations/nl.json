@@ -60,7 +60,9 @@
               "goodnight_from": "Welterusten tonen vanaf (uur)",
               "goodnight_keep": "Welterusten: deze lampen aan laten",
               "house_up": "Ramen in het huisje, boven (per regel: Naam: light.a, light.b, max. 3)",
-              "house_down": "Ramen in het huisje, beneden (max. 4; beide leeg = huisje zonder kamers)"
+              "house_down": "Ramen in het huisje, beneden (max. 4; beide leeg = huisje zonder kamers)",
+              "day_layout": "Overzicht laten meedenken met de tijd (ochtend, overdag, avond)",
+              "evening_from": "Avondindeling vanaf (uur)"
             }
           },
           "media": {

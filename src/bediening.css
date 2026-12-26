@@ -202,3 +202,16 @@ button.news-item:focus-visible{outline:2px solid var(--line);outline-offset:4px;
 .step small{display:block;font-size:15px;color:var(--dim);margin-top:2px}
 .gnbtns{display:flex;gap:12px;margin-top:18px}
 .gnbtns .btn{flex:1;min-width:0;padding:0 12px;font-size:17px}
+
+/* Overzicht per dagdeel */
+.rcol>:first-child{margin-top:0!important}
+.lrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.list h3+.lrow{border-top:0;padding-top:0}
+.list .lrow:last-child{padding-bottom:0}
+.lrow .ic{flex:none;width:36px;display:grid;place-items:center;font-size:24px}
+.lrow .tx{flex:1;min-width:0}
+.lrow b{display:block;font-size:18px;font-weight:650}
+.lrow small{display:block;font-size:15px;color:var(--dim);margin-top:2px}
+.chip.st{font-size:17px;padding:13px 18px}
+.chip.st.on{background:rgba(127,224,168,.22);color:var(--green)}
+.chip.st.stop{background:#fff;color:#0b1426}
