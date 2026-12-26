@@ -193,7 +193,8 @@
               "airco_month": "Maandoverzicht: airco energie deze maand",
               "airco_prev_month": "Maandoverzicht: airco energie vorige maand",
               "pellet_today": "Maandoverzicht: pelletzakken vandaag",
-              "pellet_bag_price": "Maandoverzicht: prijs per zak pellets (€)"
+              "pellet_bag_price": "Maandoverzicht: prijs per zak pellets (€)",
+              "airco_today": "Maandoverzicht: airco energie vandaag"
             }
           },
           "zon_huis": {

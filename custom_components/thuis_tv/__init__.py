@@ -60,6 +60,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_goodnight)
     websocket_api.async_register_command(hass, ws_reminders)
     websocket_api.async_register_command(hass, ws_pellets)
+    websocket_api.async_register_command(hass, ws_airco)
     from .media import MediaImageView
 
     hass.http.register_view(MediaImageView(hass))
@@ -168,6 +169,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN]["pellets"] = pellets
     await pellets.async_start()
     entry.async_on_unload(pellets.async_stop)
+    from .aircolog import AircoLog
+
+    airco = AircoLog(hass, opts0.get("airco_today"), opts0.get("price_now"), opts0.get("airco"))
+    hass.data[DOMAIN]["airco"] = airco
+    await airco.async_start()
+    entry.async_on_unload(airco.async_stop)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -274,6 +281,14 @@ async def ws_reminders(hass: HomeAssistant, connection: websocket_api.ActiveConn
 def ws_pellets(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Gestookte zakken pellets per dag."""
     log = hass.data.get(DOMAIN, {}).get("pellets")
+    connection.send_result(msg["id"], {"days": log.days if log else {}})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "thuis_tv/airco"})
+@callback
+def ws_airco(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Verbruik en kosten van de airco per dag: [kWh, euro]."""
+    log = hass.data.get(DOMAIN, {}).get("airco")
     connection.send_result(msg["id"], {"days": log.days if log else {}})
 
 

@@ -510,12 +510,14 @@ async function loadMonth(k){
   const sets={power:O.costPower,feed:O.costFeed,gas:O.costGas,water:O.costWater,imp:CONFIG.stats.imp,exp:CONFIG.stats.exp,solar:CONFIG.stats.solar,bOut:CONFIG.stats.bOut,m3:O.statsGas,batt:[E.battValTotal],airco:[E.aircoMonth]};
   const ids=[...new Set(Object.values(sets).flat().filter(Boolean))];
   try{
-    const [r,p]=await Promise.all([hass.callWS({type:"recorder/statistics_during_period",start_time:start.toISOString(),end_time:new Date(Math.min(end,Date.now())).toISOString(),statistic_ids:ids,period:"day",types:["change","state"],units:{energy:"kWh",volume:"m³"}}),
-      hass.callWS({type:"thuis_tv/pellets"}).catch(()=>null)]);
+    const [r,p,al]=await Promise.all([hass.callWS({type:"recorder/statistics_during_period",start_time:start.toISOString(),end_time:new Date(Math.min(end,Date.now())).toISOString(),statistic_ids:ids,period:"day",types:["change","state"],units:{energy:"kWh",volume:"m³"}}),
+      hass.callWS({type:"thuis_tv/pellets"}).catch(()=>null), hass.callWS({type:"thuis_tv/airco"}).catch(()=>null)]);
     const perDay=name=>{ const out=Array(nd).fill(null); (sets[name]||[]).filter(Boolean).forEach(id=>(r[id]||[]).forEach(x=>{ const d=new Date(x.start); if(d>=start&&d<end&&x.change!=null) out[d.getDate()-1]=(out[d.getDate()-1]||0)+x.change; })); return out; };
     const o={at:Date.now(),nd,final:k<thisMonth()&&Date.now()-end>3*36e5}; Object.keys(sets).forEach(n=>o[n]=perDay(n));
     const last=(r[E.aircoMonth]||[]).filter(x=>x.state!=null&&new Date(x.start)>=start).pop();
     o.airco=k===thisMonth()?num(E.aircoMonth):k===mShift(thisMonth(),-1)&&num(E.aircoPrevMonth)!==null?num(E.aircoPrevMonth):last?last.state:null;
+    // wat per periode met de echte prijs is bijgehouden; loopt de maandteller van LG achter, dan telt dit
+    o.aLog=Object.entries((al&&al.days)||{}).filter(([d])=>d.startsWith(k)).reduce((s,[,v])=>[s[0]+v[0],s[1]+v[1]],[0,0]); if(o.aLog[0]>(o.airco||0)) o.airco=o.aLog[0];
     const pd=Object.entries((p&&p.days)||{}).filter(([d])=>d.startsWith(k)); o.pellets=pd.length?Object.fromEntries(pd.map(([d,v])=>[+d.slice(8),v])):null;
     const first=Object.keys((p&&p.days)||{}).sort()[0]; o.pelletFrom=first&&first.slice(0,7)===k&&+first.slice(8)>3?+first.slice(8):null;
     monthData[k]=o;
@@ -564,12 +566,12 @@ function pageMonth(){
   const bat=bv===null?"":`<div class="card row" style="gap:20px"><svg width="54" height="86" viewBox="0 0 54 86" style="flex:none"><rect x="17" y="0" width="20" height="9" rx="3" fill="#cfe4ff"/><rect x="3" y="8" width="48" height="75" rx="10" fill="none" stroke="#cfe4ff" stroke-width="4"/><rect x="10" y="34" width="34" height="42" rx="5" fill="#7fe0a8"/></svg><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:750;line-height:1.2">Batterij ${bv<=-.5?`kostte ${eur0(-bv)}`:`leverde ${eur0(Math.max(0,bv))} op`}</div>${bo!==null?`<div style="font-size:16px;color:var(--dim);margin-top:5px;line-height:1.4">${kwh(bo)} opgeslagen en later gebruikt</div>`:""}</div></div>`;
   const pel=o.pellets?Object.values(o.pellets).reduce((a,b)=>a+b,0):null, pelQ=!i.now&&i.cmp&&q.pellets&&!q.pelletFrom?Object.values(q.pellets).reduce((a,b)=>a+b,0):null, gm=get("m3");
   // airco: gemiddelde prijs van deze maand per kWh van het net; pellets: vaste prijs per zak
-  const avg=get("power")!==null&&imp>1?get("power")/imp:null, gasC=get("gas"), airC=o.airco!==null&&avg!==null?o.airco*avg:null, bagP=O.pelletBagPrice==null?6.5:+O.pelletBagPrice, pelC=pel!==null&&bagP>0?pel*bagP:null;
+  const avg=get("power")!==null&&imp>1?get("power")/imp:null, gasC=get("gas"), aRest=o.airco!==null?Math.max(0,o.airco-o.aLog[0]):0, aReal=o.airco>0?o.aLog[0]/o.airco:0, airC=o.airco===null||(aRest>.05&&avg===null)?null:o.aLog[1]+aRest*(avg||0), bagP=O.pelletBagPrice==null?6.5:+O.pelletBagPrice, pelC=pel!==null&&bagP>0?pel*bagP:null;
   const hrow=(t,c,q,d)=>row("",t,c!==null?eur0(c):q,(c!==null?[q,d[0]]:[d[0]]).filter(Boolean).join(", "),d[1]);
   const heat=[o.airco!==null?hrow("Airco",airC,kwh(o.airco),dif(o.airco,!i.now&&q?q.airco??null:null,kwh)):"",
     pel!==null?hrow("Pelletkachel",pelC,bags(pel),o.pelletFrom?[`geteld vanaf ${o.pelletFrom} ${mName(k)}`,null]:dif(pel,pelQ,bags)):"",
     gm!==null?hrow("Gas",gasC,m3(gm),dif(same("m3"),was("m3"),m3,true)):""].join("");
-  const hc=[airC,pelC,gm!==null?gasC:null].filter(v=>v!==null), hnote=airC!==null?`<div style="font-size:14px;line-height:1.45;color:var(--faint);margin-top:14px">Airco: verbruik maal je gemiddelde stroomprijs (${eur(avg,2)}). Dat bedrag zit ook al in Stroom${gasC!==null&&gm!==null?". Gas is al het gas, dus ook warm water of koken":""}.</div>`:"";
+  const hc=[airC,pelC,gm!==null?gasC:null].filter(v=>v!==null), hnote=airC!==null?`<div style="font-size:14px;line-height:1.45;color:var(--faint);margin-top:14px">Airco: ${aReal>=.95?"verbruik maal de stroomprijs op dat moment":aReal>0?`${Math.max(1,Math.round(aReal*100))}% is gerekend met de stroomprijs op dat moment, de rest met je gemiddelde (${eur(avg,2)})`:`verbruik maal je gemiddelde stroomprijs (${eur(avg,2)})`}. Dat bedrag zit ook al in Stroom${gasC!==null&&gm!==null?". Gas is al het gas, dus ook warm water of koken":""}.</div>`:"";
   const warm=heat?card("Warm gebleven",heat+hnote,hc.length>1?`<span style="color:#fff;letter-spacing:.02em">samen ${eur0(hc.reduce((a,b)=>a+b,0))}</span>`:""):"";
   const hero=`<div style="padding:4px 2px 0"><div class="h" style="font-size:${G(42,36)}px;line-height:1.1">${cap1(mName(k))} ${i.now?"kost tot nu toe":"kostte"} ${eur0(i.total)}</div><div style="font-size:20px;font-weight:600;margin-top:10px;color:${i.diff===null||Math.abs(i.diff)<.5?"var(--dim)":i.diff<0?"var(--green)":"var(--amber)"}">${esc(i.from?`Gemeten vanaf ${i.from} ${mName(k)}`:diffLine(i))}</div></div>`;
   const foot=`<div style="font-size:14px;line-height:1.45;color:var(--faint);padding:0 4px">Verbruik maal prijs. Vaste kosten, belastingteruggave en pellets zitten er niet in, dus je rekening wijkt af.</div>`;

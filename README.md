@@ -64,7 +64,7 @@ Apparaten stel je in onder **Instellingen → Bediening**, één per regel, bijv
 
 De eerste drie dagen van de maand staat op het Overzicht wat de vorige maand kostte; tik erop voor de hele pagina. De rest van de maand open je hem op het tabblad **Energie**. Je ziet kosten van stroom, gas en water, kosten per dag, stroom van net en dak, de opbrengst van de batterij en waarmee er verwarmd is.
 
-De cijfers komen uit de langetermijnstatistieken van Home Assistant, met de kostensensoren van het Energie-dashboard. Ze zijn verbruik maal prijs: vaste kosten, belastingteruggave en pellets tellen niet mee. Pelletzakken telt Thuis TV zelf, vanaf versie 0.13.0, en rekent met een vaste prijs per zak (standaard € 6,50). De airco is verbruik maal de gemiddelde stroomprijs van die maand. Sensoren kies je onder **Instellingen → Energie**.
+De cijfers komen uit de langetermijnstatistieken van Home Assistant, met de kostensensoren van het Energie-dashboard. Ze zijn verbruik maal prijs: vaste kosten, belastingteruggave en pellets tellen niet mee. Pelletzakken telt Thuis TV zelf, vanaf versie 0.13.0, en rekent met een vaste prijs per zak (standaard € 6,50). De airco wordt vanaf versie 0.13.3 gerekend met de stroomprijs op het moment van verbruik; voor wat daarvoor is verbruikt, geldt de gemiddelde stroomprijs van die maand. Sensoren kies je onder **Instellingen → Energie**.
 
 ## Het huisje
 

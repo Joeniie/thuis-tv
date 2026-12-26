@@ -665,3 +665,40 @@ async def test_pellets_ws(hass: HomeAssistant, hass_ws_client):
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "thuis_tv/pellets"})
     assert (await client.receive_json())["result"] == {"days": {}}
+
+
+async def test_airco_log(hass: HomeAssistant, freezer):
+    import pytest
+    from datetime import timedelta
+    E, P, C = "sensor.huiskamer_air_conditioning_energy_today", "sensor.nextenergy_huidige_prijs", "climate.air_conditioning_huiskamer"
+    st = hass.states.async_set
+    freezer.move_to("2026-12-26 09:00:00+00:00")
+    st(E, "1.0", {"unit_of_measurement": "kWh"}); st(P, "0.40"); st(C, "off")
+    await _setup(hass)
+    log = hass.data[DOMAIN]["airco"]
+    assert log.days == {}
+
+    async def step(minutes, eid, val, **attr):
+        freezer.tick(timedelta(minutes=minutes)); st(eid, val, attr); await hass.async_block_till_done()
+
+    await step(60, P, "0.20")                        # een uur uit bij 0,40
+    await step(0, C, "heat")
+    await step(60, P, "0.30")                        # een uur aan bij 0,20
+    await step(60, E, "3.0", unit_of_measurement="kWh")  # een uur aan bij 0,30
+    assert log.days["2026-12-26"] == [2.0, pytest.approx(0.5)]   # 2 kWh a 0,25; het uur uit telt niet mee
+    await step(10, E, "unavailable"); await step(10, E, "3.0", unit_of_measurement="kWh")
+    assert log.days["2026-12-26"][0] == 2.0
+    await step(24 * 60, E, "400", unit_of_measurement="Wh")      # nieuwe dag, teller terug naar 0,4 kWh
+    assert log.days["2026-12-27"] == [0.4, pytest.approx(0.12)]
+    # zonder prijs niets kwijtraken
+    await step(1, P, "unavailable"); log._reset()
+    await step(5, E, "0.9", unit_of_measurement="kWh"); assert log.days["2026-12-27"][0] == 0.4
+    await step(5, P, "0.10"); await step(30, E, "1.4", unit_of_measurement="kWh")
+    assert log.days["2026-12-27"] == [1.4, pytest.approx(0.22)]
+
+
+async def test_airco_ws(hass: HomeAssistant, hass_ws_client):
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "thuis_tv/airco"})
+    assert (await client.receive_json())["result"] == {"days": {}}
