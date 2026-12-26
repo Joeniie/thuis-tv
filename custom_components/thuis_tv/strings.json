@@ -58,7 +58,9 @@
               "doors": "Doors & windows (empty = all door/window sensors)",
               "goodnight": "Show the Good night button on the overview",
               "goodnight_from": "Show Good night from (hour)",
-              "goodnight_keep": "Good night: leave these lights on"
+              "goodnight_keep": "Good night: leave these lights on",
+              "house_up": "Windows in the house, upstairs (one per line: Name: light.a, light.b, max. 3)",
+              "house_down": "Windows in the house, downstairs (max. 4; both empty = house without rooms)"
             }
           },
           "media": {

@@ -528,7 +528,6 @@ async def test_goodnight_ok_and_undo(hass: HomeAssistant, hass_ws_client):
     assert r["phase"] == "ok" and r["can_undo"], r
     assert {s["key"]: s["title"] for s in r["steps"]}["lights"] == "2 lampen uit"
     assert hass.states.get("light.nacht").state == "on"
-    assert "light.groep" not in calls["light.turn_off"][0]["entity_id"]
     assert len(calls["lock.lock"]) == len(calls["alarm_control_panel.alarm_arm_night"]) == len(calls["media_player.media_stop"]) == 1
     await client.send_json({"id": 3, "type": "thuis_tv/goodnight", "action": "undo"})
     r = (await client.receive_json())["result"]
@@ -595,3 +594,19 @@ async def test_migrate_quick_actions(hass: HomeAssistant):
     opts = default_options(); opts["bediening"]["quick_actions"] = ["scene.x", "input_boolean.slaap_mode"]
     entry = await _setup(hass, opts)
     assert entry.minor_version == 2 and entry.options["bediening"]["quick_actions"] == ["scene.x"]
+
+
+async def test_goodnight_hue_groups(hass: HomeAssistant):
+    calls = await _gn_setup(hass)
+    st = hass.states.async_set
+    st("light.lampje", "on", {"friendly_name": "Lampje"}); st("light.bed", "on", {"friendly_name": "Bed"})
+    st("light.kamer", "on", {"is_hue_group": True, "lights": ["Bed"], "friendly_name": "Kamer"})
+    st("light.kind", "on", {"is_hue_group": True, "lights": ["Lampje"], "friendly_name": "Kind"})
+    st("light.eethoek", "on", {"is_hue_group": True, "lights": ["Onzichtbaar"], "friendly_name": "Eethoek"})
+    opts = default_options(); opts["bediening"]["goodnight_keep"] = ["light.kind"]
+    await _setup(hass, opts)
+    gn = hass.data[DOMAIN]["goodnight"]
+    await gn.async_start(); await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("light.kind").state == hass.states.get("light.lampje").state == "on"
+    assert hass.states.get("light.bed").state == hass.states.get("light.eethoek").state == "off"
+    assert "light.eethoek" in {s.entity_id for s in gn.lights} and "light.kamer" in gn.groups

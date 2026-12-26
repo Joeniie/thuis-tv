@@ -78,16 +78,34 @@ class Goodnight:
         o = self.opts
         keep = set(o.get("goodnight_keep") or [])
         skip = keep | set(o.get("light_exclude") or [])
+
+        def members(s: State) -> set[str] | None:
+            """Lampen in een groep: entity-id's, of bij Hue de namen; None = geen groep."""
+            ids = s.attributes.get("entity_id")
+            if isinstance(ids, (list, tuple)):
+                return {str(i) for i in ids}
+            if s.attributes.get("is_hue_group"):
+                return {str(n) for n in s.attributes.get("lights") or []}
+            return None
+
+        for eid in list(keep):                     # een groep die aan mag blijven, houdt ook zijn lampen aan
+            if (st := self.hass.states.get(eid)) and (m := members(st)):
+                keep |= m
+        skip |= keep
+        groups = []
         for s in self.hass.states.async_all("light"):
-            if s.state != "on" or s.entity_id in skip or not self._helper._visible(s.entity_id):  # noqa: SLF001
+            if s.state != "on" or s.entity_id in skip or self._name(s.entity_id) in keep or not self._helper._visible(s.entity_id):  # noqa: SLF001
                 continue
-            members = s.attributes.get("entity_id")
-            if isinstance(members, (list, tuple)) or s.attributes.get("is_hue_group"):
-                # een groep gaat ook uit, tenzij er een lamp in kan zitten die aan moet blijven
-                if not keep:
-                    self.groups.append(s.entity_id)
-                continue
-            self.lights.append(s)
+            if (m := members(s)) is None:
+                self.lights.append(s)
+            elif not m & keep and (m or not keep):  # zit er een lamp in die aan moet blijven, dan niet de hele groep uit
+                groups.append((s, m))
+        known = {x for s in self.lights for x in (s.entity_id, self._name(s.entity_id))}
+        for s, m in groups:
+            if m & known:
+                self.groups.append(s.entity_id)
+            else:                                  # losse lampen zijn niet zichtbaar: de groep telt zelf als lamp
+                self.lights.append(s)
         reg = er.async_get(self.hass)
         mine = set(o.get("media_players") or [])
         for s in self.hass.states.async_all("media_player"):

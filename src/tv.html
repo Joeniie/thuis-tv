@@ -311,6 +311,24 @@ function logoBadge(){ const b=$("#brand .kb"); if(!b) return; let w=null; try{ w
   b.className="kb on"+(lvl>=2?" pulse":""); b.style.background=c[0]; b.style.color=c[1]; b.style.setProperty("--kc",c[0]); b.textContent=n>1?String(Math.min(n,9)):"!";
   b.title=[...(w&&w.level&&!items.some(i=>i.knmi)?["KNMI code "+w.name+": "+w.title]:[]),...items.map(i=>i.text)].join(" · "); }
 setInterval(logoBadge,5000); setTimeout(logoBadge,1500);
+/* ---- levend huisje: ramen per kamer, rook, buitenunit, kliko ---- */
+// "Naam: light.a, light.b" per regel → kamers met of er licht brandt, hoe fel en in welke kleur
+function houseRooms(txt){
+  return String(txt||"").split(/\n/).map(l=>/^\s*([^:]+?)\s*:\s*(.+)$/.exec(l)).filter(Boolean).map(m=>{
+    const ids=m[2].split(/[\s,]+/).filter(id=>st(id)!==undefined), on=ids.filter(id=>st(id)==="on");
+    const b=on.length?Math.max(...on.map(id=>at(id,"brightness")??255))/255:0; let col=null;
+    for(const id of on){ const c=at(id,"rgb_color"); if(Array.isArray(c)&&Math.max(...c)-Math.min(...c)>150&&!(c[0]>200&&c[1]>120&&c[2]<140)){ col=c; break; } }
+    return {name:m[1],n:ids.length,on:on.length,b,col}; }).filter(x=>x.n);
+}
+const O_=k=>(typeof O!=="undefined"&&O)?O[k]:undefined;
+function binsOut(){   // kliko's: morgen of vandaag aan de weg; op de dag zelf tot de middag
+  const kinds=[[/gft|groen/i,"GFT","#3f9a4a"],[/pmd|plastic/i,"PMD","#f08a24"],[/papier/i,"Papier","#3b7fe0"],[/rest/i,"Rest","#8a94a6"]];
+  const t=st(E.wasteTomorrow), h=nowH().getHours();
+  return ok(t)&&t!=="Geen"&&h>=16?kinds.filter(k=>k[0].test(t)).map(k=>({name:k[1],col:k[2]})):[];
+}
+const stoveOn=()=>{ const s=st(E.pelletStatus); return ok(s)?/work|start|igni|stab|flame|fire|heat|modul|brazier/i.test(s):at(E.pellet,"hvac_action")==="heating"; };
+const aircoOn=()=>["heat","cool","heat_cool","dry","auto"].includes(st(E.airco))&&!["off","idle"].includes(at(E.airco,"hvac_action"));
+
 function presence(W,H,opt={}){
   const ids=personIds(); if(!ids.length) return null;
   const uid="p"+(++PRES_N);
@@ -337,12 +355,13 @@ function presence(W,H,opt={}){
   // ---- opbouw (virtueel canvas, daarna geschaald) ----
   const compact = W/H < 1.6, KW=knmiWarnInfo();
   const warnH=0;
-  const VH = (compact?700:540)+warnH, VW = compact?760:Math.max(away.length?1280:1080,W/H*540);
+  const VH = (compact?826:666)+warnH, VW = compact?760:Math.max(away.length?1330:1130,W/H*666);
   const s = Math.min(W/VW,H/VH), k=1/s, ox=(W-VW*s)/2;
   const VH0=VH-warnH;
-  const ground=compact?648:495, wallY=compact?335:240, roofY=compact?205:128;
-  const hw=compact?460:410, hx=compact?150:Math.round(VW*.344), cx=hx+hw/2;
-  const mastX=compact?62:Math.max(80,hx-300), treeX=hx-125, batX=compact?hx+hw+40:hx+hw+110, batW=compact?52:62, batH=compact?84:96;
+  const ground=compact?748:595, wallY=compact?350:265, roofY=compact?190:118;
+  const upR=houseRooms(O_("houseUp")).slice(0,3), dnR=houseRooms(O_("houseDown")).slice(0,4), rooms=[...upR,...dnR], bins=binsOut(), stove=stoveOn(), airco=aircoOn();
+  const hw=compact?460:440, hx=compact?150:Math.round(VW*.344), cx=hx+hw/2;
+  const mastX=compact?46:Math.max(80,hx-300), treeX=hx-125, batX=compact?hx+hw+40:hx+hw+110, batW=compact?52:62, batH=compact?84:96;
   const fLab=Math.max(11,9.5*k), fVal=Math.max(22,16*k), fName=Math.max(15,12*k);
   const L=[hx-34,wallY+12], A=[cx,roofY], R=[hx+hw+34,wallY+12], on=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
   const chimX=cx+hw*.24, chimW=26, chimY=roofY+(compact?46:42);
@@ -398,16 +417,36 @@ function presence(W,H,opt={}){
   // huis
   const roofSnow = th==="kerst"||th==="winter";
   svg.push(`<rect x="${chimX}" y="${chimY}" width="${chimW}" height="${compact?62:58}" fill="rgba(255,255,255,.72)"/>`);
-  if(["kerst","winter","herfst","halloween","oudnieuw"].includes(th)) for(let i=0;i<3;i++) svg.push(`<circle cx="${chimX+chimW/2}" cy="${chimY-12}" r="14" fill="rgba(220,228,240,.5)" opacity="0">${rep("cy",`${chimY-12};${chimY-150}`,6,-i*2)}${rep("cx",`${chimX+chimW/2};${chimX+chimW/2+40}`,6,-i*2)}${rep("r","8;30",6,-i*2)}${rep("opacity","0;.55;0",6,-i*2)}</circle>`);
+  if(stove) for(let i=0;i<4;i++) svg.push(`<circle cx="${chimX+chimW/2}" cy="${chimY-12}" r="14" fill="rgba(220,228,240,.5)" opacity="0">${rep("cy",`${chimY-12};${chimY-150}`,6,-i*2)}${rep("cx",`${chimX+chimW/2};${chimX+chimW/2-(compact?34:-40)}`,6,-i*2)}${rep("r","9;30",6,-i*2)}${rep("opacity","0;.95;.7;0",6,-i*2)}</circle>`);
   if(roofSnow||th==="oudnieuw") svg.push(`<rect x="${chimX-3}" y="${chimY-6}" width="${chimW+6}" height="11" rx="5" fill="#f4f8ff"/>`);
+  if(rooms.length) svg.push(`<path d="M${L[0]+22} ${L[1]-4} L${A[0]} ${A[1]+4} L${R[0]-22} ${R[1]-4}Z" fill="#1c2742"/>`);
   svg.push(`<path d="M${L[0]} ${L[1]} L${A[0]} ${A[1]} L${R[0]} ${R[1]}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`);
   if(roofSnow) svg.push(`<path d="M${L[0]} ${L[1]-7} L${A[0]} ${A[1]-8} L${R[0]} ${R[1]-7}" fill="none" stroke="#f4f8ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>`);
-  if(solar!==null){ const sunOn=solar>30; for(let i=0;i<4;i++){ const a=on(L,A,.2+i*.17), b=on(L,A,.33+i*.17); svg.push(`<path d="M${a[0]} ${a[1]-3} L${b[0]} ${b[1]-3} L${b[0]+10} ${b[1]+20} L${a[0]+10} ${a[1]+20}Z" fill="${sunOn?"#2f6fd8":"#1d2d4c"}" stroke="#a9c8ff" stroke-width="1.4" stroke-linejoin="round"/>`); }
-    if(sunOn){ const p=on(L,A,.45); svg.push(flow(`M${p[0]+8} ${p[1]+22} C ${hx+120} ${wallY+20}, ${hx+60} ${wallY+40}, ${hx+30} ${wallY+60}`,"#ffd35c",solar,false));
+  if(solar!==null){ const sunOn=solar>30; for(let i=0;i<4;i++){ const a=on(L,A,.2+i*.17), b=on(L,A,.33+i*.17); svg.push(`<path d="M${a[0]} ${a[1]-3} L${b[0]} ${b[1]-3} L${b[0]+6} ${b[1]+(rooms.length?12:20)} L${a[0]+6} ${a[1]+(rooms.length?12:20)}Z" fill="${sunOn?"#2f6fd8":"#1d2d4c"}" stroke="#a9c8ff" stroke-width="1.4" stroke-linejoin="round"/>`); }
+    if(sunOn){ const p=on(L,A,.45); svg.push(flow(`M${p[0]+8} ${p[1]+22} C ${hx+50} ${wallY-20}, ${hx+10} ${wallY+4}, ${hx+8} ${ground-60}`,"#ffd35c",solar,false));
       (compact?chipsC:over).push(chip(hx-40,roofY+20,"Zon",fmtW(solar),"#ffd35c","center")); } }
+  const facade=rooms.length>0;
   const glow = night ? ["#ffd98a",".75","#ffb84d",".45"] : ["#ffdc96",".8","#ffb84d",".5"];
   svg.push(`<defs><linearGradient id="${uid}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow[0]}" stop-opacity="${home.length?glow[1]:.08}"/><stop offset="1" stop-color="${glow[2]}" stop-opacity="${home.length?glow[3]:.04}"/></linearGradient></defs>`);
-  svg.push(`<rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="16" fill="url(#${uid}w)" stroke="rgba(255,255,255,.8)" stroke-width="6"/>`);
+  // gevel met een raam per kamer; brandt er licht, dan gloeit het raam (in de kleur van de lamp)
+  const bwT=wallY+(dnR.length?compact?142:112:24), bwB=ground-(compact?64:50), dW=compact?88:84, bwX=hx+22, bwW=hw-44-dW-(compact?26:28);
+  if(facade){
+    svg.push(`<rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="14" fill="#25314f" stroke="rgba(255,255,255,.8)" stroke-width="6"/>`);
+    const win=(q,x,y,w,h)=>{ const c=q.col?`rgb(${q.col.join(",")})`:"#ffc964", o=.5+q.b*.5, fs=Math.max(compact?19:15,10.5*k)*Math.min(1,7.6/q.name.length);
+      svg.push((q.on?`<rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" opacity="${o*.6}" style="filter:blur(${10+q.b*10}px)"/>`:"")+`<rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="5" fill="${q.on?c:"#111a30"}" fill-opacity="${q.on?o:1}" stroke="${q.on?"#fff6df":"#7c8bab"}" stroke-width="3.5"/><path d="M${x} ${y+2}V${y+h-2}M${x-w/2+2} ${y+h*.42}H${x+w/2-2}" stroke="${q.on?"#fff6df":"#7c8bab"}" stroke-width="2.5" opacity=".85"/>`);
+      over.push(`<div style="position:absolute;left:${x}px;top:${y+h+3}px;transform:translateX(-50%);font-size:${fs}px;font-weight:650;line-height:1.15;white-space:nowrap;color:${q.on?"#ffe2a6":"#93a2c0"}">${esc(q.name)}</div>`); };
+    upR.forEach((q,i)=>win(q,cx+(i-(upR.length-1)/2)*(compact?90:88)+4,wallY-(compact?69:67),58,36));
+    dnR.forEach((q,i)=>win(q,hx+hw*(i+.5)/dnR.length,wallY+22,compact?78:74,compact?72:54));
+    // groot raam met wie er thuis is
+    svg.push(`<rect x="${bwX}" y="${bwT}" width="${bwW}" height="${bwB-bwT}" rx="8" fill="#10192e"/><rect x="${bwX}" y="${bwT}" width="${bwW}" height="${bwB-bwT}" rx="8" fill="url(#${uid}w)" fill-opacity="${dnR.some(q=>q.on)||!night?1:.22}" stroke="rgba(255,255,255,.75)" stroke-width="4"/><rect x="${bwX-8}" y="${bwB+1}" width="${bwW+16}" height="9" rx="4" fill="${roofSnow?"#f4f8ff":"#c3cde0"}"/><rect x="${hx+3}" y="${ground-13}" width="${hw-6}" height="11" fill="#1b2540"/>`);
+    // voordeur: lampje ernaast is groen als hij op slot is, oranje als hij open is
+    const dx=hx+hw-22-dW, dH=compact?206:172, dy=ground-dH, lk=st(E.lock), lc=lk==="locked"?"#7fe0a8":lk==="unlocked"?"#ff9a4d":"#8a96b0", hall=dnR.some(q=>q.on)||!night;
+    svg.push(`<rect x="${dx}" y="${dy}" width="${dW}" height="${dH-2}" rx="6" fill="#dfe6f1"/><rect x="${dx+7}" y="${dy+7}" width="${dW-14}" height="${dH-9}" rx="3" fill="#2c5a4c"/><rect x="${dx+18}" y="${dy+18}" width="${dW-36}" height="${dH*.22}" rx="3" fill="${hall?"#ffcf75":"#15203a"}"/><path d="M${dx+dW/2} ${dy+18}v${dH*.22}" stroke="#2c5a4c" stroke-width="3"/><rect x="${dx+18}" y="${dy+dH*.62}" width="${dW-36}" height="${dH*.26}" rx="3" fill="none" stroke="#21463b" stroke-width="3"/><rect x="${dx+dW-22}" y="${dy+dH*.5}" width="6" height="22" rx="3" fill="#dfe6f1"/><circle cx="${dx+dW-19}" cy="${dy+dH*.5-9}" r="5" fill="${lc}" style="filter:drop-shadow(0 0 5px ${lc})"/><rect x="${dx-8}" y="${ground-7}" width="${dW+16}" height="9" rx="3" fill="#aeb9cd"/>`);
+    if(th==="kerst"){ const wx=dx+dW/2-3, wy=dy+dH*.48; svg.push(`<circle cx="${wx}" cy="${wy}" r="12" fill="none" stroke="#58b077" stroke-width="8"/>${[20,110,200,290].map(a=>`<circle cx="${wx+12*Math.cos(a/57.3)}" cy="${wy+12*Math.sin(a/57.3)}" r="2.6" fill="#ffd35c"/>`).join("")}<path d="M${wx} ${wy+12}l-9 -5v11zM${wx} ${wy+12}l9 -5v11z" fill="#e8434b"/>`); }
+  } else svg.push(`<rect x="${hx}" y="${wallY}" width="${hw}" height="${ground-wallY}" rx="16" fill="url(#${uid}w)" stroke="rgba(255,255,255,.8)" stroke-width="6"/>`);
+  // buitenunit van de airco: de ventilator draait als hij aan is
+  if(ok(st(E.airco))){ const ux=hx+hw+10, uy=wallY+(compact?96:70), c=airco?(st(E.airco)==="cool"?"#6fd8ff":"#ffb070"):"#6d7c9a";
+    svg.push(`<rect x="${ux}" y="${uy}" width="74" height="54" rx="7" fill="#dfe6f1"/><circle cx="${ux+29}" cy="${uy+27}" r="21" fill="#1c2742"/><g>${[0,120,240].map(a=>`<path d="M${ux+29} ${uy+27}q10 -5 8 -18q-13 1 -8 18z" fill="${c}" transform="rotate(${a} ${ux+29} ${uy+27})"/>`).join("")}${airco?`<animateTransform attributeName="transform" type="rotate" from="0 ${ux+29} ${uy+27}" to="360 ${ux+29} ${uy+27}" dur="1.4s" repeatCount="indefinite"/>`:""}</g><path d="M${ux+57} ${uy+14}h10M${ux+57} ${uy+22}h10M${ux+57} ${uy+30}h10" stroke="#9aa8c0" stroke-width="2.5"/>`+(airco?[0,1,2].map(i=>`<path d="M${ux+84} ${uy+13+i*14}q7 -6 14 0t14 0" stroke="${c}" stroke-width="3.5" fill="none" stroke-linecap="round">${rep("opacity","0;1;0",1.8,-i*.6)}</path>`).join(""):"")); }
   // dakversiering
   if(th==="kerst"||th==="oudnieuw"){ const cols=["#ff5a5a","#ffd35c","#5ad1ff","#7fe08a","#ff8ad8"]; for(let i=1;i<22;i++){ const t=i/22, p=t<.5?on(L,A,t*2):on(A,R,(t-.5)*2); if(solar!==null&&t<.4&&t>.08) continue; svg.push(`<circle cx="${p[0]}" cy="${p[1]+13}" r="5" fill="${cols[i%5]}" style="filter:drop-shadow(0 0 5px ${cols[i%5]})">${rep("opacity","1;.3;1",1.6,-(i*.37)%1.6)}</circle>`); } }
   if(th==="koningsdag"){ const cols=["#ff7a00","#ae1c28","#ffffff","#21468b"], pts=[L]; for(let i=1;i<=8;i++) pts.push(on(L,A,i/8)); for(let i=1;i<=8;i++) pts.push(on(A,R,i/8));
@@ -419,25 +458,31 @@ function presence(W,H,opt={}){
   const pumpkin=(x,i)=>{ const r=i?18:22, y=ground-r*.8, eye=night?"#ffd35c":"#5a2a00"; return `<ellipse cx="${x-r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x+r*.45}" cy="${y}" rx="${r*.6}" ry="${r*.8}" fill="#e8781e"/><ellipse cx="${x}" cy="${y}" rx="${r*.6}" ry="${r*.82}" fill="#f28a2a"/><rect x="${x-3}" y="${y-r*1.05}" width="6" height="${r*.3}" fill="#3d7a2a"/>`+(th==="halloween"?`<path d="M${x-r*.5} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x+r*.14} ${y-r*.1} l${r*.18} ${-r*.28} l${r*.18} ${r*.28}Z M${x-r*.45} ${y+r*.25} Q${x} ${y+r*.6} ${x+r*.45} ${y+r*.25}Z" fill="${eye}" ${night?`style="filter:drop-shadow(0 0 6px #ffb33c)"`:""}/>`:""); };
   const egg=(x,i)=>{ const c=["#ffb3c7","#b3e0ff","#fff0a0","#c7f0b3"][i%4], r=11, y=ground-r*1.25; return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.3}" fill="${c}"/><path d="M${x-r} ${y} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3} l${r*.4} ${r*.3} l${r*.4} ${-r*.3}" stroke="#fff" stroke-width="2" fill="none"/>`; };
   const present=(x,i)=>{ const w=i?22:28, c=i?"#3b8ee8":"#e8434b"; return `<rect x="${x-w/2}" y="${ground-w}" width="${w}" height="${w}" rx="3" fill="${c}"/><rect x="${x-2}" y="${ground-w}" width="4" height="${w}" fill="#ffd35c"/>`; };
-  const at_=(fn,xs)=>xs.forEach((f,i)=>svg.push(fn(hx+f,i)));
+  const at_=(fn,xs)=>xs.forEach((f,i)=>svg.push(fn(hx+(facade&&f>hw/2?f-(compact?142:140):f),i)));
   ({koningsdag:()=>at_(tulip,[18,34,hw-34,hw-18]),lente:()=>at_(tulip,[16,30,44,58,hw-58,hw-44,hw-30,hw-16]),pasen:()=>{at_(tulip,[16,hw-16]);at_(egg,[36,56,hw-56,hw-36]);},zomer:()=>at_(sunflower,[24,50,hw-50,hw-24]),herfst:()=>at_(pumpkin,[40,hw-40]),halloween:()=>at_(pumpkin,[40,hw-40]),kerst:()=>{ if(compact) at_(present,[34,hw-34]); }}[th]||(()=>{}))();
   // mensen
   const avImg = p => { const u=p.pic?((typeof hass!=="undefined"&&hass&&hass.hassUrl)?hass.hassUrl(p.pic):p.pic):""; return u?`<img src="${esc(u)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.previousElementSibling.style.display='';this.remove()">`:""; };
   const bubble=(p,x,y,size,dim)=>`<div style="position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,${p.col[0]},${p.col[1]});border:${Math.max(2,size*.045)}px solid rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:grid;place-items:center;font-size:${size*.42}px;font-weight:700;color:#fff;overflow:hidden;${dim?"filter:grayscale(.3);opacity:.92":""}"><span style="position:absolute;${p.pic?"display:none":""}">${esc(p.ini)}</span>${avImg(p)}</div>`;
   const name=(txt,x,y,size,col,mw)=>`<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);font-size:${size}px;font-weight:650;white-space:nowrap;${mw?`max-width:${mw}px;overflow:hidden;text-overflow:ellipsis;text-align:center;`:""}color:${col||"#fff"};text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6)">${txt}</div>`;
   const energyChip = load!==null;
-  const wallBottom = energyChip ? ground-(compact?92:78) : ground-14;
-  const per=Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(wallBottom-wallY)/rows;
-  const av0=Math.min(compact?Math.max(96,40*k):Math.max(74,38*k), rowH*.62, hw/(per+.7));
-  home.forEach((p,i)=>{ const r=Math.floor(i/per), c=i%per, cnt=Math.min(per,home.length-r*per), x=hx+hw*(c+1)/(cnt+1), y=wallY+rowH*(r+.4);
-    const sp=hw/(cnt+1); over.push(bubble(p,x,y,av0,false)+name(esc(p.name),x,y+av0/2+4,Math.min(fName,sp/5.2),null,sp*.96)); });
-  if(!home.length) over.push(`<div style="position:absolute;left:${cx}px;top:${(wallY+wallBottom)/2}px;transform:translate(-50%,-50%);font-size:${fName*1.2}px;color:rgba(255,255,255,.55);font-weight:600">niemand thuis</div>`);
+  const wallBottom = facade ? bwB : energyChip ? ground-(compact?92:78) : ground-14, wallTop = facade ? bwT : wallY;
+  const per=facade&&compact&&home.length>3?Math.min(4,Math.ceil(home.length/2)):Math.min(4,Math.max(1,home.length)), rows=Math.ceil(home.length/per)||1, rowH=(wallBottom-wallTop)/rows;
+  const pX=facade?bwX:hx, pW=facade?bwW:hw;
+  const av0=Math.min(compact?Math.max(96,40*k):Math.max(facade?84:74,38*k), rowH*.62, facade?pW*.88/per-10:pW/(per+.7));
+  home.forEach((p,i)=>{ const r=Math.floor(i/per), c=i%per, cnt=Math.min(per,home.length-r*per), x=facade?pX+pW*(.06+.88*(c+.5)/cnt):pX+pW*(c+1)/(cnt+1), y=wallTop+rowH*(r+(facade?rows>1?.38:.43:.4));
+    const sp=facade?pW*.88/cnt:pW/(cnt+1); over.push(bubble(p,x,y,av0,false)+name(esc(p.name),x,y+av0/2+(rows>1?1:4),Math.min(facade&&rows>1?fName*.78:fName,facade?sp/(.6*Math.max(4,...home.map(q=>q.name.length))):sp/5.2),null,sp*.96)); });
+  if(!home.length) over.push(`<div style="position:absolute;left:${pX+pW/2}px;top:${(wallTop+wallBottom)/2}px;transform:translate(-50%,-50%);font-size:${fName*1.2}px;color:rgba(255,255,255,.55);font-weight:600">niemand thuis</div>`);
   if(away.length){ const avA=av0*.8;
     if(compact){ const avC=Math.max(64,30*k), p=away[0], x=VW-avC/2-18, y=56; over.push(bubble(p,x,y,avC,true)+`<div style="position:absolute;right:${avC+30}px;top:${y-fName*1.05}px;text-align:right;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9)"><div style="font-size:${fName}px;font-weight:650">${esc(p.name)}${away.length>1?` <span style="color:#9fb0c8">+${away.length-1}</span>`:""}</div><div style="font-size:${fName*.85}px;color:#ffc65c;font-weight:600">${esc(p.zone)}${p.lc?" · "+since(p.lc):""}</div></div>`); }
     else { const x0=batX+batW+60, x1=VW-50, wA=x1-x0; svg.push(`<path d="M${batX+batW+20} ${ground} C ${x0+wA*.3} ${ground}, ${x0+wA*.5} ${ground-20}, ${x1+20} ${ground-30}" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="6 9" fill="none"/>`);
       away.forEach((p,i)=>{ const n=away.length, x=n===1?x0+wA*.6:x0+wA*(i+.5)/n, y=ground-avA*.95-(i%2)*avA*.3; over.push(bubble(p,x,y,avA,true)+name(esc(p.name),x,y+avA/2+3,fName)+name(esc(p.zone)+(p.lc?" · sinds "+since(p.lc):""),x,y+avA/2+3+fName*1.2,fName*.85,"#ffc65c")); }); } }
-  if(energyChip) over.push(`<div style="position:absolute;left:${cx}px;top:${ground-(compact?48:38)}px;transform:translate(-50%,-50%);background:rgba(255,248,235,.86);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:#3a2408"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#7a5420;font-weight:700">VERBRUIK NU</div><b style="font-size:${fVal}px;font-weight:800">${fmtW(load)}</b>${mix?` <span style="font-size:${fLab*1.15}px;color:#7a5420;font-weight:600">· ${esc(mix)}</span>`:""}</div>`);
-  if(compact){ chipsC.forEach((c,i)=>over.push(c.replace(/left:[\d.]+px;top:[\d.]+px;/,`left:${VW*(2*i+1)/(2*chipsC.length)}px;top:${away.length?160:120}px;`)));
+  if(bins.length){ const fs=Math.max(compact?19:15,10.5*k), bx0=compact?100:hx-206;
+    bins.slice(0,2).forEach((q,i)=>{ const x=bx0-i*(compact?46:66), g=ground+(compact?26:20), hB=compact?98:104, w=compact?62:66; svg.push(`<path d="M${x-w/2+3} ${g-hB+14}h${w-6}l-6 ${hB-20}h${-(w-18)}z" fill="#3b4558"/><path d="M${x-w/2+14} ${g-hB+26}l3 ${hB-44}M${x+w/2-14} ${g-hB+26}l-3 ${hB-44}" stroke="#2b3344" stroke-width="4"/><path d="M${x-w/2-3} ${g-hB+16}v-8q0-8 9-9l${w-18}-4q14 0 15 12v9z" fill="${q.col}"/><circle cx="${x-w/2+13}" cy="${g-6}" r="8" fill="#141b2a" stroke="#8a94a6" stroke-width="3"/>`); });
+    const x=bx0-(bins.length>1?(compact?23:33):0); over.push(`<div style="position:absolute;left:${x}px;top:${ground+(compact?-84:-96)}px;transform:translate(-50%,-100%);background:${bins[0].col};color:#fff;font-size:${fs}px;font-weight:750;padding:${fs*.3}px ${fs*.65}px;border-radius:${fs*.6}px;line-height:1.15;text-align:center;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)"><span style="font-size:.82em;font-weight:600">Morgen</span><br>${esc(bins.map(b=>b.name).join(" + "))}</div>`); }
+  const fV=fLab*(compact?1:1.35);
+  if(energyChip&&facade) over.push(`<div style="position:absolute;left:${cx}px;top:${ground+(compact?39:36)}px;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:${fV*.7}px;background:#17213a;border-radius:999px;padding:${fV*.28}px ${fV*1.3}px;white-space:nowrap;color:#fff;font-size:${fV*1.2}px;font-weight:600"><span style="color:#b4c1da">Verbruik</span><b style="font-size:${fV*1.55}px;font-weight:750">${fmtW(load)}</b>${mix?`<span style="color:#b4c1da">${esc(mix)}</span>`:""}</div>`);
+  else if(energyChip) over.push(`<div style="position:absolute;left:${cx}px;top:${ground-(compact?48:38)}px;transform:translate(-50%,-50%);background:rgba(255,248,235,.86);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:#3a2408"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#7a5420;font-weight:700">VERBRUIK NU</div><b style="font-size:${fVal}px;font-weight:800">${fmtW(load)}</b>${mix?` <span style="font-size:${fLab*1.15}px;color:#7a5420;font-weight:600">· ${esc(mix)}</span>`:""}</div>`);
+  if(compact){ chipsC.forEach((c,i)=>over.push(c.replace(/left:[\d.]+px;top:[\d.]+px;/,`left:${chipsC.length===2?(i?VW-128:128):VW*(2*i+1)/(2*chipsC.length)}px;top:${away.length?160:120}px;`)));
     over.push(`<div style="position:absolute;left:24px;top:${away.length?56:40}px;transform:translateY(-50%);max-width:${away.length?VW*.5:VW-48}px;font-size:${fVal*.9}px;font-weight:800;color:${(KW&&KW.level)?KW.col[0]:(ACC[th]||"#fff")};line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)">${esc(((KW&&KW.level)?KW.line:themeLine(th)).replace(/^./,c=>c.toUpperCase()))}</div>`); }
   function chip(x,y,lab,val,col,anchor){ const tr=anchor==="left"?"translate(0,-50%)":anchor==="right"?"translate(-100%,-50%)":"translate(-50%,-50%)";
     return `<div style="position:absolute;left:${x}px;top:${y}px;transform:${tr};background:rgba(12,20,40,.62);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:${fLab*.6}px ${fLab*1.2}px;text-align:center;white-space:nowrap;color:${col}"><div style="font-size:${fLab}px;letter-spacing:.18em;color:#9fb0c8;font-weight:700;text-transform:uppercase">${esc(lab)}</div><b style="font-size:${fVal}px;font-weight:800">${esc(val)}</b></div>`; }

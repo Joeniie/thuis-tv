@@ -46,6 +46,17 @@ data:
 
 Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudflare-tunnel of eigen domein).
 
+## Het huisje
+
+Het huisje bij *Wie is er thuis* (en op de TV) laat zien wat er in huis gebeurt:
+
+- **Ramen:** een raam per kamer gloeit als er licht brandt, helderder bij een fellere lamp en in de kleur van een gekleurde lamp. Wie thuis is, staat voor het grote raam.
+- **Voordeur:** het lampje bij de klink is groen op slot, oranje van het slot.
+- **Rook** uit de schoorsteen als de pelletkachel brandt; de ventilator van de **buitenunit** draait als de airco aan is.
+- **Kliko** buiten vanaf 16:00 op de dag voor het ophalen, met de soort erbij.
+
+De kamers stel je in onder **Instellingen → Bediening → Ramen in het huisje** (maximaal 3 boven en 4 beneden), bijvoorbeeld `Keuken: light.keuken`. Laat je beide leeg, dan krijg je het huisje zonder kamers.
+
 ## Welterusten
 
 Vanaf 21:00 staat bovenaan het Overzicht de knop **Welterusten**. Eén tik zet alle lampen en de muziek uit, doet de voordeur op slot en zet het alarm op nacht. Daarna zie je per onderdeel of het echt gelukt is.

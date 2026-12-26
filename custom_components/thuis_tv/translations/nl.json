@@ -58,7 +58,9 @@
               "doors": "Deuren & ramen (leeg = alle deur/raam-sensoren)",
               "goodnight": "Knop Welterusten tonen op Overzicht",
               "goodnight_from": "Welterusten tonen vanaf (uur)",
-              "goodnight_keep": "Welterusten: deze lampen aan laten"
+              "goodnight_keep": "Welterusten: deze lampen aan laten",
+              "house_up": "Ramen in het huisje, boven (per regel: Naam: light.a, light.b, max. 3)",
+              "house_down": "Ramen in het huisje, beneden (max. 4; beide leeg = huisje zonder kamers)"
             }
           },
           "media": {

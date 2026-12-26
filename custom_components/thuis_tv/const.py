@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -61,6 +61,8 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("bediening", "light_scenes", "textarea", "scene.verlichting_normaal: Relax\nscene.verlichting_helder: Normaal\nscene.duidelijk: Duidelijk"),
     ("bediening", "light_auto_rest", "bool", False),
     ("bediening", "show_presence", "bool", True),
+    ("bediening", "house_up", "textarea", "Slaapkamer: light.slaapkamer\nIvy: light.ivy\nLiam: light.baby_kamer"),
+    ("bediening", "house_down", "textarea", "Woonkamer: light.woonkamer_lightener, light.plafond_lamp_licht\nEethoek: light.eethoek_eethoek\nKeuken: light.keuken\nGang: light.gang_all"),
     ("bediening", "light_exclude", "entities", []),
     ("bediening", "doors", "entities", []),
     # Media (Music Assistant)
