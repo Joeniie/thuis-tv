@@ -188,7 +188,21 @@ const num = id => { const v = parseFloat(st(id)); return isFinite(v) ? v : null;
 const pw = id => { const v=num(id); if(v===null) return null; const u=String(at(id,"unit_of_measurement")||"W").toLowerCase(); return u==="kw"?v*1000:u==="mw"?v*1e6:v; }; // vermogen altijd in W
 const sum = ids => { let t = 0, any = false; ids.forEach(i => { const v = num(i); if (v !== null) { t += v; any = true; } }); return any ? t : null; };
 const nl = (v,d=1) => v===null||v===undefined||!isFinite(v) ? "–" : v.toLocaleString("nl-NL",{minimumFractionDigits:d,maximumFractionDigits:d});
-const eur = (v,d=2) => v===null||!isFinite(v) ? "–" : "€" + nl(v,d);
+const eur = (v,d=2) => v===null||!isFinite(v) ? "–" : (v<0&&nl(-v,d)!==nl(0,d)?"-":"") + "€" + nl(Math.abs(v),d);
+/* Opbrengst van de batterij uit de totaalteller: die gaat ook omlaag als er van het net geladen wordt.
+   Een dag- of maandteller zonder 'nettoverbruik' telt alleen omhoog. Zonder statistieken vallen we daarop terug. */
+let battBase=null;
+function setBattBase(rows){
+  const n=new Date(), r=(rows||[]).filter(x=>x.change!=null&&x.state!=null); if(!r.length){ battBase=null; return; }
+  const sum=t=>r.filter(x=>+new Date(x.start)>=t).reduce((a,x)=>a+x.change,0), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()), m0=new Date(n.getFullYear(),n.getMonth(),1);
+  battBase={date:n.toDateString(),mon:n.getMonth(),day:sum(+d0),month:sum(+m0),last:r[r.length-1].state};
+}
+function battVal(k){
+  const now=num(E.battValTotal), n=new Date(), b=battBase;
+  if(!b||now===null) return num(k==="day"?E.battValDay:E.battValMonth);
+  return (k==="day"?(b.date===n.toDateString()?b.day:0):(b.mon===n.getMonth()?b.month:0))+now-b.last;
+}
+const battReq=()=>{ const n=new Date(); return {type:"recorder/statistics_during_period",start_time:new Date(n.getFullYear(),n.getMonth(),1).toISOString(),end_time:n.toISOString(),statistic_ids:[E.battValTotal],period:"day",types:["change","state"]}; };
 const watt = w => w===null ? "–" : Math.abs(w) >= 1000 ? nl(w/1000,2)+"<small>kW</small>" : Math.round(w)+"<small>W</small>";
 const pad = n => String(n).padStart(2,"0");
 const hhmm = d => pad(d.getHours())+":"+pad(d.getMinutes());
@@ -660,8 +674,8 @@ const SCENES = [
           ${tile(dir==="Ontladen"?"Ontlaadvermogen":"Laadvermogen", watt(dir==="Ontladen"?bout:bin), dir==="Stand-by"?esc(status||""):(ok(t)?esc(t):""), dir==="Laden"?"ok":dir==="Ontladen"?"warn":"")}
           ${tile("Opgeslagen", soc!==null?nl(soc/100*CONFIG.batteryKwh,1)+"<small>kWh</small>":"–", "van "+nl(CONFIG.batteryKwh,1)+" kWh")}
           ${tile("Modus", esc(modeNL), "bedrijfsmodus")}
-          ${tile("Opbrengst vandaag", eur(num(E.battValDay)), "batterijwaarde", "ok")}
-          ${tile("Deze maand", eur(num(E.battValMonth)), "", "ok")}
+          ${tile("Opbrengst vandaag", eur(battVal("day")), "batterijwaarde", "ok")}
+          ${tile("Deze maand", eur(battVal("month")), "", "ok")}
           ${tile("Totaal", eur(num(E.battValTotal),0), "sinds start meting", "ok")}
         </div>
       </div>`;
@@ -1014,7 +1028,7 @@ function buildTicker(){
     if(m===1&&d===1) items.push(["NIEUWJAAR","Gelukkig nieuwjaar!"]);
     if(m===4&&d===27) items.push(["KONINGSDAG","Fijne Koningsdag!"]); }
   const p=num(E.priceNow); if(p!==null) items.push(["STROOM", eur(p,3)+"/kWh nu" + (prices?(()=>{const f=prices.filter(d=>d.t+36e5>Date.now()); const lo=f.reduce((a,b)=>b.p<a.p?b:a,f[0]); return lo?" · goedkoopst om "+pad(new Date(lo.t).getHours())+":00 ("+eur(lo.p,3)+")":"";})():"")]);
-  const soc=num(E.soc); if(soc!==null) items.push(["BATTERIJ", soc+"% · vandaag "+eur(num(E.battValDay))+" bespaard"]);
+  const soc=num(E.soc); if(soc!==null) items.push(["BATTERIJ", soc+"% · vandaag "+eur(battVal("day"))+" opgeleverd"]);
   (news||[]).slice(0,5).forEach(n=>items.push(["NOS", n.title, n.link]));
   if(ok(st(E.knmiText))) items.push(["KNMI", (ok(st(E.knmiCode))?"code "+st(E.knmiCode)+" — ":"")+st(E.knmiText)]);
   const tom=st(E.wasteTomorrow); if(ok(tom)&&tom!=="Geen") items.push(["AFVAL","morgen "+tom+" — container buiten zetten"]); else if(ok(st(E.wasteNext))) items.push(["AFVAL",st(E.wasteNext)]);
@@ -1084,6 +1098,7 @@ async function refreshData(){
     }
     out.sort((a,b)=>a.t-b.t); if(out.length) prices=out;
   }catch(e){ console.warn("prijzen",e); }
+  try{ if(E.battValTotal){ const r=await send(battReq()); setBattBase(r[E.battValTotal]); } }catch(e){ battBase=null; }
   // uurstatistiek vandaag
   try{
     const start=new Date(); start.setHours(0,0,0,0);

@@ -19,6 +19,7 @@ async function refreshData(){
     }
     out.sort((a,b)=>a.t-b.t); if(out.length) prices=out;
   }catch(e){ console.warn("thuis-tv prijzen",e); } }
+  try{ if(E.battValTotal){ const r=await hass.callWS(battReq()); setBattBase(r[E.battValTotal]); } }catch(e){ battBase=null; }
   try{
     const ids=Object.values(CONFIG.stats).flat();
     if(ids.length){
