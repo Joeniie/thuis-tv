@@ -143,7 +143,8 @@ const ACTIONS = {
   article: el => openArticle(el.dataset.link),
   stocksave: () => saveStock(),
   goodnight: () => openGoodnight("start"),
-  month: el => { const k=el.dataset.k; if(tab!=="energie") setTab("energie"); monthSel=k; [k,mShift(k,-1)].forEach(loadMonth); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
+  mday: el => { const d=+el.dataset.d; monthDay=monthDay===d?null:d; render(); },
+  month: el => { const k=el.dataset.k; monthDay=null; if(tab!=="energie") setTab("energie"); monthSel=k; [k,mShift(k,-1)].forEach(loadMonth); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
   monthclose: () => { monthSel=null; lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
   remind: el => setReminder(el.dataset.name, +el.dataset.at),
   gnarm: () => openGoodnight("arm"),
@@ -499,7 +500,7 @@ function priceChart(h, W=1000){
 }
 
 /* ---------- maandoverzicht ---------- */
-let monthSel=null, monthBusy={}; const monthData={};
+let monthSel=null, monthDay=null, monthBusy={}; const monthData={};
 const mKey=(y,m)=>y+"-"+pad(m+1), mShift=(k,d)=>{ const [y,m]=k.split("-").map(Number), x=new Date(y,m-1+d,1); return mKey(x.getFullYear(),x.getMonth()); };
 const thisMonth=()=>{ const n=new Date(); return mKey(n.getFullYear(),n.getMonth()); };
 const mName=k=>MONTHS[+k.split("-")[1]-1], cap1=s=>s[0].toUpperCase()+s.slice(1);
@@ -559,7 +560,12 @@ function pageMonth(){
   const parts=[["#6cc5ff","Stroom","power"],["#ff9a5c","Gas","gas"],["#8f9dff","Water","water"]].map(x=>[...x,get(x[2])]).filter(x=>x[3]!==null), feed=get("feed");
   const cost=card("Waar het heen ging",bar(parts.map(x=>[x[0],x[3]]))+parts.map(([c,t,n,v])=>row(c,t,eur0(v),...dif(same(n),was(n),eur0,true))).join("")+(feed>=.5?row("#7fe0a8","Teruglevering",eur0(-feed)):""));
   const vals=i.days.map((v,d)=>[v,d]).filter(x=>x[0]!==null&&!(i.now&&x[1]===i.upto-1)), hi=vals.length>2?vals.reduce((a,b)=>b[0]>a[0]?b:a):null, lo=vals.length>2?vals.reduce((a,b)=>b[0]<a[0]?b:a):null, top=Math.max(.01,...i.days.map(v=>v||0)), bw=400/o.nd;
-  const chart=card("Per dag",`<svg viewBox="0 0 400 144" style="width:100%;display:block" role="img" aria-label="Kosten per dag">${i.days.map((v,d)=>{ if(v===null) return ""; const h=Math.max(2,Math.max(0,v)/top*118); return `<rect x="${(d*bw+1.5).toFixed(1)}" y="${(120-h).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hi&&d===hi[1]?"#ff9a5c":lo&&d===lo[1]?"#7fe0a8":"rgba(150,180,235,.5)"}"/>`; }).join("")}${[1,8,15,22,29].filter(d=>d<=o.nd).map(d=>`<text x="${((d-.5)*bw).toFixed(1)}" y="139" font-size="11.5" fill="#93a2c0" text-anchor="middle">${d}</text>`).join("")}</svg>${hi?`<div class="mnote">${dot("#ff9a5c")}Duurste dag: ${hi[1]+1} ${mName(k)}, ${eur(hi[0],2)}<br>${dot("#7fe0a8")}Goedkoopste dag: ${lo[1]+1} ${mName(k)}, ${eur(lo[0],2)}</div>`:""}`);
+  // tik op een dag: bedrag en waar het uit bestaat
+  const sel=monthDay&&i.days[monthDay-1]!==null&&i.days[monthDay-1]!==undefined?monthDay-1:null, step=s=>{ for(let d=(sel??0)+s;d>=0&&d<o.nd;d+=s) if(i.days[d]!==null) return d+1; return null; };
+  const dayBtn=(s,t,l)=>{ const d=step(s); return `<button class="btn round" data-act="mday" data-d="${d||""}" aria-label="${l}" ${d?"":"disabled"}>${t}</button>`; };
+  const dayParts=sel===null?"":[["Stroom",o.power[sel],1],["Gas",o.gas[sel],1],["Water",o.water[sel],1],["Teruglevering",o.feed[sel],-1]].filter(x=>x[1]!==null&&Math.abs(x[1])>=.005).map(x=>`${x[0]} ${eur(x[1]*x[2],2)}`).join(", ");
+  const dayBox=sel===null?`<div class="mday"><span class="hint">Tik op een dag voor het bedrag</span></div>`:`<div class="mday" aria-live="polite">${dayBtn(-1,"‹","Vorige dag")}<span class="tx"><b>${cap1(DAYS[new Date(+k.slice(0,4),+k.slice(5)-1,sel+1).getDay()])} ${sel+1} ${mName(k)}: ${eur(i.days[sel],2)}</b><small>${esc(dayParts||"Niets verbruikt")}</small></span>${dayBtn(1,"›","Volgende dag")}</div>`;
+  const chart=card("Per dag",`<svg viewBox="0 0 400 144" class="mchart" role="img" aria-label="Kosten per dag">${i.days.map((v,d)=>{ if(v===null) return ""; const h=Math.max(2,Math.max(0,v)/top*118); return `<rect x="${(d*bw+1.5).toFixed(1)}" y="${(120-h).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hi&&d===hi[1]?"#ff9a5c":lo&&d===lo[1]?"#7fe0a8":sel===d?"#cfe0ff":"rgba(150,180,235,.5)"}" opacity="${sel===null||sel===d?1:.4}"/><rect x="${(d*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="144" fill="transparent" data-act="mday" data-d="${d+1}"/>`; }).join("")}${[1,8,15,22,29].filter(d=>d<=o.nd).map(d=>`<text x="${((d-.5)*bw).toFixed(1)}" y="139" font-size="11.5" fill="#93a2c0" text-anchor="middle" pointer-events="none">${d}</text>`).join("")}</svg>${dayBox}${hi?`<div class="mnote">${dot("#ff9a5c")}Duurste dag: ${hi[1]+1} ${mName(k)}, ${eur(hi[0],2)}<br>${dot("#7fe0a8")}Goedkoopste dag: ${lo[1]+1} ${mName(k)}, ${eur(lo[0],2)}</div>`:""}`);
   const imp=get("imp"), sol=get("solar"), exp=get("exp");
   const pw_=imp===null&&sol===null?"":card("Jullie stroom",bar([["#6cc5ff",imp],["#ffd35c",Math.max(0,(sol||0)-(exp||0))]])+(imp!==null?row("#6cc5ff","Van het net",kwh(imp),...dif(same("imp"),was("imp"),kwh,true)):"")+(sol!==null?row("#ffd35c","Van het dak",kwh(sol),...dif(same("solar"),was("solar"),kwh)):"")+(exp>=.5?row("","Waarvan teruggeleverd",kwh(exp)):""));
   const bv=i.now&&battBase?battVal("month"):get("batt"), bo=get("bOut");
@@ -781,7 +787,7 @@ function render(force){
     if(src&&old.getAttribute("src")!==src){ const pre=new Image(); pre.onload=()=>{ old.src=src; }; pre.src=src; } });
   if(!force) { const p=c.firstElementChild; if(p) p.style.animation="none"; }
 }
-function setTab(t){ tab=t; monthSel=null; if(t==="media") loadMedia(); if(t==="energie"){ loadReminders(); if(O.monthOverview!==false) loadMonth(thisMonth()); } try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
+function setTab(t){ tab=t; monthSel=null; monthDay=null; if(t==="media") loadMedia(); if(t==="energie"){ loadReminders(); if(O.monthOverview!==false) loadMonth(thisMonth()); } try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
 
 function fitB(){
   const host=root.host; const w=host.clientWidth||1600; const top=host.getBoundingClientRect().top;
