@@ -192,7 +192,8 @@
               "stats_gas": "Maandoverzicht: gasmeter (m³)",
               "airco_month": "Maandoverzicht: airco energie deze maand",
               "airco_prev_month": "Maandoverzicht: airco energie vorige maand",
-              "pellet_today": "Maandoverzicht: pelletzakken vandaag"
+              "pellet_today": "Maandoverzicht: pelletzakken vandaag",
+              "pellet_bag_price": "Maandoverzicht: prijs per zak pellets (€)"
             }
           },
           "zon_huis": {
