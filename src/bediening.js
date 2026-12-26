@@ -143,8 +143,9 @@ const ACTIONS = {
   article: el => openArticle(el.dataset.link),
   stocksave: () => saveStock(),
   goodnight: () => openGoodnight("start"),
+  mref: el => { monthRef=el.dataset.ref; render(); },
   mday: el => { const d=+el.dataset.d; monthDay=monthDay===d?null:d; render(); },
-  month: el => { const k=el.dataset.k; monthDay=null; if(tab!=="energie") setTab("energie"); monthSel=k; [k,mShift(k,-1)].forEach(loadMonth); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
+  month: el => { const k=el.dataset.k; monthDay=null; if(tab!=="energie") setTab("energie"); monthSel=k; [k,mShift(k,-1),mYear(k)].forEach(loadMonth); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
   monthclose: () => { monthSel=null; lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); },
   remind: el => setReminder(el.dataset.name, +el.dataset.at, el.dataset.change==="1"),
   gnarm: () => openGoodnight("arm"),
@@ -516,6 +517,7 @@ async function loadMonth(k){
     const perDay=name=>{ const out=Array(nd).fill(null); (sets[name]||[]).filter(Boolean).forEach(id=>(r[id]||[]).forEach(x=>{ const d=new Date(x.start); if(d>=start&&d<end&&x.change!=null) out[d.getDate()-1]=(out[d.getDate()-1]||0)+x.change; })); return out; };
     const o={at:Date.now(),nd,final:k<thisMonth()&&Date.now()-end>3*36e5}; Object.keys(sets).forEach(n=>o[n]=perDay(n));
     const last=(r[E.aircoMonth]||[]).filter(x=>x.state!=null&&new Date(x.start)>=start).pop();
+    o.aircoAt=Array(nd).fill(null); (r[E.aircoMonth]||[]).forEach(x=>{ const d=new Date(x.start); if(x.state!=null&&d>=start&&d<end) o.aircoAt[d.getDate()-1]=x.state; });
     o.airco=k===thisMonth()?num(E.aircoMonth):k===mShift(thisMonth(),-1)&&num(E.aircoPrevMonth)!==null?num(E.aircoPrevMonth):last?last.state:null;
     // wat per periode met de echte prijs is bijgehouden; loopt de maandteller van LG achter, dan telt dit
     o.aLog=Object.entries((al&&al.days)||{}).filter(([d])=>d.startsWith(k)).reduce((s,[,v])=>[s[0]+v[0],s[1]+v[1]],[0,0]); if(o.aLog[0]>(o.airco||0)) o.airco=o.aLog[0];
@@ -528,58 +530,73 @@ async function loadMonth(k){
 // telt dagen op (eventueel t/m een dag); null als er niets bekend is
 const mSum=(a,upto)=>{ const x=(a||[]).slice(0,upto||31).filter(v=>v!==null); return x.length?x.reduce((p,c)=>p+c,0):null; };
 const mDays=o=>o&&!o.fail?Array.from({length:o.nd},(_,i)=>["power","gas","water","feed"].every(n=>!o[n]||o[n][i]===null)?null:(o.power[i]||0)+(o.gas[i]||0)+(o.water[i]||0)-(o.feed[i]||0)):[];
+// zijn dag 1 t/m n van een reeks ook echt gemeten? (één gemiste dag mag)
+const mHas=(a,n)=>!!a&&n>0&&a.slice(0,n).filter(v=>v!==null).length>=Math.max(1,n-1);
+const mYear=k=>mShift(k,-12);
+let monthRef=null;   // "jaar", "maand" of null = vorig jaar als dat bewaard is
 function monthInfo(k){
-  const o=monthData[k], q=monthData[mShift(k,-1)]; if(!o||o.fail) return null;
-  const now=k===thisMonth(), upto=now?new Date().getDate():31, days=mDays(o), known=days.filter(v=>v!==null).length, total=mSum(days); if(total===null) return null;
-  // een lopende maand vergelijken met dezelfde dagen van vorige maand; alleen als die dagen ook echt gemeten zijn
-  const need=now?Math.min(upto-1,q?q.nd:0):q?q.nd:0, pd=mDays(q), cmp=q&&!q.fail&&need>0&&pd.slice(0,need).filter(v=>v!==null).length>=need-1&&known>=(now?upto:o.nd)-1;
-  const first=days.findIndex(v=>v!==null);
-  return {o,q,now,upto,need,days,total,cmp,diff:cmp?(now?mSum(days,need):total)-mSum(pd,need):null,from:first>0?first+1:null};
+  const o=monthData[k]; if(!o||o.fail) return null;
+  const now=k===thisMonth(), upto=now?new Date().getDate():o.nd, days=mDays(o), known=days.filter(v=>v!==null).length, total=mSum(days); if(total===null) return null;
+  const yq=monthData[mYear(k)], hasYear=!!yq&&!yq.fail&&["power","gas","water","imp","solar","m3"].some(n=>mSum(yq[n])!==null);
+  const ref=monthRef||(hasYear?"jaar":"maand"), qk=ref==="jaar"?mYear(k):mShift(k,-1), q0=monthData[qk], q=q0&&!q0.fail?q0:null;
+  // een lopende maand vergelijken met dezelfde hele dagen toen; alleen als die dagen toen en nu gemeten zijn
+  const need=q?(now?Math.min(upto-1,q.nd):q.nd):0, mine=now?need:o.nd, pd=mDays(q), cmp=!!q&&mHas(pd,need)&&mHas(days,mine)&&known>=upto-1;
+  const was=n=>q&&mHas(q[n],need)&&mHas(o[n],mine)?mSum(q[n],need):null, same=n=>mSum(o[n],mine);
+  const first=days.findIndex(v=>v!==null), then=ref==="jaar"?`in ${mName(qk)} ${qk.slice(0,4)}`:now?"vorige maand":`in ${mName(qk)}`;
+  return {key:k,o,q,qk,ref,hasYear,now,upto,need,mine,days,pd,total,cmp,was,same,diff:cmp?mSum(days,mine)-mSum(pd,need):null,from:first>0?first+1:null,then:then+(now?" rond deze dag":"")};
 }
-const diffLine=(i,tail=true)=>i.diff===null?"":Math.abs(i.diff)<.5?`Evenveel als ${i.now?"vorige maand rond deze dag":MONTHS[+mShift(monthSel||mShift(thisMonth(),-1),-1).split("-")[1]-1]}`:`${eur0(Math.abs(i.diff))} ${i.diff<0?"minder":"meer"} dan ${i.now?"vorige maand rond deze dag":mName(mShift(i.key,-1))}`;
+function diffLine(i){
+  if(i.diff!==null) return Math.abs(i.diff)<.5?`Evenveel als ${i.then}`:`${eur0(Math.abs(i.diff))} ${i.diff<0?"minder":"meer"} dan ${i.then}`;
+  const a=i.same("imp"), b=i.was("imp"); if(a!==null&&b!==null) return `${nl(Math.abs(a-b),0)} kWh ${a<b?"minder":"meer"} stroom van het net dan ${i.then}`;
+  return "";
+}
+const diffColor=i=>{ const d=i.diff!==null?i.diff:i.was("imp")!==null?i.same("imp")-i.was("imp"):0; return Math.abs(d)<.5?"var(--dim)":d<0?"var(--green)":"var(--amber)"; };
 function monthTeaser(){   // eerste drie dagen van de maand op het Overzicht
-  if(O.monthOverview===false||new Date().getDate()>3) return ""; const k=mShift(thisMonth(),-1), i=monthInfo(k); if(!i) return ""; i.key=k;
+  if(O.monthOverview===false||new Date().getDate()>3) return ""; const k=mShift(thisMonth(),-1), i=monthInfo(k); if(!i) return "";
   return `<button class="goodnight month" data-act="month" data-k="${k}"><span class="moon" style="color:var(--green);font-size:25px;font-weight:700">€</span><span class="tx"><b>${cap1(mName(k))} kostte ${eur0(i.total)}</b><small>${esc([diffLine(i),"Bekijk het overzicht"].filter(Boolean).join(". "))}</small></span></button>`;
 }
 function monthButton(){
-  if(O.monthOverview===false) return ""; const k=thisMonth(), i=monthInfo(k); if(i) i.key=k;
+  if(O.monthOverview===false) return ""; const k=thisMonth(), i=monthInfo(k);
   return `<button class="goodnight month" style="margin:0 0 18px" data-act="month" data-k="${k}"><span class="moon" style="color:var(--green);font-size:25px;font-weight:700">€</span><span class="tx"><b>Maandoverzicht</b><small>${i?`${cap1(mName(k))} tot nu toe: ${eur0(i.total)}`:"Kosten, zon, batterij en verwarming"}</small></span></button>`;
 }
 function pageMonth(){
-  const k=monthSel, cur=thisMonth(), prev=mShift(k,-1), i=monthInfo(k), o=monthData[k]; if(i) i.key=k;
-  if(!monthData[k]) setTimeout(()=>loadMonth(k),0); if(!monthData[prev]) setTimeout(()=>loadMonth(prev),0);
+  const k=monthSel, cur=thisMonth(), prev=mShift(k,-1), i=monthInfo(k), o=monthData[k];
+  if(!monthData[k]) setTimeout(()=>loadMonth(k),0); [prev,mYear(k)].forEach(x=>{ if(!monthData[x]) setTimeout(()=>loadMonth(x),0); });
   const back=!monthData[prev]||mSum(mDays(monthData[prev]))!==null||mSum(monthData[prev].imp)!==null;
   const nav=`<div class="row mnav"><button class="btn round" data-act="month" data-k="${prev}" aria-label="Vorige maand" ${back?"":"disabled"}>‹</button><span>${cap1(mName(k))} ${k.slice(0,4)}</span><button class="btn round" data-act="month" data-k="${mShift(k,1)}" aria-label="Volgende maand" ${k<cur?"":"disabled"}>›</button><span class="spacer"></span><button class="btn round" data-act="monthclose" aria-label="Sluiten">✕</button></div>`;
   if(!o) return nav+`<div class="card"><div class="empty">Cijfers ophalen…</div></div>`;
   if(!i) return nav+`<div class="card"><div class="empty">${o.fail?"De cijfers konden niet worden opgehaald. Probeer het later opnieuw.":`Geen kosten bewaard voor ${mName(k)}. Kies de kostensensoren bij Instellingen → Energie.`}</div></div>`;
-  const q=i.q, get=n=>mSum(o[n]), was=n=>i.cmp?mSum(q[n],i.need):null, same=n=>i.now&&i.cmp?mSum(o[n],i.need):get(n), dot=c=>`<i class="dot" style="background:${c}"></i>`;
+  const {q,was,same}=i, get=n=>mSum(o[n]), dot=c=>`<i class="dot" style="background:${c}"></i>`;
   const row=(c,t,v,s="",good=null)=>`<div class="mrow"><span>${c?dot(c):""}${esc(t)}</span><span><b>${v}</b>${s?`<small style="color:${good===null?"var(--dim)":good?"var(--green)":"var(--amber)"}">${esc(s)}</small>`:""}</span></div>`;
   const dif=(a,b,f,lessGood)=>{ if(a===null||b===null) return ["",null]; const d=a-b, t=f(Math.abs(d)); return f(0)===t?["evenveel",null]:[`${t} ${d<0?"minder":"meer"}`,lessGood===undefined?null:(d<0)===lessGood]; };
   const kwh=v=>nl(v,0)+" kWh", m3=v=>nl(v,v<10?1:0)+" m³", bags=v=>{ const t=nl(v,v<10?1:0); return t+(t==="1"||t==="1,0"?" zak":" zakken"); };
   const bar=p=>{ const s=p.reduce((a,x)=>a+Math.max(0,x[1]||0),0); return s>0?`<div class="mbar">${p.filter(x=>x[1]/s>.004).map(x=>`<i style="flex:${(x[1]/s*100).toFixed(1)};background:${x[0]}"></i>`).join("")}</div>`:""; };
   const parts=[["#6cc5ff","Stroom","power"],["#ff9a5c","Gas","gas"],["#8f9dff","Water","water"]].map(x=>[...x,get(x[2])]).filter(x=>x[3]!==null), feed=get("feed");
-  const cost=card("Waar het heen ging",bar(parts.map(x=>[x[0],x[3]]))+parts.map(([c,t,n,v])=>row(c,t,eur0(v),...dif(same(n),was(n),eur0,true))).join("")+(feed>=.5?row("#7fe0a8","Teruglevering",eur0(-feed)):""));
+  const cost=card("Waar het heen ging",bar(parts.map(x=>[x[0],x[3]]))+parts.map(([c,t,n,v])=>row(c,t,eur0(v),...dif(same(n),was(n),eur0,true))).join("")+(feed>=.5?row("#7fe0a8","Teruglevering",eur0(-feed),...dif(same("feed"),was("feed"),eur0,false)):""));
   const vals=i.days.map((v,d)=>[v,d]).filter(x=>x[0]!==null&&!(i.now&&x[1]===i.upto-1)), hi=vals.length>2?vals.reduce((a,b)=>b[0]>a[0]?b:a):null, lo=vals.length>2?vals.reduce((a,b)=>b[0]<a[0]?b:a):null, top=Math.max(.01,...i.days.map(v=>v||0)), bw=400/o.nd;
   // tik op een dag: bedrag en waar het uit bestaat
   const sel=monthDay&&i.days[monthDay-1]!==null&&i.days[monthDay-1]!==undefined?monthDay-1:null, step=s=>{ for(let d=(sel??0)+s;d>=0&&d<o.nd;d+=s) if(i.days[d]!==null) return d+1; return null; };
   const dayBtn=(s,t,l)=>{ const d=step(s); return `<button class="btn round" data-act="mday" data-d="${d||""}" aria-label="${l}" ${d?"":"disabled"}>${t}</button>`; };
   const dayParts=sel===null?"":[["Stroom",o.power[sel],1],["Gas",o.gas[sel],1],["Water",o.water[sel],1],["Teruglevering",o.feed[sel],-1]].filter(x=>x[1]!==null&&Math.abs(x[1])>=.005).map(x=>`${x[0]} ${eur(x[1]*x[2],2)}`).join(", ");
-  const dayBox=sel===null?`<div class="mday"><span class="hint">Tik op een dag voor het bedrag</span></div>`:`<div class="mday" aria-live="polite">${dayBtn(-1,"‹","Vorige dag")}<span class="tx"><b>${cap1(DAYS[new Date(+k.slice(0,4),+k.slice(5)-1,sel+1).getDay()])} ${sel+1} ${mName(k)}: ${eur(i.days[sel],2)}</b><small>${esc(dayParts||"Niets verbruikt")}</small></span>${dayBtn(1,"›","Volgende dag")}</div>`;
+  const dayBox=sel===null?`<div class="mday"><span class="hint">Tik op een dag voor het bedrag</span></div>`:`<div class="mday" aria-live="polite">${dayBtn(-1,"‹","Vorige dag")}<span class="tx"><b>${cap1(DAYS[new Date(+k.slice(0,4),+k.slice(5)-1,sel+1).getDay()])} ${sel+1} ${mName(k)}: ${eur(i.days[sel],2)}</b><small>${esc(dayParts||"Niets verbruikt")}${i.pd[sel]!=null?`<br>${sel+1} ${mName(i.qk)}${i.ref==="jaar"?" "+i.qk.slice(0,4):""}: ${eur(i.pd[sel],2)}`:""}</small></span>${dayBtn(1,"›","Volgende dag")}</div>`;
   const chart=card("Per dag",`<svg viewBox="0 0 400 144" class="mchart" role="img" aria-label="Kosten per dag">${i.days.map((v,d)=>{ if(v===null) return ""; const h=Math.max(2,Math.max(0,v)/top*118); return `<rect x="${(d*bw+1.5).toFixed(1)}" y="${(120-h).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hi&&d===hi[1]?"#ff9a5c":lo&&d===lo[1]?"#7fe0a8":sel===d?"#cfe0ff":"rgba(150,180,235,.5)"}" opacity="${sel===null||sel===d?1:.4}"/><rect x="${(d*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="144" fill="transparent" data-act="mday" data-d="${d+1}"/>`; }).join("")}${[1,8,15,22,29].filter(d=>d<=o.nd).map(d=>`<text x="${((d-.5)*bw).toFixed(1)}" y="139" font-size="11.5" fill="#93a2c0" text-anchor="middle" pointer-events="none">${d}</text>`).join("")}</svg>${dayBox}${hi?`<div class="mnote">${dot("#ff9a5c")}Duurste dag: ${hi[1]+1} ${mName(k)}, ${eur(hi[0],2)}<br>${dot("#7fe0a8")}Goedkoopste dag: ${lo[1]+1} ${mName(k)}, ${eur(lo[0],2)}</div>`:""}`);
   const imp=get("imp"), sol=get("solar"), exp=get("exp");
-  const pw_=imp===null&&sol===null?"":card("Jullie stroom",bar([["#6cc5ff",imp],["#ffd35c",Math.max(0,(sol||0)-(exp||0))]])+(imp!==null?row("#6cc5ff","Van het net",kwh(imp),...dif(same("imp"),was("imp"),kwh,true)):"")+(sol!==null?row("#ffd35c","Van het dak",kwh(sol),...dif(same("solar"),was("solar"),kwh)):"")+(exp>=.5?row("","Waarvan teruggeleverd",kwh(exp)):""));
+  const pw_=imp===null&&sol===null?"":card("Jullie stroom",bar([["#6cc5ff",imp],["#ffd35c",Math.max(0,(sol||0)-(exp||0))]])+(imp!==null?row("#6cc5ff","Van het net",kwh(imp),...dif(same("imp"),was("imp"),kwh,true)):"")+(sol!==null?row("#ffd35c","Van het dak",kwh(sol),...dif(same("solar"),was("solar"),kwh,false)):"")+(exp>=.5?row("","Waarvan teruggeleverd",kwh(exp),...dif(same("exp"),was("exp"),kwh)):""));
   const bv=i.now&&battBase?battVal("month"):get("batt"), bo=get("bOut");
-  const bat=bv===null?"":`<div class="card row" style="gap:20px"><svg width="54" height="86" viewBox="0 0 54 86" style="flex:none"><rect x="17" y="0" width="20" height="9" rx="3" fill="#cfe4ff"/><rect x="3" y="8" width="48" height="75" rx="10" fill="none" stroke="#cfe4ff" stroke-width="4"/><rect x="10" y="34" width="34" height="42" rx="5" fill="#7fe0a8"/></svg><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:750;line-height:1.2">Batterij ${bv<=-.5?`kostte ${eur0(-bv)}`:`leverde ${eur0(Math.max(0,bv))} op`}</div>${bo!==null?`<div style="font-size:16px;color:var(--dim);margin-top:5px;line-height:1.4">${kwh(bo)} opgeslagen en later gebruikt</div>`:""}</div></div>`;
-  const pel=o.pellets?Object.values(o.pellets).reduce((a,b)=>a+b,0):null, pelQ=!i.now&&i.cmp&&q.pellets&&!q.pelletFrom?Object.values(q.pellets).reduce((a,b)=>a+b,0):null, gm=get("m3");
+  const bd=dif(same("batt"),was("batt"),eur0,false);
+  const bat=bv===null?"":`<div class="card row" style="gap:20px"><svg width="54" height="86" viewBox="0 0 54 86" style="flex:none"><rect x="17" y="0" width="20" height="9" rx="3" fill="#cfe4ff"/><rect x="3" y="8" width="48" height="75" rx="10" fill="none" stroke="#cfe4ff" stroke-width="4"/><rect x="10" y="34" width="34" height="42" rx="5" fill="#7fe0a8"/></svg><div style="flex:1;min-width:0"><div style="font-size:23px;font-weight:750;line-height:1.2">Batterij ${bv<=-.5?`kostte ${eur0(-bv)}`:`leverde ${eur0(Math.max(0,bv))} op`}</div>${bo!==null?`<div style="font-size:16px;color:var(--dim);margin-top:5px;line-height:1.4">${kwh(bo)} opgeslagen en later gebruikt</div>`:""}${bd[0]?`<div style="font-size:14px;margin-top:4px;color:${bd[1]===null?"var(--dim)":bd[1]?"var(--green)":"var(--amber)"}">${esc(bd[0])}</div>`:""}</div></div>`;
+  const pel=o.pellets?Object.values(o.pellets).reduce((a,b)=>a+b,0):null, pUp=(x,n)=>Object.entries(x).filter(([d])=>+d<=n).reduce((a,[,v])=>a+v,0), pelQ=q&&q.pellets&&!q.pelletFrom&&o.pellets&&i.need?pUp(q.pellets,i.need):null, gm=get("m3");
   // airco: gemiddelde prijs van deze maand per kWh van het net; pellets: vaste prijs per zak
   const avg=get("power")!==null&&imp>1?get("power")/imp:null, gasC=get("gas"), aRest=o.airco!==null?Math.max(0,o.airco-o.aLog[0]):0, aReal=o.airco>0?o.aLog[0]/o.airco:0, airC=o.airco===null||(aRest>.05&&avg===null)?null:o.aLog[1]+aRest*(avg||0), bagP=O.pelletBagPrice==null?6.5:+O.pelletBagPrice, pelC=pel!==null&&bagP>0?pel*bagP:null;
   const hrow=(t,c,q,d)=>row("",t,c!==null?eur0(c):q,(c!==null?[q,d[0]]:[d[0]]).filter(Boolean).join(", "),d[1]);
-  const heat=[o.airco!==null?hrow("Airco",airC,kwh(o.airco),dif(o.airco,!i.now&&q?q.airco??null:null,kwh)):"",
-    pel!==null?hrow("Pelletkachel",pelC,bags(pel),o.pelletFrom?[`geteld vanaf ${o.pelletFrom} ${mName(k)}`,null]:dif(pel,pelQ,bags)):"",
+  const heat=[o.airco!==null?hrow("Airco",airC,kwh(o.airco),dif(o.airco,q?(i.now?q.aircoAt[i.need-1]??null:q.airco??null):null,kwh)):"",
+    pel!==null?hrow("Pelletkachel",pelC,bags(pel),o.pelletFrom?[`geteld vanaf ${o.pelletFrom} ${mName(k)}`,null]:dif(pel===null?null:pUp(o.pellets,i.mine),pelQ,bags)):"",
     gm!==null?hrow("Gas",gasC,m3(gm),dif(same("m3"),was("m3"),m3,true)):""].join("");
   const hc=[airC,pelC,gm!==null?gasC:null].filter(v=>v!==null), hnote=airC!==null?`<div style="font-size:14px;line-height:1.45;color:var(--faint);margin-top:14px">Airco: ${aReal>=.95?"verbruik maal de stroomprijs op dat moment":aReal>0?`${Math.max(1,Math.round(aReal*100))}% is gerekend met de stroomprijs op dat moment, de rest met je gemiddelde (${eur(avg,2)})`:`verbruik maal je gemiddelde stroomprijs (${eur(avg,2)})`}. Dat bedrag zit ook al in Stroom${gasC!==null&&gm!==null?". Gas is al het gas, dus ook warm water of koken":""}.</div>`:"";
   const warm=heat?card("Warm gebleven",heat+hnote,hc.length>1?`<span style="color:#fff;letter-spacing:.02em">samen ${eur0(hc.reduce((a,b)=>a+b,0))}</span>`:""):"";
-  const hero=`<div style="padding:4px 2px 0"><div class="h" style="font-size:${G(42,36)}px;line-height:1.1">${cap1(mName(k))} ${i.now?"kost tot nu toe":"kostte"} ${eur0(i.total)}</div><div style="font-size:20px;font-weight:600;margin-top:10px;color:${i.diff===null||Math.abs(i.diff)<.5?"var(--dim)":i.diff<0?"var(--green)":"var(--amber)"}">${esc(i.from?`Gemeten vanaf ${i.from} ${mName(k)}`:diffLine(i))}</div></div>`;
+  const refSeg=`<div class="seg" style="margin-top:16px">${[["jaar","Vorig jaar"],["maand","Vorige maand"]].map(([m,t])=>`<button class="btn ${i.ref===m?"on":""}" style="flex:1" data-act="mref" data-ref="${m}" aria-pressed="${i.ref===m}">${t}</button>`).join("")}</div>`;
+  const loading=!monthData[i.qk], line=loading?"Vergelijking ophalen…":diffLine(i)||(i.from?`Gemeten vanaf ${i.from} ${mName(k)}`:i.now&&i.upto===1?"Vergelijken kan vanaf morgen":`Geen volledige cijfers bewaard van ${mName(i.qk)} ${i.qk.slice(0,4)}`);
+  const hero=`<div style="padding:4px 2px 0"><div class="h" style="font-size:${G(42,36)}px;line-height:1.1">${cap1(mName(k))} ${i.now?"kost tot nu toe":"kostte"} ${eur0(i.total)}</div><div style="font-size:20px;font-weight:600;margin-top:10px;color:${loading||!diffLine(i)?"var(--dim)":diffColor(i)}">${esc(line)}</div>${refSeg}</div>`;
   const foot=`<div style="font-size:14px;line-height:1.45;color:var(--faint);padding:0 4px">Verbruik maal prijs. Vaste kosten, belastingteruggave en pellets zitten er niet in, dus je rekening wijkt af.</div>`;
   const col=a=>`<div style="display:grid;gap:${G(18,14)}px;min-width:0">${a.join("")}</div>`;
   return nav+(mobile?col([hero,cost,chart,pw_,bat,warm,foot]):`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start">${col([hero,cost,foot])}${col([chart,bat])}${col([pw_,warm])}</div>`);
@@ -838,7 +855,7 @@ function startB(){
   every(()=>{ if(!demo) refreshData().then(()=>render()); },15*60000); every(()=>buildTicker(),5*60000);
   every(()=>{ if(tab==="beveiliging"&&!camId) { lastPage=""; render(); } }, 20000); // camerabeelden verversen
   every(()=>{ if(tab==="media") loadMedia(); if(tab==="energie"){ loadReminders(); if(O.monthOverview!==false) loadMonth(thisMonth()); } }, 60000); loadReminders();
-  const early=()=>{ if(O.monthOverview!==false&&new Date().getDate()<=3) [-1,-2].forEach(d=>loadMonth(mShift(thisMonth(),d))); }; early(); every(early,30*60000); if(tab==="energie"&&O.monthOverview!==false) loadMonth(thisMonth()); setTimeout(()=>{ if(alive&&!media) loadMedia(); },2500);
+  const early=()=>{ if(O.monthOverview!==false&&new Date().getDate()<=3) [-1,-2,-13].forEach(d=>loadMonth(mShift(thisMonth(),d))); }; early(); every(early,30*60000); if(tab==="energie"&&O.monthOverview!==false) loadMonth(thisMonth()); setTimeout(()=>{ if(alive&&!media) loadMedia(); },2500);
   // vanuit een melding: ?aandacht=1 → Overzicht, naar het blok Aandacht
   const deepLink=()=>{ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } if(!q.has("aandacht")) return;
     q.delete("aandacht"); try{ history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")); }catch(e){}
