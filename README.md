@@ -46,6 +46,16 @@ data:
 
 Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudflare-tunnel of eigen domein).
 
+## Welterusten
+
+Vanaf 21:00 staat bovenaan het Overzicht de knop **Welterusten**. Eén tik zet alle lampen en de muziek uit, doet de voordeur op slot en zet het alarm op nacht. Daarna zie je per onderdeel of het echt gelukt is.
+
+- Staat er nog een deur of raam open, dan wacht het alarm tot alles 10 seconden dicht is (maximaal een uur, daarna krijg je een melding). Met **Toch alarm aan** wacht je niet.
+- **Lampen weer aan** zet de lampen terug zoals ze stonden.
+- Een deursensor die niets doorgeeft, wordt gemeld als *onbekend* en niet als dicht.
+
+Instellen onder **Instellingen → Bediening**: aan/uit, vanaf welk uur, en welke lampen aan mogen blijven. Zelf starten (automatisering, spraak) kan met de actie `thuis_tv.goodnight`.
+
 ## Nieuws
 
 Het overzicht toont de laatste koppen uit een RSS-feed, standaard NOS Nieuws Algemeen. Tik in Thuis Bediening op een kop (ook in de lichtbalk) om het artikel te lezen: de tekst en foto die de uitgever in de feed meestuurt, ongewijzigd, met een knop naar het origineel. Gebruik dit alleen privé: de NOS staat haar feeds toe voor particulier, niet-commercieel gebruik met bronvermelding. Een andere feed of geen nieuws stel je in onder **Nieuws**.

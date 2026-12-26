@@ -494,3 +494,104 @@ async def test_news_article(hass: HomeAssistant, hass_ws_client, aioclient_mock)
     assert art["body"] == [["p", "Eerste alinea & meer."], ["h", "Tussenkop"], ["p", "Tweede regel"]]
     await client.send_json({"id": 3, "type": "thuis_tv/article", "link": "https://nos.nl/weg"})
     assert (await client.receive_json())["result"]["article"] is None
+
+
+async def _gn_setup(hass, back="off"):
+    st = hass.states.async_set
+    st("light.a", "on", {"brightness": 90}); st("light.b", "on"); st("light.nacht", "on"); st("light.c", "off")
+    st("light.groep", "on", {"entity_id": ["light.a", "light.b"]})
+    st("lock.voordeur", "unlocked"); st("alarm_control_panel.thuis_security_mode", "armed_home")
+    st("binary_sensor.achterdeur", back, {"device_class": "door", "friendly_name": "Achterdeur"})
+    st("media_player.q_series_soundbar_2", "playing", {"friendly_name": "Soundbar"})
+    calls = {}
+    for dom, svc, new in (("light", "turn_off", "off"), ("lock", "lock", "locked"), ("media_player", "media_stop", "idle"),
+                          ("alarm_control_panel", "alarm_arm_night", "armed_night"), ("light", "turn_on", "on")):
+        async def h(call, k=f"{dom}.{svc}", new=new):
+            ids = call.data["entity_id"]; ids = [ids] if isinstance(ids, str) else ids
+            calls.setdefault(k, []).append(call.data)
+            for i in ids:
+                hass.states.async_set(i, new, hass.states.get(i).attributes)
+        hass.services.async_register(dom, svc, h)
+    return calls
+
+
+async def test_goodnight_ok_and_undo(hass: HomeAssistant, hass_ws_client):
+    calls = await _gn_setup(hass)
+    opts = default_options(); opts["bediening"]["goodnight_keep"] = ["light.nacht"]
+    await _setup(hass, opts)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "thuis_tv/goodnight", "action": "start"})
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await client.send_json({"id": 2, "type": "thuis_tv/goodnight"})
+    r = (await client.receive_json())["result"]
+    assert r["phase"] == "ok" and r["can_undo"], r
+    assert {s["key"]: s["title"] for s in r["steps"]}["lights"] == "2 lampen uit"
+    assert hass.states.get("light.nacht").state == "on"
+    assert "light.groep" not in calls["light.turn_off"][0]["entity_id"]
+    assert len(calls["lock.lock"]) == len(calls["alarm_control_panel.alarm_arm_night"]) == len(calls["media_player.media_stop"]) == 1
+    await client.send_json({"id": 3, "type": "thuis_tv/goodnight", "action": "undo"})
+    r = (await client.receive_json())["result"]
+    await hass.async_block_till_done()
+    assert not r["can_undo"] and hass.states.get("light.a").state == "on" and hass.states.get("light.c").state == "off"
+    assert any(c.get("brightness") == 90 for c in calls["light.turn_on"])
+
+
+async def test_goodnight_waits_for_door(hass: HomeAssistant, freezer):
+    calls = await _gn_setup(hass, back="on")
+    await _setup(hass)
+    gn = hass.data[DOMAIN]["goodnight"]
+    await gn.async_start(); await hass.async_block_till_done(wait_background_tasks=True)
+    r = gn.status()
+    assert r["phase"] == "attention" and r["waiting"] and "alarm_control_panel.alarm_arm_night" not in calls
+    assert hass.states.get("lock.voordeur").state == "locked"
+    hass.states.async_set("binary_sensor.achterdeur", "off", {"device_class": "door", "friendly_name": "Achterdeur"})
+    await gn._tick(); assert gn.waiting
+    freezer.tick(11); await gn._tick(); await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(calls["alarm_control_panel.alarm_arm_night"]) == 1 and gn.status()["phase"] == "ok"
+    gn.async_stop()
+
+
+async def test_goodnight_expires_and_force(hass: HomeAssistant, freezer):
+    calls = await _gn_setup(hass, back="on")
+    sent = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    await _setup(hass)
+    gn = hass.data[DOMAIN]["goodnight"]
+    await gn.async_start(); await hass.async_block_till_done(wait_background_tasks=True)
+    freezer.tick(3700); await gn._tick(); await hass.async_block_till_done()
+    assert not gn.waiting and any("Alarm staat niet op nacht" in str(c.data.get("title")) for c in sent)
+    # daarna dicht: alarm gaat niet alsnog midden in de nacht aan
+    hass.states.async_set("binary_sensor.achterdeur", "off", {"device_class": "door"})
+    freezer.tick(60); await gn._tick(); assert "alarm_control_panel.alarm_arm_night" not in calls
+    hass.states.async_set("binary_sensor.achterdeur", "on", {"device_class": "door"})
+    await gn.async_start(); assert gn.waiting
+    gn.async_arm(); await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(calls["alarm_control_panel.alarm_arm_night"]) == 1
+
+
+async def test_goodnight_failures(hass: HomeAssistant, freezer):
+    await _gn_setup(hass, back="unavailable")
+    async def fail(call):
+        raise RuntimeError("kapot")
+    hass.services.async_register("lock", "lock", fail)
+    await _setup(hass)
+    gn = hass.data[DOMAIN]["goodnight"]
+    await gn.async_start(); await hass.async_block_till_done(wait_background_tasks=True)
+    s = {x["key"]: x["state"] for x in gn.status()["steps"]}
+    assert s["lock"] == "busy" and s["alarm"] == "ok" and s["unknown:binary_sensor.achterdeur"] == "warn"
+    freezer.tick(30)
+    r = gn.status()
+    assert r["phase"] == "attention" and {x["key"]: x["state"] for x in r["steps"]}["lock"] == "bad"
+    # opnieuw proberen onthoudt de lampen die al uit waren gegaan
+    await gn.async_start(); await hass.async_block_till_done(wait_background_tasks=True)
+    assert {x.entity_id for x in gn.lights} >= {"light.a", "light.b"}
+    # open voordeur: niet op slot draaien
+    hass.states.async_set("binary_sensor.voordeur", "on", {"device_class": "door", "friendly_name": "Voordeur"})
+    freezer.tick(30); await gn.async_start(); assert gn.skip_lock
+    gn.async_stop()
+
+
+async def test_migrate_quick_actions(hass: HomeAssistant):
+    opts = default_options(); opts["bediening"]["quick_actions"] = ["scene.x", "input_boolean.slaap_mode"]
+    entry = await _setup(hass, opts)
+    assert entry.minor_version == 2 and entry.options["bediening"]["quick_actions"] == ["scene.x"]

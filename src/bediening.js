@@ -142,6 +142,9 @@ const ACTIONS = {
   stock: () => openStock(),
   article: el => openArticle(el.dataset.link),
   stocksave: () => saveStock(),
+  goodnight: () => openGoodnight("start"),
+  gnarm: () => openGoodnight("arm"),
+  gnundo: () => { closeCam(); hass.callWS({type:"thuis_tv/goodnight",action:"undo"}).then(()=>toast("Lampen gaan weer aan"),()=>toast("Lampen aanzetten is mislukt",true)); },
   radio: el => { const x=mediaStations()[+el.dataset.i]; if(!x) return; if(x.uri) playMedia(x.uri,"radio",x.name); else { toast(media&&media.ready?x.name+" niet gevonden; zet een link in de instellingen":media?"Music Assistant is niet bereikbaar":"Zenders worden nog opgezocht…", !!media); if(media) loadMedia(); } },
   recent: el => { const x=media&&media.recent[+el.dataset.i]; if(x) playMedia(x.uri,x.type,x.name); },
   source: el => { const id=el.dataset.id, v=el.dataset.src; srcHold[id]={v,t:Date.now()}; svc("media_player","select_source",{source:v},{entity_id:id}); setTimeout(()=>{ if(alive) render(); },8200); render(); },
@@ -203,7 +206,43 @@ function openCam(id){ camId=id; const o=$("#overlay"); o.classList.add("on"); cl
     }).catch(()=>mjpeg());
   } else mjpeg();
 }
-function closeCam(){ camId=null; artReq++; clearInterval(camTimer); const o=$("#overlay"); o.querySelectorAll("video").forEach(v=>{ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }); o.querySelectorAll("img.live").forEach(i=>i.src=""); o.innerHTML=""; o.classList.remove("on"); }   // leegmaken = stream stoppen
+function closeCam(){ camId=null; artReq++; gnRun++; clearInterval(camTimer); const o=$("#overlay"); o.querySelectorAll("video").forEach(v=>{ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }); o.querySelectorAll("img.live").forEach(i=>i.src=""); o.innerHTML=""; o.classList.remove("on"); }   // leegmaken = stream stoppen
+
+/* ---------- welterusten ---------- */
+const MOON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 9.6 9.6 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg>';
+function goodnightButton(){
+  const h=nowH().getHours(), from=+(O.goodnightFrom||21);
+  if(O.goodnight===false||!(h>=from||h<5)) return "";
+  const what=["alles uit",st(E.lock)!==undefined?"op slot":"",st(E.alarm)!==undefined?"alarm aan":""].filter(Boolean);
+  const txt=what.length>1?what.slice(0,-1).join(", ")+" en "+what[what.length-1]:what[0];
+  return `<button class="goodnight" data-act="goodnight"><span class="moon">${MOON}</span><span class="tx"><b>Welterusten</b><small>${txt[0].toUpperCase()+txt.slice(1)}</small></span></button>`;
+}
+let gnRun=0;
+async function openGoodnight(action){
+  if(demo){ toast("Welterusten (demo)"); return; }
+  const o=$("#overlay"), run=++gnRun, mark={ok:"✓",bad:"!",warn:"?",wait:"…",info:"–",busy:""};
+  const live=()=>alive&&run===gnRun;
+  const show=r=>{
+    const s=r.steps, open=s.filter(x=>x.key.startsWith("door:")).map(x=>x.title), unk=s.filter(x=>x.key.startsWith("unknown:")), bad=s.filter(x=>x.state==="bad");
+    const [title,sub]=r.phase==="busy"?["Welterusten","Even geduld, ik loop alles na."]:r.phase==="ok"?["Alles dicht, slaap lekker","Dit scherm sluit vanzelf."]
+      :r.phase==="partial"?["Slaap lekker",open.length?open.join(", ")+", het alarm staat wel aan.":unk.length?"Kijk zelf nog even naar: "+unk.map(x=>x.title.replace(/ onbekend$/,"")).join(", ")+".":"Bijna alles is gelukt."]
+      :["Bijna klaar",open.length?(open.length===1?open[0].replace(/ open$/,"")+" staat nog open.":open.length+" deuren of ramen staan nog open."):bad.length?bad[0].title+".":""];
+    const btns=[r.waiting?`<button class="btn" data-act="gnarm">Toch alarm aan</button>`:r.phase==="attention"?`<button class="btn" data-act="goodnight">Opnieuw proberen</button>`:r.can_undo&&r.phase!=="busy"?`<button class="btn" data-act="gnundo">Lampen weer aan</button>`:"",`<button class="btn" data-act="closecam">Sluiten</button>`];
+    const html=`<div class="artback" data-act="closecam"></div><div class="article gn" role="dialog" aria-label="Welterusten"><div class="artbody"><span class="moon">${MOON}</span>
+      <h2${r.phase==="attention"?` style="color:var(--amber)"`:""}>${esc(title)}</h2><p class="lead" aria-live="polite">${esc(sub)}</p>
+      <div class="steps">${s.map(x=>`<div class="step ${x.state}"><i>${mark[x.state]||""}</i><span><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</span></div>`).join("")}</div><div class="gnbtns">${btns.join("")}</div></div></div>`;
+    if(show.last!==html){ const b=o.querySelector(".artbody"), y=b?b.scrollTop:0; o.innerHTML=show.last=html; o.querySelector(".artbody").scrollTop=y; }
+  };
+  o.classList.add("on"); if(action==="start") show({phase:"busy",steps:[]});
+  let fails=0, act=action, okAt=0;
+  while(live()){
+    try{
+      const r=await hass.callWS({type:"thuis_tv/goodnight",action:act}); if(!live()) return; act="status"; fails=0; show(r);
+      if(r.phase==="ok"){ okAt=okAt||Date.now(); if(Date.now()-okAt>7000){ closeCam(); return; } } else okAt=0;
+    }catch(e){ if(!live()) return; if(act!=="status"||++fails>5){ closeCam(); toast(act==="start"?"Welterusten is niet gestart. Probeer het opnieuw.":"Geen verbinding met Home Assistant",true); return; } }
+    await new Promise(z=>setTimeout(z,1000));
+  }
+}
 
 /* ---------- nieuwsartikel lezen ---------- */
 let artReq=0;
@@ -299,6 +338,7 @@ function pageOverzicht(){
       <div class="kicker">${DAYS[new Date().getDay()]} · ${esc(COND[wc]||"")}</div>
       <div class="h" style="font-size:${G("58px","38px")}">${greet()}${home.length?`, <em>${esc(home.join(" & "))}</em>`:""}.</div>
       <div class="sub" style="font-size:24px;font-weight:600;color:${issues.length?"var(--amber)":doorsUnknown().length?"#ffd21f":"var(--green)"}">${issues.length?"Let op: "+esc(issues[0])+(issues.length>1?" en nog "+(issues.length-1)+(issues.length===2?" punt":" punten"):"")+".":esc(calmLine())}</div>
+      ${goodnightButton()}
       <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:${G(22,10)}px">
         <div style="flex:none;display:flex">${wIcon(wc,G(74,62))}</div><div style="flex:none;font-size:${G(52,46)}px;font-weight:300">${nl(wt,0)}°</div>
         <div style="display:flex;gap:${G(10,8)}px;margin-left:auto">${(forecast||[]).slice(0,mobile?3:4).map((d,i)=>`<div style="text-align:center;padding:4px ${G(10,0)}px;white-space:nowrap"><div class="l" style="font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:700">${i?DAYS[new Date(d.datetime).getDay()].slice(0,2).toUpperCase():"VAND"}</div>${wIcon(d.condition,40)}<div style="font-size:${G(17,15)}px;font-weight:650">${nl(d.temperature,0)}°<span style="color:var(--faint)">/${nl(d.templow,0)}°</span></div></div>`).join("")}</div>

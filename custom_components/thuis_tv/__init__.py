@@ -42,6 +42,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = ["button", "camera"]
 SERVICE_CAST = "cast"
 SERVICE_STOP = "stop"
+SERVICE_GOODNIGHT = "goodnight"
 SERVICE_SCHEMA = vol.Schema({vol.Optional(ATTR_ENTITY_ID): cv.entity_id})
 
 
@@ -56,6 +57,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_get_news)
     websocket_api.async_register_command(hass, ws_get_article)
     websocket_api.async_register_command(hass, ws_get_media)
+    websocket_api.async_register_command(hass, ws_goodnight)
     from .media import MediaImageView
 
     hass.http.register_view(MediaImageView(hass))
@@ -74,6 +76,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     hass.services.async_register(DOMAIN, SERVICE_CAST, _cast, schema=SERVICE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_STOP, _stop, schema=SERVICE_SCHEMA)
+
+    async def _goodnight(call: ServiceCall) -> None:
+        runner = hass.data.get(DOMAIN, {}).get("goodnight")
+        if runner:
+            await runner.async_start()
+
+    hass.services.async_register(DOMAIN, SERVICE_GOODNIGHT, _goodnight, schema=vol.Schema({}))
 
     async def _knmi_test(call: ServiceCall) -> None:
         knmi = hass.data.get(DOMAIN, {}).get("knmi")
@@ -95,6 +104,17 @@ def _keeper(hass: HomeAssistant) -> CastKeeper | None:
         if isinstance(keeper, CastKeeper):
             return keeper
     return None
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """1.2: 'Slaap mode' uit de snelle acties, want de knop Welterusten vervangt hem."""
+    if entry.version == 1 and entry.minor_version < 2:
+        opts = {k: dict(v) if isinstance(v, dict) else v for k, v in entry.options.items()}
+        quick = opts.get("bediening", {}).get("quick_actions")
+        if quick:
+            opts["bediening"]["quick_actions"] = [i for i in quick if i != "input_boolean.slaap_mode"]
+        hass.config_entries.async_update_entry(entry, options=opts, minor_version=2)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -129,6 +149,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN]["attention"] = attention
     await attention.async_start()
     entry.async_on_unload(attention.async_stop)
+    from .goodnight import Goodnight
+
+    goodnight = Goodnight(hass, entry)
+    hass.data[DOMAIN]["goodnight"] = goodnight
+    entry.async_on_unload(goodnight.async_stop)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -185,6 +210,25 @@ async def ws_get_media(hass: HomeAssistant, connection: websocket_api.ActiveConn
     """Favoriete zenders en recent afgespeeld uit Music Assistant."""
     hub = hass.data.get(DOMAIN, {}).get("media")
     connection.send_result(msg["id"], await hub.async_data() if hub else {"ready": False, "stations": [], "recent": []})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "thuis_tv/goodnight", vol.Optional("action", default="status"): vol.In(["status", "start", "arm", "undo"])}
+)
+@websocket_api.async_response
+async def ws_goodnight(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Welterusten: starten, alarm toch aan, lampen terug, of alleen de stand opvragen."""
+    runner = hass.data.get(DOMAIN, {}).get("goodnight")
+    if runner is None:
+        connection.send_error(msg["id"], "not_ready", "Thuis TV is nog niet gestart")
+        return
+    if msg["action"] == "start":
+        await runner.async_start()
+    elif msg["action"] == "arm":
+        runner.async_arm()
+    elif msg["action"] == "undo":
+        await runner.async_undo()
+    connection.send_result(msg["id"], runner.status())
 
 
 class CastKeeper:

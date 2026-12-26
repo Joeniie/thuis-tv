@@ -55,7 +55,10 @@
               "light_scenes": "Scènes op Licht (per regel: scene.x: Eigen naam — leeg = scènes per ruimte)",
               "light_auto_rest": "Overige ruimtes automatisch toevoegen (uit = alleen Ruimtes op Licht)",
               "show_presence": "\"Wie is er thuis\" tonen op Overzicht",
-              "doors": "Deuren & ramen (leeg = alle deur/raam-sensoren)"
+              "doors": "Deuren & ramen (leeg = alle deur/raam-sensoren)",
+              "goodnight": "Knop Welterusten tonen op Overzicht",
+              "goodnight_from": "Welterusten tonen vanaf (uur)",
+              "goodnight_keep": "Welterusten: deze lampen aan laten"
             }
           },
           "media": {
@@ -247,6 +250,10 @@
           "description": "Welke kleurcode je wilt testen"
         }
       }
+    },
+    "goodnight": {
+      "name": "Welterusten",
+      "description": "Lampen en muziek uit, voordeur op slot en alarm op nacht. Staat er nog een deur of raam open, dan wacht het alarm tot alles dicht is (maximaal een uur)."
     }
   },
   "entity": {

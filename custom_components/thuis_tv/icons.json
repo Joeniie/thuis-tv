@@ -8,6 +8,9 @@
     },
     "knmi_test": {
       "service": "mdi:message-alert-outline"
+    },
+    "goodnight": {
+      "service": "mdi:weather-night"
     }
   }
 }

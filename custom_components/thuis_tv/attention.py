@@ -74,6 +74,11 @@ class AttentionNotifier:
         s = self.hass.states.get(eid)
         return str(s.attributes.get("friendly_name") or eid.split(".", 1)[1]) if s else eid
 
+    def door_ids(self) -> list[str]:
+        """Ingestelde deuren en ramen, of anders alle zichtbare deur- en raamsensoren."""
+        return list(self.opts.get("doors") or [s.entity_id for s in self.hass.states.async_all("binary_sensor")
+                                               if s.attributes.get("device_class") in OPENING and self._visible(s.entity_id)])
+
     def items(self) -> list[Item]:
         o, out = self.opts, []
         alarm, lock, pstat = self._state(o.get("alarm")), self._state(o.get("lock")), self._state(o.get("pellet_status"))
@@ -85,9 +90,7 @@ class AttentionNotifier:
             out.append(low)
         if lock and lock.state == "unlocked":
             out.append(Item("lock", 2, "🔓 Voordeur niet op slot", "", None, lock.last_changed, ("THUISTV_LOCK", "Op slot doen")))
-        doors = o.get("doors") or [s.entity_id for s in self.hass.states.async_all("binary_sensor")
-                                    if s.attributes.get("device_class") in OPENING and self._visible(s.entity_id)]
-        for d in doors:
+        for d in self.door_ids():
             s = self._state(d)
             if s and s.state == "on":
                 out.append(Item(f"door:{d}", 1, f"🚪 {self._name(d)} open", "", None, s.last_changed))

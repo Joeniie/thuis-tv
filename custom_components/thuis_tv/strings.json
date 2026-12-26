@@ -55,7 +55,10 @@
               "light_scenes": "Scenes on Light (one per line: scene.x: Own name — empty = scenes per room)",
               "light_auto_rest": "Add other rooms automatically (off = only Rooms on Light)",
               "show_presence": "Show \"Who is home\" on Overview",
-              "doors": "Doors & windows (empty = all door/window sensors)"
+              "doors": "Doors & windows (empty = all door/window sensors)",
+              "goodnight": "Show the Good night button on the overview",
+              "goodnight_from": "Show Good night from (hour)",
+              "goodnight_keep": "Good night: leave these lights on"
             }
           },
           "media": {
@@ -247,6 +250,10 @@
           "description": "Which colour code to test"
         }
       }
+    },
+    "goodnight": {
+      "name": "Good night",
+      "description": "Turns off lights and music, locks the front door and sets the alarm to night. If a door or window is open, the alarm waits until everything is closed (up to an hour)."
     }
   },
   "entity": {

@@ -176,3 +176,29 @@ button.news-item:focus-visible{outline:2px solid var(--line);outline-offset:4px;
 .m .artbody{padding:18px 20px 26px}
 .m .artbody h2{font-size:26px}
 .m .artbody p{font-size:18px}
+
+/* Welterusten */
+.goodnight{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:18px;width:100%;margin-top:20px;padding:16px 20px;border-radius:22px;background:linear-gradient(100deg,#3a4a86,#2a3565);border:1px solid rgba(190,205,255,.22);transition:transform .1s}
+.goodnight:active{transform:scale(.98)}
+.goodnight:focus-visible{outline:3px solid #cdd7f3;outline-offset:3px}
+.moon{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.13);color:#ffe3a0}
+.moon svg{width:28px;height:28px}
+.goodnight .tx,.step span{flex:1;min-width:0}
+.goodnight b{display:block;font-size:21px;font-weight:700}
+.goodnight small{display:block;font-size:16px;color:#cdd7f3;margin-top:3px}
+.article.gn{width:min(560px,100%)}
+.gn .moon{width:64px;height:64px;background:linear-gradient(140deg,#3a4a86,#2a3565);margin-bottom:18px}
+.gn .artbody h2{margin:0 0 6px}
+.gn .artbody .lead{color:var(--dim);font-size:18px;line-height:1.45;margin:0 0 16px;min-height:26px}
+.step{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.step.ok,.step.bad,.step.warn{color:#fff}
+.step i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:900 16px/1 Inter,system-ui,sans-serif;background:rgba(255,255,255,.1);color:var(--dim)}
+.step.ok i{background:rgba(127,224,168,.18);color:var(--green)}
+.step.bad i,.step.warn i,.step.wait i{background:rgba(255,198,92,.2);color:var(--amber)}
+.step.busy i{box-sizing:border-box;background:none;border:3px solid rgba(255,255,255,.16);border-top-color:#fff;animation:gnspin 1s linear infinite}
+@keyframes gnspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.step.busy i{animation-duration:4s}}
+.step b{display:block;font-size:18px;font-weight:650}
+.step small{display:block;font-size:15px;color:var(--dim);margin-top:2px}
+.gnbtns{display:flex;gap:12px;margin-top:18px}
+.gnbtns .btn{flex:1;min-width:0;padding:0 12px;font-size:17px}
