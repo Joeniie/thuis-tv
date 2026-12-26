@@ -183,7 +183,16 @@
               "stats_export": "Statistiek: teruglevering",
               "stats_solar": "Statistiek: zonne-opwek",
               "stats_batt_in": "Statistiek: batterij geladen",
-              "stats_batt_out": "Statistiek: batterij ontladen"
+              "stats_batt_out": "Statistiek: batterij ontladen",
+              "month_overview": "Maandoverzicht tonen",
+              "cost_power": "Maandoverzicht: kosten stroom",
+              "cost_feed": "Maandoverzicht: vergoeding teruglevering",
+              "cost_gas": "Maandoverzicht: kosten gas",
+              "cost_water": "Maandoverzicht: kosten water",
+              "stats_gas": "Maandoverzicht: gasmeter (m³)",
+              "airco_month": "Maandoverzicht: airco energie deze maand",
+              "airco_prev_month": "Maandoverzicht: airco energie vorige maand",
+              "pellet_today": "Maandoverzicht: pelletzakken vandaag"
             }
           },
           "zon_huis": {

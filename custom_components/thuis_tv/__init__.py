@@ -59,6 +59,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_get_media)
     websocket_api.async_register_command(hass, ws_goodnight)
     websocket_api.async_register_command(hass, ws_reminders)
+    websocket_api.async_register_command(hass, ws_pellets)
     from .media import MediaImageView
 
     hass.http.register_view(MediaImageView(hass))
@@ -161,6 +162,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN]["reminders"] = reminders
     await reminders.async_start()
     entry.async_on_unload(reminders.async_stop)
+    from .pellets import PelletLog
+
+    pellets = PelletLog(hass, opts0.get("pellet_today"))
+    hass.data[DOMAIN]["pellets"] = pellets
+    await pellets.async_start()
+    entry.async_on_unload(pellets.async_stop)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -260,6 +267,14 @@ async def ws_reminders(hass: HomeAssistant, connection: websocket_api.ActiveConn
     if msg["action"] == "cancel":
         await rem.async_cancel(name)
     connection.send_result(msg["id"], {"items": rem.items()})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "thuis_tv/pellets"})
+@callback
+def ws_pellets(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Gestookte zakken pellets per dag."""
+    log = hass.data.get(DOMAIN, {}).get("pellets")
+    connection.send_result(msg["id"], {"days": log.days if log else {}})
 
 
 class CastKeeper:

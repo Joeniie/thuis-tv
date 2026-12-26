@@ -215,3 +215,21 @@ button.news-item:focus-visible{outline:2px solid var(--line);outline-offset:4px;
 .chip.st{font-size:17px;padding:13px 18px}
 .chip.st.on{background:rgba(127,224,168,.22);color:var(--green)}
 .chip.st.stop{background:#fff;color:#0b1426}
+
+/* Maandoverzicht */
+.goodnight.month{background:linear-gradient(100deg,#23605a,#1c3f57)}
+.mnav .spacer{flex:1}
+.mnav{gap:10px;margin-bottom:18px;font-size:18px;font-weight:650}
+.mnav .btn.round{width:48px;min-height:48px;font-size:21px;flex:none}
+.mnav .btn[disabled]{opacity:.3;pointer-events:none}
+.mbar{display:flex;gap:4px;height:22px;margin:2px 0 14px}
+.mbar i{border-radius:6px;min-width:5px}
+.mrow{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.mrow:last-child{padding-bottom:0}
+h3+.mrow{border-top:0;padding-top:0}
+.mrow>span:first-child{flex:1;min-width:0;font-size:18px;font-weight:600}
+.mrow>span:last-child{text-align:right}
+.mrow b{font-size:20px;font-weight:700}
+.mrow small{display:block;font-size:14px;margin-top:2px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:9px}
+.mnote{font-size:16px;line-height:1.55;color:var(--dim);margin-top:10px}

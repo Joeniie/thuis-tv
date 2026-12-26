@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "thuis_tv"
-VERSION = "0.12.0"
+VERSION = "0.13.0"
 
 URL_BASE = "/thuis_tv"
 CARD_FILE = "thuis-tv.js"
@@ -172,6 +172,15 @@ OPTIONS: list[tuple[str, str, str, object]] = [
     ("energie", "stats_solar", "entities", ["sensor.solaredge_zolder_ac_energy_kwh"]),
     ("energie", "stats_batt_in", "entities", ["sensor.anker_solix_solarbank_max_ac_526_laadenergie_van_de_batterij"]),
     ("energie", "stats_batt_out", "entities", ["sensor.anker_solix_solarbank_max_ac_526_ontlaadenergie_van_de_batterij"]),
+    ("energie", "month_overview", "bool", True),
+    ("energie", "cost_power", "entities", ["sensor.energy_consumed_tariff_1_cost", "sensor.energy_consumed_tariff_2_cost"]),
+    ("energie", "cost_feed", "entities", ["sensor.energy_produced_tariff_1_compensation", "sensor.energy_produced_tariff_2_compensation"]),
+    ("energie", "cost_gas", "entities", ["sensor.gas_consumed_cost"]),
+    ("energie", "cost_water", "entities", ["sensor.watermeter_totaal_water_verbruik_cost"]),
+    ("energie", "stats_gas", "entities", ["sensor.gas_consumed"]),
+    ("energie", "airco_month", "entity", "sensor.air_conditioning_energie_deze_maand"),
+    ("energie", "airco_prev_month", "entity", "sensor.air_conditioning_energie_vorige_maand"),
+    ("energie", "pellet_today", "entity", "sensor.meterkast_smart_house_heating_pellet_estimated_pellet_bags_today"),
     # Zon & huis
     ("zon_huis", "sun", "entity", "sun.sun"),
     ("zon_huis", "sun_rise", "entity", "sensor.sun_next_rising"),

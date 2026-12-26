@@ -60,6 +60,12 @@ Bovenaan het tabblad **Energie** zie je per apparaat wanneer aanzetten het goedk
 
 Apparaten stel je in onder **Instellingen → Bediening**, één per regel, bijvoorbeeld `Droger: 2.5 uur, 2 kWh, klaar voor 23:00`. Een apparaat met *klaar voor* krijgt alleen tijden vanaf 07:00. Thuis TV zet de apparaten niet zelf aan. De bedragen zijn een schatting en houden geen rekening met een thuisbatterij of zonnepanelen.
 
+## Maandoverzicht
+
+De eerste drie dagen van de maand staat op het Overzicht wat de vorige maand kostte; tik erop voor de hele pagina. De rest van de maand open je hem op het tabblad **Energie**. Je ziet kosten van stroom, gas en water, kosten per dag, stroom van net en dak, de opbrengst van de batterij en waarmee er verwarmd is.
+
+De cijfers komen uit de langetermijnstatistieken van Home Assistant, met de kostensensoren van het Energie-dashboard. Ze zijn verbruik maal prijs: vaste kosten, belastingteruggave en pellets tellen niet mee. Pelletzakken telt Thuis TV zelf, vanaf versie 0.13.0. Sensoren kies je onder **Instellingen → Energie**.
+
 ## Het huisje
 
 Het huisje bij *Wie is er thuis* (en op de TV) laat zien wat er in huis gebeurt:

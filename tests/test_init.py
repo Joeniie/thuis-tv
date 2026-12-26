@@ -641,3 +641,27 @@ async def test_reminders(hass: HomeAssistant, hass_ws_client, freezer):
     for calls in (j, n):
         assert [c.data["title"] for c in calls if "aanzetten" in str(c.data.get("title"))] == ["⚡ Vaatwasser aanzetten"]
     assert hass.data[DOMAIN]["reminders"].items() == {}
+
+
+async def test_pellet_log(hass: HomeAssistant, freezer):
+    from homeassistant.util import dt as dt_util
+    eid = "sensor.meterkast_smart_house_heating_pellet_estimated_pellet_bags_today"
+    hass.states.async_set(eid, "0.5")
+    await _setup(hass)
+    freezer.move_to("2026-12-26 12:00:00+00:00")
+    log = hass.data[DOMAIN]["pellets"]
+    for v in ("0.8", "unavailable", "1.2"):
+        hass.states.async_set(eid, v); await hass.async_block_till_done()
+    d1 = dt_util.now().date().isoformat()
+    assert log.days == {d1: 0.7}
+    freezer.move_to("2026-12-27 12:00:00+00:00")
+    for v in ("0", "0.3"):
+        hass.states.async_set(eid, v); await hass.async_block_till_done()
+    assert log.days == {d1: 0.7, dt_util.now().date().isoformat(): 0.3}
+
+
+async def test_pellets_ws(hass: HomeAssistant, hass_ws_client):
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "thuis_tv/pellets"})
+    assert (await client.receive_json())["result"] == {"days": {}}

@@ -183,7 +183,16 @@
               "stats_export": "Statistics: grid export",
               "stats_solar": "Statistics: solar production",
               "stats_batt_in": "Statistics: battery charged",
-              "stats_batt_out": "Statistics: battery discharged"
+              "stats_batt_out": "Statistics: battery discharged",
+              "month_overview": "Show the monthly overview",
+              "cost_power": "Monthly overview: electricity cost",
+              "cost_feed": "Monthly overview: feed-in compensation",
+              "cost_gas": "Monthly overview: gas cost",
+              "cost_water": "Monthly overview: water cost",
+              "stats_gas": "Monthly overview: gas meter (m³)",
+              "airco_month": "Monthly overview: air conditioner energy this month",
+              "airco_prev_month": "Monthly overview: air conditioner energy last month",
+              "pellet_today": "Monthly overview: pellet bags today"
             }
           },
           "zon_huis": {
