@@ -143,6 +143,7 @@ const ACTIONS = {
   article: el => openArticle(el.dataset.link),
   stocksave: () => saveStock(),
   goodnight: () => openGoodnight("start"),
+  remind: el => setReminder(el.dataset.name, +el.dataset.at),
   gnarm: () => openGoodnight("arm"),
   gnundo: () => { closeCam(); hass.callWS({type:"thuis_tv/goodnight",action:"undo"}).then(()=>toast("Lampen gaan weer aan"),()=>toast("Lampen aanzetten is mislukt",true)); },
   radio: el => { const x=mediaStations()[+el.dataset.i]; if(!x) return; if(x.uri) playMedia(x.uri,"radio",x.name); else { toast(media&&media.ready?x.name+" niet gevonden; zet een link in de instellingen":media?"Music Assistant is niet bereikbaar":"Zenders worden nog opgezocht…", !!media); if(media) loadMedia(); } },
@@ -494,6 +495,45 @@ function priceChart(h, W=1000){
       return `<rect x="${x}" y="${y(d.p)}" width="${bw-3}" height="${Math.max(2,y(minP)-y(d.p))}" rx="2.5" fill="${c}" opacity="${d.t+36e5<now?.3:cur?1:.85}" ${cur?'stroke="#fff" stroke-width="2"':""}/>`+(hr%6===0?`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="${fs}" fill="rgba(255,255,255,.5)">${hr===0&&i?"morgen":pad(hr)+"u"}</text>`:"");}).join("")}</svg>`;
 }
 
+/* ---------- goedkoopste moment voor apparaten ---------- */
+const APPLIANCES = String(O.appliances||"").split(/\n/).map(l=>/^\s*([^:#]+?)\s*:\s*(.+)$/.exec(l)).filter(Boolean).map(m=>{
+  const f=(r)=>{ const x=r.exec(m[2]); return x?parseFloat(x[1].replace(",",".")):null; }, by=/klaar voor\s*(\d{1,2})(?:[:.](\d{2}))?/i.exec(m[2]);
+  return {name:m[1].slice(0,40), h:f(/(\d+(?:[.,]\d+)?)\s*(?:uur|u\b|h\b)/i)||2, kwh:f(/(\d+(?:[.,]\d+)?)\s*kwh/i)||1, delay:/startuitstel/i.test(m[2]), by:by?+by[1]*60+(+by[2]||0):null}; }).slice(0,8);
+const applIcon = n => /vaat|afwas/i.test(n)?"🍽️":/droger/i.test(n)?"🌀":/was/i.test(n)?"🧺":/auto|laad/i.test(n)?"🚗":"🔌";
+let reminders={};
+async function loadReminders(){ if(demo||!hass||!APPLIANCES.length) return; try{ const r=await hass.callWS({type:"thuis_tv/reminders"}); reminders=(r&&r.items)||{}; if(alive) render(); }catch(e){} }
+async function setReminder(name,at){
+  const off=reminders[name]>Date.now(); if(demo){ toast("Herinnering (demo)"); return; }
+  try{ const r=await hass.callWS(off?{type:"thuis_tv/reminders",action:"cancel",name}:{type:"thuis_tv/reminders",action:"set",name,at}); reminders=(r&&r.items)||{};
+    toast(off?"Herinnering uitgezet":`Bericht ${whenTxt(at)} voor de ${name.toLowerCase()}`); render(); }
+  catch(e){ toast("Herinnering instellen is mislukt",true); }
+}
+const whenTxt = t => { const d=new Date(t), n=new Date(), tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1); return (d.toDateString()===n.toDateString()?"":d.toDateString()===tm.toDateString()?"morgen ":DAYS[d.getDay()]+" ")+"om "+hhmm(d); };
+// kosten van een beurt die op t begint; null als de prijzen niet ver genoeg bekend zijn
+function runCost(t,a){
+  let sum=0; const end=t+a.h*36e5; for(let x=t;x<end;){ const p=(prices||[]).find(q=>x>=q.t&&x<q.t+36e5); if(!p) return null; const nx=Math.min(end,p.t+36e5); sum+=p.p*(nx-x)/36e5; x=nx; } return sum/a.h*a.kwh;
+}
+function bestStart(a){
+  const step=5*6e4, now=Math.ceil(Date.now()/step)*step, c0=runCost(now,a); if(c0===null) return null;
+  const fits=t=>{ if(a.by===null) return true; const d=new Date(t), m=d.getHours()*60+d.getMinutes(); return m>=420&&m+a.h*60<=a.by; };
+  const opts=fits(now)?[[now,c0,0]]:[];
+  // startuitstel gaat in hele uren vanaf nu (tot 12 uur); anders elk half uur zolang de prijzen bekend zijn
+  if(a.delay) for(let k=1;k<=12;k++){ const t=now+k*36e5, c=runCost(t,a); if(c!==null&&fits(t)) opts.push([t,c,k]); }
+  else for(let t=Math.ceil(now/18e5)*18e5;t<now+36*36e5;t+=18e5){ const c=runCost(t,a); if(c!==null&&t>now&&fits(t)) opts.push([t,c,0]); }
+  if(!opts.length) return null; const lo=Math.min(...opts.map(o=>o[1])), b=opts.find(o=>o[1]<=lo+.01);
+  return {t:b[0], hours:b[2], save:c0-b[1], now:b[0]===now||(opts[0][0]===now&&c0-b[1]<.03)};
+}
+function applianceCard(){
+  if(!APPLIANCES.length||!prices) return "";
+  const rows=APPLIANCES.map(a=>{ const r=reminders[a.name]>Date.now()?reminders[a.name]:0, b=bestStart(a); if(!b&&!r) return "";
+    const t=r||b.t, save=b&&!r&&b.save>=.01?`scheelt ${eur(b.save,2)}`:"";
+    const sub=r?"Jullie krijgen dan een bericht":b.now?"Later aanzetten scheelt bijna niets":a.delay?`Startuitstel ${b.hours} uur${save?", "+save:""}`:save?save[0].toUpperCase()+save.slice(1):"Eerder kan niet voor "+pad(Math.floor(a.by/60))+":"+pad(a.by%60)+" klaar zijn";
+    const w=whenTxt(t), head=!r&&b.now?`${a.name}: nu`:`${a.name}: ${w.replace(/^om /,"")}`;
+    return `<div class="lrow"><span class="ic">${applIcon(a.name)}</span><span class="tx"><b>${esc(head)}</b><small>${esc(sub)}</small></span>${r||!b.now?`<button class="btn small ${r?"on":""}" style="flex:none;min-width:${G(150,118)}px" data-act="remind" data-name="${esc(a.name)}" data-at="${t}" aria-pressed="${!!r}">${r?"✓ Staat aan":"Herinner me"}</button>`:""}</div>`; }).join("");
+  if(!rows) return ""; const lim=APPLIANCES.filter(a=>a.by!==null);
+  return `<div class="card list" style="margin-bottom:18px"><h3>Goedkoopste moment</h3>${rows}<div style="font-size:14px;line-height:1.45;color:var(--faint);margin-top:14px">Vergeleken met nu aanzetten, geschat.${lim.length?" "+esc(lim.map(a=>`${a.name} moet voor ${pad(Math.floor(a.by/60))}:${pad(a.by%60)} klaar zijn`).join(". "))+".":""}</div></div>`;
+}
+
 function pageEnergie(){
   const load=pw(E.load), sol=pw(E.solarNow)||0, imp=pw(E.gridImport), exp=pw(E.gridExport);
   const net = imp!=null&&exp!=null ? (imp||0)-(exp||0) : null;
@@ -502,7 +542,7 @@ function pageEnergie(){
   const MODE={smart_mode:"Slim",third_party_control:"Extern",self_consumption:"Zelfverbruik",tou_mode:"Tijdtarief",custom_mode:"Aangepast",dynamic_pricing:"Dyn. prijs"};
   const r=70, C=2*Math.PI*r, col=soc==null?"#888":soc<15?"var(--red)":soc<35?"var(--amber)":"var(--green)";
   const fut=(prices||[]).filter(d=>d.t+36e5>Date.now()), lo=fut.length?fut.reduce((a,b)=>b.p<a.p?b:a):null;
-  return `<div class="flow" style="grid-template-columns:${G("repeat(4,1fr)","repeat(2,1fr)")}">
+  return `${applianceCard()}<div class="flow" style="grid-template-columns:${G("repeat(4,1fr)","repeat(2,1fr)")}">
     ${tile("Zon", watt(sol), "opwek nu", "warn")}
     ${tile("Huis", watt(load), "verbruik nu")}
     ${tile(net!=null&&net<0?"Teruglevering":"Van het net", net!=null?watt(Math.abs(net)):"–", eur(num(E.priceNow),3)+"/kWh", net!=null&&net<0?"ok":"cool")}
@@ -656,7 +696,7 @@ function render(force){
     if(src&&old.getAttribute("src")!==src){ const pre=new Image(); pre.onload=()=>{ old.src=src; }; pre.src=src; } });
   if(!force) { const p=c.firstElementChild; if(p) p.style.animation="none"; }
 }
-function setTab(t){ tab=t; if(t==="media") loadMedia(); try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
+function setTab(t){ tab=t; if(t==="media") loadMedia(); if(t==="energie") loadReminders(); try{ localStorage.setItem("thuisBedieningTab",t); }catch(e){} renderTabs(); lastPage=""; const c=$("#content"); if(c) c.scrollTop=0; render(true); }
 
 function fitB(){
   const host=root.host; const w=host.clientWidth||1600; const top=host.getBoundingClientRect().top;
@@ -699,7 +739,7 @@ function startB(){
   drawSky(); render(true); buildTicker(); raf(tickAnim);
   every(()=>{ if(!demo) refreshData().then(()=>render()); },15*60000); every(()=>buildTicker(),5*60000);
   every(()=>{ if(tab==="beveiliging"&&!camId) { lastPage=""; render(); } }, 20000); // camerabeelden verversen
-  every(()=>{ if(tab==="media") loadMedia(); }, 60000); setTimeout(()=>{ if(alive&&!media) loadMedia(); },2500);
+  every(()=>{ if(tab==="media") loadMedia(); if(tab==="energie") loadReminders(); }, 60000); loadReminders(); setTimeout(()=>{ if(alive&&!media) loadMedia(); },2500);
   // vanuit een melding: ?aandacht=1 → Overzicht, naar het blok Aandacht
   const deepLink=()=>{ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } if(!q.has("aandacht")) return;
     q.delete("aandacht"); try{ history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")); }catch(e){}

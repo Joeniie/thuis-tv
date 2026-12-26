@@ -58,6 +58,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_get_article)
     websocket_api.async_register_command(hass, ws_get_media)
     websocket_api.async_register_command(hass, ws_goodnight)
+    websocket_api.async_register_command(hass, ws_reminders)
     from .media import MediaImageView
 
     hass.http.register_view(MediaImageView(hass))
@@ -154,6 +155,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     goodnight = Goodnight(hass, entry)
     hass.data[DOMAIN]["goodnight"] = goodnight
     entry.async_on_unload(goodnight.async_stop)
+    from .reminders import Reminders
+
+    reminders = Reminders(hass, entry)
+    hass.data[DOMAIN]["reminders"] = reminders
+    await reminders.async_start()
+    entry.async_on_unload(reminders.async_stop)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -229,6 +236,30 @@ async def ws_goodnight(hass: HomeAssistant, connection: websocket_api.ActiveConn
     elif msg["action"] == "undo":
         await runner.async_undo()
     connection.send_result(msg["id"], runner.status())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "thuis_tv/reminders",
+        vol.Optional("action", default="list"): vol.In(["list", "set", "cancel"]),
+        vol.Optional("name", default=""): vol.All(str, vol.Length(max=40)),
+        vol.Optional("at", default=0): vol.Coerce(float),
+    }
+)
+@websocket_api.async_response
+async def ws_reminders(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Herinneringen voor apparaten: opvragen, zetten (at in ms) of weghalen."""
+    rem = hass.data.get(DOMAIN, {}).get("reminders")
+    if rem is None:
+        connection.send_error(msg["id"], "not_ready", "Thuis TV is nog niet gestart")
+        return
+    name = msg["name"].strip()
+    if msg["action"] == "set" and not (name and await rem.async_set(name, msg["at"] / 1000)):
+        connection.send_error(msg["id"], "invalid", "Dit tijdstip kan niet")
+        return
+    if msg["action"] == "cancel":
+        await rem.async_cancel(name)
+    connection.send_result(msg["id"], {"items": rem.items()})
 
 
 class CastKeeper:

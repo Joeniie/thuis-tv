@@ -54,6 +54,12 @@ Casten vereist dat Home Assistant via **HTTPS** bereikbaar is (Nabu Casa, Cloudf
 
 Uitzetten of een ander uur kiezen kan onder **Instellingen → Bediening**.
 
+## Goedkoopste moment voor apparaten
+
+Bovenaan het tabblad **Energie** zie je per apparaat wanneer aanzetten het goedkoopst is. Heeft het startuitstel, dan staat erbij hoeveel uur je instelt. Met **Herinner me** krijg je op dat moment een bericht, op de telefoons die ook de aandachtsmeldingen krijgen.
+
+Apparaten stel je in onder **Instellingen → Bediening**, één per regel, bijvoorbeeld `Droger: 2.5 uur, 2 kWh, klaar voor 23:00`. Een apparaat met *klaar voor* krijgt alleen tijden vanaf 07:00. Thuis TV zet de apparaten niet zelf aan. De bedragen zijn een schatting en houden geen rekening met een thuisbatterij of zonnepanelen.
+
 ## Het huisje
 
 Het huisje bij *Wie is er thuis* (en op de TV) laat zien wat er in huis gebeurt:

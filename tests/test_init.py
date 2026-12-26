@@ -610,3 +610,34 @@ async def test_goodnight_hue_groups(hass: HomeAssistant):
     assert hass.states.get("light.kind").state == hass.states.get("light.lampje").state == "on"
     assert hass.states.get("light.bed").state == hass.states.get("light.eethoek").state == "off"
     assert "light.eethoek" in {s.entity_id for s in gn.lights} and "light.kamer" in gn.groups
+
+
+async def test_reminders(hass: HomeAssistant, hass_ws_client, freezer):
+    from datetime import timedelta
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    j = async_mock_service(hass, "notify", "mobile_app_iphone_van_jeroen")
+    n = async_mock_service(hass, "notify", "mobile_app_iphone_van_natalia")
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    now = dt_util.utcnow()
+    at = (now + timedelta(hours=7)).timestamp() * 1000
+
+    async def ask(i, **kw):
+        await client.send_json({"id": i, "type": "thuis_tv/reminders", **kw})
+        return await client.receive_json()
+
+    assert (await ask(1))["result"]["items"] == {}
+    assert list((await ask(2, action="set", name="Vaatwasser", at=at))["result"]["items"]) == ["Vaatwasser"]
+    assert (await ask(3, action="set", name="Droger", at=at))["success"]
+    assert not (await ask(4, action="set", name="Oud", at=at - 8 * 36e5))["success"]
+    assert list((await ask(5, action="cancel", name="Droger"))["result"]["items"]) == ["Vaatwasser"]
+    # overleeft herladen
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, now + timedelta(hours=6)); await hass.async_block_till_done()
+    assert not [c for c in j if "Vaatwasser" in str(c.data.get("title"))]
+    async_fire_time_changed(hass, now + timedelta(hours=7, seconds=2)); await hass.async_block_till_done()
+    for calls in (j, n):
+        assert [c.data["title"] for c in calls if "aanzetten" in str(c.data.get("title"))] == ["⚡ Vaatwasser aanzetten"]
+    assert hass.data[DOMAIN]["reminders"].items() == {}
