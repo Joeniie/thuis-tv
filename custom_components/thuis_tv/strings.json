@@ -194,7 +194,8 @@
               "airco_prev_month": "Monthly overview: air conditioner energy last month",
               "pellet_today": "Monthly overview: pellet bags today",
               "pellet_bag_price": "Monthly overview: price per bag of pellets (€)",
-              "airco_today": "Monthly overview: air conditioner energy today"
+              "airco_today": "Monthly overview: air conditioner energy today",
+              "stats_water": "Monthly overview: water meter (m³)"
             }
           },
           "zon_huis": {

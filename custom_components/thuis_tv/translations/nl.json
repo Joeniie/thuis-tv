@@ -194,7 +194,8 @@
               "airco_prev_month": "Maandoverzicht: airco energie vorige maand",
               "pellet_today": "Maandoverzicht: pelletzakken vandaag",
               "pellet_bag_price": "Maandoverzicht: prijs per zak pellets (€)",
-              "airco_today": "Maandoverzicht: airco energie vandaag"
+              "airco_today": "Maandoverzicht: airco energie vandaag",
+              "stats_water": "Maandoverzicht: watermeter (m³)"
             }
           },
           "zon_huis": {
