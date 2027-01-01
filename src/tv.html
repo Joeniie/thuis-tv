@@ -399,6 +399,13 @@ function presence(W,H,opt={}){
     spots.forEach(([x,y,c],j)=>{ const r=50+(j%3)*14; let g=""; for(let q=0;q<16;q++){ const a=q*Math.PI/8; g+=`<line x1="${x+Math.cos(a)*r*.3}" y1="${y+Math.sin(a)*r*.3}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}"/><circle cx="${x+Math.cos(a)*r*1.1}" cy="${y+Math.sin(a)*r*1.1}" r="3" fill="${c}" stroke="none"/>`; }
       svg.push(`<g stroke="${c}" stroke-width="3" stroke-linecap="round" opacity="0" style="filter:drop-shadow(0 0 8px ${c})"><animateTransform attributeName="transform" type="scale" additive="sum" values="0.1;1.2" dur="2.6s" begin="${-j*.45}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" additive="sum" values="${x*.9} ${y*.9};${-x*.2} ${-y*.2}" dur="2.6s" begin="${-j*.45}s" repeatCount="indefinite"/>${rep("opacity","0;1;.9;0",2.6,-j*.45)}${g}</g>`); });
     if(!compact) svg.push(`<text x="${VW-250}" y="120" font-size="74" font-weight="900" fill="none" stroke="#ffd35c" stroke-width="2" opacity=".35" style="filter:drop-shadow(0 0 12px #ffd35c)">${now.getMonth()===11?now.getFullYear()+1:now.getFullYear()}</text>`); }
+  // 's avonds op de bediening: de echte maan en een lantaarn bij het huisje
+  if(opt.avond&&elev<-2){ const c=(hass&&hass.config)||{}, mo=moonNow(skyTime(),c.latitude??52.1,c.longitude??5.3);
+    const bad=/rain|pouring|fog|snowy|hail|lightning/.test(String(st(ok(st(E.weather))?E.weather:E.weatherAlt)||""));
+    if(mo.alt>0&&!bad){ const x=compact?682:hx-215, y=compact?266:112, q=compact?30:34, kk=1-2*mo.lit, g=uid+"m";
+      svg.push(`<defs><radialGradient id="${g}g"><stop offset=".2" stop-color="#d6e2ff" stop-opacity="${(.12+.4*mo.lit).toFixed(2)}"/><stop offset="1" stop-color="#b4c8fa" stop-opacity="0"/></radialGradient><radialGradient id="${g}f" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#d6d6d2"/></radialGradient><clipPath id="${g}c"><path transform="rotate(${(-mo.limb*57.2958-90).toFixed(1)})" d="M0 ${-q} A${q} ${q} 0 0 1 0 ${q} A${(Math.abs(kk)*q).toFixed(2)} ${q} 0 0 ${kk>0?0:1} 0 ${-q}Z"/></clipPath></defs><g transform="translate(${x} ${y})"><circle r="${Math.min(compact?78:120,q*(2+1.6*mo.lit)).toFixed(0)}" fill="url(#${g}g)"/><circle r="${q}" fill="#2a3654"/><g clip-path="url(#${g}c)"><circle r="${q}" fill="url(#${g}f)"/><g fill="#969caa" opacity=".38">${[[-.35,-.3,.3,.24],[-.02,-.42,.2,.16],[.3,-.22,.24,.2],[.42,.06,.17,.2],[-.45,.1,.26,.34],[-.12,.3,.22,.15]].map(([u,v,a,b])=>`<ellipse cx="${(u*q).toFixed(1)}" cy="${(v*q).toFixed(1)}" rx="${(a*q).toFixed(1)}" ry="${(b*q).toFixed(1)}"/>`).join("")}</g></g></g>`); }
+    const lx=compact?737:mastX-64, h=compact?214:150, d=compact?-1:1, ax=lx+d*26, ay=ground-h+9, l=uid+"l";
+    svg.push(`<defs><linearGradient id="${l}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc878" stop-opacity=".42"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></linearGradient><radialGradient id="${l}h"><stop offset="0" stop-color="#ffe6b4" stop-opacity=".9"/><stop offset=".3" stop-color="#ffc878" stop-opacity=".32"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient></defs><path d="M${ax-7} ${ay} L${ax+7} ${ay} L${ax+(compact?36:46)} ${ground} L${ax-(compact?52:46)} ${ground}Z" fill="url(#${l}b)" style="filter:blur(5px)"/><ellipse cx="${ax}" cy="${ground+2}" rx="62" ry="9" fill="#ffc878" opacity=".3" style="filter:blur(5px)"/><path d="M${lx} ${ground} V${ground-h+16} Q${lx} ${ground-h} ${lx+d*15} ${ground-h} H${ax}" fill="none" stroke="#8090ad" stroke-width="4.5" stroke-linecap="round"/><path d="M${lx} ${ground} v-20" stroke="#8090ad" stroke-width="8"/><path d="M${ax-12} ${ay} l5 -9 h14 l5 9z" fill="#8090ad"/><circle cx="${ax}" cy="${ay+2}" r="36" fill="url(#${l}h)"/><ellipse cx="${ax}" cy="${ay+2}" rx="8" ry="4" fill="#fff4d6"/>`); }
   // gloed om het huis
   if(night&&home.length) over.push(`<div style="position:absolute;left:${hx-hw*.3}px;top:${wallY-120}px;width:${hw*1.6}px;height:${ground-wallY+200}px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,198,107,.22),rgba(255,198,107,0));pointer-events:none"></div>`);
   // boom / rekwisiet naast het huis (alleen in de brede versie)
@@ -419,7 +426,7 @@ function presence(W,H,opt={}){
     for(let i=0;i<n;i++) o+=`<circle r="5" fill="${col}" style="filter:drop-shadow(0 0 5px ${col})"><animateMotion dur="${dur}s" begin="${-i*dur/n}s" repeatCount="indefinite" path="${d}" ${rev?'keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}/></circle>`; return o; };
   if(net!==null){ const mh=compact?150:175, top=ground-mh;
     svg.push(`<path d="M${mastX} ${ground} L${mastX} ${top} M${mastX-22} ${top+12} H${mastX+22} M${mastX-16} ${top+30} H${mastX+16}" stroke="#a9b8cc" stroke-width="4" stroke-linecap="round"/>`);
-    if(!compact) svg.push(`<path d="M${mastX-80} ${ground} L${mastX-80} ${ground-120} M${mastX-96} ${ground-112} H${mastX-64} M${mastX-80} ${ground-112} Q${mastX-40} ${ground-120} ${mastX} ${top+12}" stroke="#a9b8cc" stroke-opacity=".45" stroke-width="3" fill="none"/>`);
+    if(!compact&&!(opt.avond&&elev<-2)) svg.push(`<path d="M${mastX-80} ${ground} L${mastX-80} ${ground-120} M${mastX-96} ${ground-112} H${mastX-64} M${mastX-80} ${ground-112} Q${mastX-40} ${ground-120} ${mastX} ${top+12}" stroke="#a9b8cc" stroke-opacity=".45" stroke-width="3" fill="none"/>`);
     const gp=`M${mastX} ${top+12} C ${mastX+(hx-mastX)*.5} ${top+12}, ${hx-60} ${ground-60}, ${hx+4} ${ground-50}`;
     if(Math.abs(net)>30) svg.push(flow(gp,net>0?"#ff8a5c":"#7fe08a",net,net<0)); else svg.push(`<path d="${gp}" stroke="#a9b8cc" stroke-opacity=".18" stroke-width="3" fill="none"/>`);
     (compact?chipsC:over).push(chip(mastX,top-56,net>0?"Van het net":Math.abs(net)<=30?"Net":"Naar het net",fmtW(net),net>30?"#ff9a70":net<-30?"#8ae69a":"#cfd8e3","center")); }
@@ -885,6 +892,53 @@ const sky=$("#sky"), cx=sky.getContext("2d");
 function mix(a,b,t){ return a.map((v,i)=>Math.round(v+(b[i]-v)*t)); }
 function rgb(a){ return `rgb(${a[0]},${a[1]},${a[2]})`; }
 function seeded(n){ let s=n; return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+// ---- maan: echte stand (hoogte, richting) en fase, uitgerekend voor de plek van Home Assistant ----
+function skyTime(){ try{ const q=new URLSearchParams(location.search).get("maan"); if(q){ const d=new Date(q); if(!isNaN(d)) return d; } }catch(e){} return new Date(); }
+function moonNow(date, lat, lon){
+  const R=Math.PI/180, d=date/864e5+2440587.5-2451545, ob=23.4393*R, sin=Math.sin, cos=Math.cos;
+  const eq=(l,b)=>({ra:Math.atan2(sin(l)*cos(ob)-Math.tan(b)*sin(ob),cos(l)),dec:Math.asin(sin(b)*cos(ob)+cos(b)*sin(ob)*sin(l))});
+  const Ms=(357.5291+.98560028*d)*R, Ls=Ms+(1.9148*sin(Ms)+.02*sin(2*Ms)+102.9372+180)*R, sun=eq(Ls,0);
+  const L=(218.316+13.176396*d)*R, M=(134.963+13.064993*d)*R, F=(93.272+13.22935*d)*R, D=L-Ls;
+  const l=L+(6.289*sin(M)+1.274*sin(2*D-M)+.658*sin(2*D)+.214*sin(2*M)-.186*sin(Ms)-.114*sin(2*F))*R, b=(5.128*sin(F)+.281*sin(M+F)+.278*sin(M-F)+.173*sin(2*D-F))*R, m=eq(l,b);
+  const ph=lat*R, H=(280.16+360.9856235*d+lon)*R-m.ra, pos=(h,dec)=>({alt:Math.asin(sin(ph)*sin(dec)+cos(ph)*cos(dec)*cos(h)),az:Math.PI+Math.atan2(sin(h),cos(h)*sin(ph)-Math.tan(dec)*cos(ph))});
+  const P=pos(H,m.dec), inc=Math.acos(Math.max(-1,Math.min(1,sin(sun.dec)*sin(m.dec)+cos(sun.dec)*cos(m.dec)*cos(sun.ra-m.ra))));
+  const limb=Math.atan2(cos(sun.dec)*sin(sun.ra-m.ra),sin(sun.dec)*cos(m.dec)-cos(sun.dec)*sin(m.dec)*cos(sun.ra-m.ra)), par=Math.atan2(sin(H),Math.tan(ph)*cos(m.dec)-sin(m.dec)*cos(H));
+  return {alt:P.alt/R-.95*cos(P.alt), az:((P.az/R)%360+360)%360, lit:(1-cos(inc))/2, limb:limb-par};   // limb: richting van de lichte kant, vanaf boven linksom
+}
+function drawMoon(x,y,rad,lit,limb,a){
+  cx.save(); cx.globalAlpha=a; cx.translate(x,y);
+  const gl=rad*(3+5*lit), rg=cx.createRadialGradient(0,0,rad*.9,0,0,gl); rg.addColorStop(0,`rgba(214,226,255,${.1+.34*lit})`); rg.addColorStop(.35,`rgba(190,208,250,${.04+.12*lit})`); rg.addColorStop(1,"rgba(180,200,250,0)");
+  cx.fillStyle=rg; cx.beginPath(); cx.arc(0,0,gl,0,7); cx.fill();
+  cx.fillStyle="#26324e"; cx.beginPath(); cx.arc(0,0,rad,0,7); cx.fill();                                  // donkere kant, net zichtbaar
+  cx.save(); cx.rotate(-limb-Math.PI/2);                                                                     // lichte kant naar rechts, dan draaien
+  cx.beginPath(); cx.arc(0,0,rad,-Math.PI/2,Math.PI/2); const k=1-2*lit; cx.ellipse(0,0,Math.abs(k)*rad,rad,0,Math.PI/2,-Math.PI/2,k>0); cx.closePath(); cx.clip();
+  cx.rotate(limb+Math.PI/2);
+  const f=cx.createRadialGradient(-rad*.25,-rad*.3,rad*.1,0,0,rad*1.05); f.addColorStop(0,"#fffdf4"); f.addColorStop(.75,"#ece9dc"); f.addColorStop(1,"#cfd0cf"); cx.fillStyle=f; cx.fillRect(-rad,-rad,rad*2,rad*2);
+  cx.fillStyle="rgba(150,156,170,.34)"; [[-.35,-.3,.3,.24],[-.02,-.42,.2,.16],[.3,-.22,.24,.2],[.42,.06,.17,.2],[-.45,.1,.26,.34],[-.12,.3,.22,.15],[.62,-.3,.1,.13]].forEach(([u,v,p,q])=>{ cx.beginPath(); cx.ellipse(u*rad,v*rad,p*rad,q*rad,.3,0,7); cx.fill(); });
+  cx.fillStyle="rgba(255,255,255,.5)"; [[.08,.68,.07],[-.3,.02,.045],[.2,.3,.035]].forEach(([u,v,p])=>{ cx.beginPath(); cx.arc(u*rad,v*rad,p*rad,0,7); cx.fill(); });
+  cx.restore(); cx.restore();
+}
+// lantaarns langs de dijk, boerderijen met licht achter de ramen en een dorp in de verte
+function drawLamps(hz,a,snow){
+  const warm=(o)=>`rgba(255,196,112,${o*a})`, r=seeded(11);
+  for(let i=0;i<64;i++){ const x=r()*1920, far=(x>200&&x<620)||(x>1180&&x<1500)||x>1700; if(!far&&r()>.35) continue; cx.fillStyle=warm(.35+r()*.5); cx.fillRect(x,hz-3-r()*9,2.2,2.2); }
+  [[420,1],[1480,-1],[690,1]].forEach(([x,d],i)=>{ const k=i===2?.7:1, y=hz+9; cx.save(); cx.translate(x,y); cx.scale(d*k,k); cx.globalAlpha=1; cx.fillStyle="#0c131d"; cx.fillRect(-34,-24,68,24); cx.beginPath(); cx.moveTo(-40,-22); cx.lineTo(-24,-50); cx.lineTo(26,-50); cx.lineTo(40,-22); cx.fill(); cx.fillRect(12,-60,7,14);
+    cx.shadowColor=warm(1); cx.shadowBlur=14; cx.fillStyle=warm(.95); [[-25,-17],[-11,-17],[17,-17]].forEach(([u,v])=>cx.fillRect(u,v,8,9)); cx.restore(); });
+  const base=hz+44; cx.strokeStyle=`rgba(8,13,20,.55)`; cx.lineWidth=9; cx.beginPath(); cx.moveTo(0,base+2); cx.lineTo(1920,base+2); cx.stroke();
+  [70,300,545,775,1160,1375,1600,1830].forEach(x=>{ const h=104, d=1, lx=x+d*25, ly=base-h+7;
+    cx.globalCompositeOperation="lighter";
+    for(let q=0;q<7;q++){ const w=16+q*8, cone=cx.createLinearGradient(0,ly,0,base+4); cone.addColorStop(0,warm(.055)); cone.addColorStop(.75,warm(.014)); cone.addColorStop(1,warm(0)); cx.fillStyle=cone; cx.beginPath(); cx.moveTo(lx-3-q,ly); cx.lineTo(lx+3+q,ly); cx.lineTo(lx+w,base+4); cx.lineTo(lx-w,base+4); cx.fill(); }
+    cx.save(); cx.translate(lx,base+5); cx.scale(1,.17); const pool=cx.createRadialGradient(0,0,4,0,0,96); pool.addColorStop(0,warm(snow?.75:.5)); pool.addColorStop(1,warm(0)); cx.fillStyle=pool; cx.beginPath(); cx.arc(0,0,96,0,7); cx.fill(); cx.restore();
+    const ref=cx.createLinearGradient(0,base+34,0,base+128); ref.addColorStop(0,warm(.34)); ref.addColorStop(1,warm(0)); cx.fillStyle=ref; for(let j=0;j<11;j++){ const w=17-j*1.1+(j%2)*6; cx.fillRect(lx-w/2+(j%3-1)*2.5,base+34+j*8,w,3); }
+    cx.globalCompositeOperation="source-over";
+    cx.strokeStyle="#0a1018"; cx.lineCap="round"; cx.lineWidth=4; cx.beginPath(); cx.moveTo(x,base+4); cx.lineTo(x,base-h+14); cx.quadraticCurveTo(x,base-h,x+d*13,base-h); cx.lineTo(lx,base-h+1); cx.stroke(); cx.lineWidth=7; cx.beginPath(); cx.moveTo(x,base+4); cx.lineTo(x,base-12); cx.stroke();
+    cx.fillStyle="#0a1018"; cx.beginPath(); cx.moveTo(lx-10,ly-1); cx.lineTo(lx-5,ly-8); cx.lineTo(lx+5,ly-8); cx.lineTo(lx+10,ly-1); cx.fill();
+    const halo=cx.createRadialGradient(lx,ly,1,lx,ly,40); halo.addColorStop(0,`rgba(255,222,160,${.8*a})`); halo.addColorStop(.25,warm(.3)); halo.addColorStop(1,warm(0)); cx.globalCompositeOperation="lighter"; cx.fillStyle=halo; cx.beginPath(); cx.arc(lx,ly,40,0,7); cx.fill(); cx.globalCompositeOperation="source-over";
+    cx.fillStyle=`rgba(255,244,214,${a})`; cx.beginPath(); cx.ellipse(lx,ly+1,7,3.4,0,0,7); cx.fill(); });
+  cx.globalAlpha=1; cx.lineCap="butt";
+}
+const ease = t => { t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); };
+const hzMoon = alt => 745-Math.pow(Math.max(0,Math.min(1,(alt+1)/62)),.8)*640;
 function drawSky(){
   const elev = num(E.sunElev) ?? at(E.sun,"elevation") ?? (()=>{const h=new Date().getHours()+new Date().getMinutes()/60; return 40*Math.sin((h-6)/12*Math.PI);})();
   // paletten: nacht, schemer, dag
@@ -906,7 +960,13 @@ function drawSky(){
   const az = num("sensor.sun_solar_azimuth") ?? 180;
   const sx = 960 + (az-180)/90*800, sy = 720 - elev*14;
   if(elev>-6 && grim<.4){ const rg=cx.createRadialGradient(sx,sy,0,sx,sy,260); rg.addColorStop(0,"rgba(255,230,170,.9)"); rg.addColorStop(.15,"rgba(255,210,140,.45)"); rg.addColorStop(1,"rgba(255,200,120,0)"); cx.fillStyle=rg; cx.fillRect(0,0,1920,1080); }
-  else if(!grim) { cx.fillStyle="rgba(230,238,255,.9)"; cx.beginPath(); cx.arc(1500,180,34,0,7); cx.fill(); cx.fillStyle=rgb(top); cx.beginPath(); cx.arc(1516,170,30,0,7); cx.fill(); }
+  // maan: alleen als hij echt boven de horizon staat, met de echte fase
+  const cov=num("sensor.openweathermap_cloud_coverage") ?? 40, cfg=(typeof hass!=="undefined"&&hass&&hass.config)||{};
+  const mo=moonNow(skyTime(),cfg.latitude??52.1,cfg.longitude??5.3), box=sky.getBoundingClientRect(), vis=box.height?Math.min(1920,1080*box.width/box.height):1920;
+  const moonA=mo.alt>-1&&elev<2?Math.min(1,(2-elev)/8)*(grim?0:cov>90?.55:cov>70?.8:1):0, mR=vis<900?30:42;
+  // oost = links, west = rechts; het midden blijft vrij voor het huis
+  const mt=Math.max(-1,Math.min(1,(mo.az-180)/110)), mX=vis<1900?960+mt*(vis/2-mR*2.2):mt<0?560+mt*430:1215+mt*580, mY=Math.max(hzMoon(mo.alt),90+225*Math.max(ease((1300-mX)/170),ease((mX-1450)/130)));   // niet achter de titel of de klok
+  if(moonA>0){ if(elev<-4&&mo.lit>.3){ const v=cx.createRadialGradient(mX,mY,0,mX,mY,900); v.addColorStop(0,`rgba(150,178,240,${.20*mo.lit*moonA})`); v.addColorStop(1,"rgba(150,178,240,0)"); cx.fillStyle=v; cx.fillRect(0,0,1920,1080); } if(typeof TABS==="undefined") drawMoon(mX,mY,mR,mo.lit,mo.limb,moonA); }
   // polder: verre bomenrij, molen, sloten
   const hz=760, r=seeded(42);
   cx.fillStyle=rgb(mix(land,hor,.45));
@@ -941,6 +1001,9 @@ function drawSky(){
   for(let i=1;i<9;i++){ const yy=hz+8+i*i*4.2; cx.globalAlpha=.6-i*.05; cx.beginPath(); cx.moveTo(0,yy); cx.lineTo(1920,yy); cx.stroke(); }
   for(let i=-12;i<=12;i++){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(960+i*30,hz+8); cx.lineTo(960+i*330,1080); cx.stroke(); }
   cx.globalAlpha=1;
+  // maanlicht op het water
+  if(moonA>0&&mo.lit>.25&&elev<-4){ cx.globalCompositeOperation="lighter"; for(let j=0;j<16;j++){ const w=(26+j*7)*(.7+((j*37)%10)/18); cx.fillStyle=`rgba(205,220,255,${.22*mo.lit*moonA*(1-j/17)})`; cx.fillRect(mX-w/2+((j*53)%17-8),hz+22+j*15,w,3.4); } cx.globalCompositeOperation="source-over"; }
+  if(elev<-2) drawLamps(hz,Math.min(1,(-2-elev)/4),FX.snow>1);
   // wolken dichtheid volgens bewolking
   const cover = num("sensor.openweathermap_cloud_coverage") ?? 40;
   const cl=$("#clouds"); const want=Math.round(2+cover/12);
