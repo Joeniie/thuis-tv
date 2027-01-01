@@ -118,15 +118,29 @@ function confirmTap(key, fn){
   render();
 }
 
+// Radiatoren (HomeKit/Tado) geven geen gewenste temperatuur door zolang ze uit staan.
+// Dan onthoudt dit scherm de keuze; de schakelaar zet de radiator aan op die temperatuur.
+const wishes={};
+const noTarget = id => { const t=at(id,"temperature"); return t===null||t===undefined; };
+function wish(id){
+  if(wishes[id]===undefined){ let v=NaN; try{ v=parseFloat(localStorage.getItem("thuisWens:"+id)); }catch(e){} wishes[id]=v>=5&&v<=30?v:20; }
+  return wishes[id];
+}
+function setWish(id,v){ wishes[id]=v; try{ localStorage.setItem("thuisWens:"+id,String(v)); }catch(e){} }
+const heatOn = id => svc("climate","set_temperature",{temperature:wish(id),hvac_mode:"heat"},{entity_id:id});
+
 const ACTIONS = {
   toggle: el => toggle(el.dataset.id),
+  heaton: el => heatOn(el.dataset.id),
   call: el => { const [d,s]=el.dataset.svc.split("."); svc(d,s, el.dataset.data?JSON.parse(el.dataset.data):{}, el.dataset.id?{entity_id:el.dataset.id}:undefined); },
   tab: el => setTab(el.dataset.tab),
   step: el => {
     const id=el.dataset.id, delta=parseFloat(el.dataset.delta), d=id.split(".")[0];
     if(d==="climate"){
       const stepSize = at(id,"target_temp_step") || 0.5;
-      stepValue(id, delta*stepSize, {get:()=>at(id,"temperature"), min:at(id,"min_temp"), max:at(id,"max_temp"), set:v=>svc("climate","set_temperature",{temperature:v},{entity_id:id})});
+      const none = noTarget(id);
+      stepValue(id, delta*stepSize, {get:()=>none?wish(id):at(id,"temperature"), min:at(id,"min_temp"), max:none?Math.min(25,at(id,"max_temp")||25):at(id,"max_temp"),
+        set:v=>{ setWish(id,v); if(none&&st(id)==="off") return; svc("climate","set_temperature",{temperature:v},{entity_id:id}); }});
     } else {
       const stp = at(id,"step") || 1;
       stepValue(id, delta*stp, {get:()=>num(id), min:at(id,"min"), max:at(id,"max"), set:v=>svc(d==="number"?"number":"input_number","set_value",{value:v},{entity_id:id})});
@@ -450,14 +464,14 @@ function climateCard(id, title){
     <div class="seg">${modes.map(m=>`<button class="btn ${cur===m?"on":""}" data-act="hvac" data-id="${esc(id)}" data-mode="${esc(m)}">${MODE[m]||m}</button>`).join("")}</div>`, `<span style="color:${cur==="off"?"var(--faint)":"var(--amber)"};letter-spacing:.06em">${MODE[cur]||esc(cur||"–")}</span>`);
 }
 
-function heatTile(id){const t=shown(id,at(id,"temperature")); const on=st(id)!=="off";
+function heatTile(id){const on=st(id)!=="off", gone=!ok(st(id)), none=noTarget(id), t=gone?null:shown(id,none?wish(id):at(id,"temperature")); if(on&&!none&&!gone&&wish(id)!==at(id,"temperature")) setWish(id,at(id,"temperature"));
     return `<div style="background:rgba(255,255,255,.06);border-radius:16px;padding:14px 16px">
-      <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^(radiator|verwarming|kachel)\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${sw(id,on)}</div>
+      <div class="row" style="gap:10px"><div style="flex:1;min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fname(id).replace(/^(radiator|verwarming|kachel)\s*/i,"").replace(/^./,c=>c.toUpperCase()))}</div><div style="font-size:14px;color:var(--dim)">nu ${nl(at(id,"current_temperature"),1)}°</div>${gone?"":!on&&none?sw(id,on).replace('data-act="toggle"','data-act="heaton"'):sw(id,on)}</div>
       ${t!=null?`<div class="row" style="gap:14px;margin-top:10px;justify-content:center">
       <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="-1">−</button>
       <div style="font-size:32px;font-weight:500;width:92px;text-align:center;color:${on?"#fff":"var(--faint)"}">${nl(t,1)}°</div>
-      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div>`
-      :`<div style="font-size:15px;color:var(--faint);margin-top:8px">${on?"Geen doeltemperatuur":"Uit"}</div>`}</div>`;}
+      <button class="btn round" style="width:54px;min-height:54px;font-size:26px" data-act="step" data-id="${esc(id)}" data-delta="1">+</button></div>${!on&&none?`<div style="font-size:13px;color:var(--faint);margin-top:6px;text-align:center">Uit. Gaat aan op deze temperatuur</div>`:""}`
+      :`<div style="font-size:15px;color:var(--faint);margin-top:8px">Niet bereikbaar</div>`}</div>`;}
 
 function pageKlimaat(){
   const tin=num(E.tempIn), tout=num(E.tempOut);
